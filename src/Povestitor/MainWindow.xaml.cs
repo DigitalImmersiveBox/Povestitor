@@ -249,8 +249,10 @@ public partial class MainWindow : Window
         _ready = true;
 
         var last = _store.Books.FirstOrDefault(b => b.Id == Settings.LastBookId);
+        StartSync();                               // before the welcome card, so it shows the place from the other PC
         if (last != null) { LoadBook(last, false); ShowWelcome(); }
         else UpdateEmptyState();
+        StartRemote();
         RefreshTextBadges();
 
         _ = Task.Run(() =>
@@ -1040,6 +1042,7 @@ public partial class MainWindow : Window
         UpdateScene(elapsed);
         UpdateRoomTail();
         UpdateMiniDeck();
+        SyncTick();
     }
 
     private bool WholeBookScope => Settings.SeekWholeBook || _chapters.Count <= 1;
@@ -1202,7 +1205,7 @@ public partial class MainWindow : Window
         UpdateMiniDeck();
         UpdateTaskbarButtons();
         if (_engine.IsPlaying) { HideWelcome(); StopRoomTail(); }
-        if (!_engine.IsPlaying) { _engine.Fade = 1; MarkDirty(); }
+        if (!_engine.IsPlaying) { _engine.Fade = 1; MarkDirty(); if (_ready) SyncNow(pushToo: true); }
     }
 
     /// <summary>Turns the cassette reels while a book plays; they stay still when Windows animations are off.</summary>
@@ -1688,6 +1691,8 @@ public partial class MainWindow : Window
         }
 
         SaveNow();
+        _sync?.Push(_store.Books);
+        _remote?.Dispose();
         _tick.Stop();
         _engine.Dispose();
     }

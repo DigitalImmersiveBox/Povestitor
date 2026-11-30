@@ -215,6 +215,11 @@ public class AppSettings
 
     /// <summary>Turn loud books down so every book plays at about the same level.</summary>
     public bool LevelLoudness { get; set; } = true;
+
+    // The phone remote (off unless turned on) and its PIN; the folder positions are shared through (null: no sync).
+    public bool PhoneRemoteOn { get; set; }
+    public string? PhoneRemotePin { get; set; }
+    public string? SyncFolder { get; set; }
     public double? MiniLeft { get; set; }
     public double? MiniTop { get; set; }
     public bool RoomFollowStory { get; set; } = true;

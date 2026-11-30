@@ -913,6 +913,27 @@
                     <CheckBox x:Name="PerBookSpeedCheck" Content="Remember the playback speed for each book" Click="Setting_Click" Margin="0,0,0,10"/>
                     <CheckBox x:Name="LevelLoudnessCheck" Content="Even out loudness: turn loud books down to the others" Click="LevelLoudness_Click" Margin="0,0,0,16"/>
 
+                    <TextBlock Text="PHONE REMOTE" Style="{StaticResource Label}"/>
+                    <CheckBox x:Name="RemoteCheck" Content="Control Povestitor from a phone on this Wi-Fi" Click="Remote_Click" Margin="0,0,0,8"/>
+                    <Border x:Name="RemoteInfo" Style="{StaticResource LcdPanel}" Margin="0,0,0,14" Visibility="Collapsed">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="NEW PIN" Click="RemoteNewPin_Click"
+                                    VerticalAlignment="Center" ToolTip="Make a new PIN; phones must type it again"/>
+                            <StackPanel>
+                                <TextBlock Text="OPEN ON THE PHONE" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                                <TextBlock x:Name="RemoteAddress" Style="{StaticResource Mono}" FontSize="13" Foreground="{StaticResource Lcd}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="RemotePin" Style="{StaticResource Mono}" FontSize="18" Foreground="{StaticResource Lcd}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="SYNC BETWEEN PCS" Style="{StaticResource Label}"/>
+                    <CheckBox x:Name="SyncCheck" Content="Keep my place in each book the same on my other PCs" Click="Sync_Click" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="SyncInfo" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" TextWrapping="Wrap"
+                               Margin="44,0,0,0" Visibility="Collapsed"/>
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,16"
+                               Text="Through OneDrive (or a folder you choose). Only positions are shared: no audio, notes or library."/>
+
                     <TextBlock Text="KEYBOARD" Style="{StaticResource Label}"/>
                     <Grid x:Name="ShortcutGrid" Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
