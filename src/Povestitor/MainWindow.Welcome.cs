@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using Povestitor.Services;
 
 namespace Povestitor;
@@ -108,6 +109,7 @@ public partial class MainWindow
 
     private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
+        if (_lightsDown) LightsUp();
         _keyboardNav = false;
         NoteTouch();
     }
@@ -123,6 +125,47 @@ public partial class MainWindow
         if (Current is not { } book) return;
         book.DriftFrom = _engine.Position - _touchPosition > 180 ? _touchPosition : null;
         if (book.DriftFrom != null) ShowWelcome();
+    }
+
+    // ---------------------------------------------------------------------- lights down
+
+    private const double ShadeDarkest = 0.6;
+    private double _shade;              // 0 lights up ... 1 lights down
+    private bool _lightsDown;           // the sleep timer stopped the book: the deck stays dim until it is touched
+
+    /// <summary>Dims the whole window: 0 is fully lit, 1 is lights down for the night.</summary>
+    private void DimDeck(double amount, double seconds)
+    {
+        amount = Math.Clamp(amount, 0, 1);
+        if (Math.Abs(amount - _shade) < 0.005) return;
+        _shade = amount;
+        Shade.BeginAnimation(OpacityProperty, new DoubleAnimation(amount * ShadeDarkest,
+            TimeSpan.FromSeconds(SystemParameters.ClientAreaAnimation ? seconds : 0)));
+    }
+
+    private void LightsUp()
+    {
+        _lightsDown = false;
+        DimDeck(0, 0.3);
+    }
+
+    private void Window_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_lightsDown) LightsUp();
+    }
+
+    /// <summary>For --selftest: the deck dims with the sleep timer's fade, stays dim once it stops the book, and lights up on a touch.</summary>
+    internal string LightsTest()
+    {
+        _sleepMode = SleepMode.Timed;
+        _sleepRemaining = SleepFadeSeconds / 2 + 0.1;
+        RunSleepTimer(0.1);
+        var half = _shade;
+        RunSleepTimer(SleepFadeSeconds);
+        var night = _shade == 1 && _lightsDown;
+        if (_lightsDown) LightsUp();
+        var ok = Math.Abs(half - 0.5) < 0.05 && night && _shade == 0;
+        return $"lights: half way through the fade {half:0.00}, down after the timer {night}, up on a touch {_shade == 0}" + (ok ? " (OK)" : " (LIGHTS WRONG)");
     }
 
     // ---------------------------------------------------------------------- the room plays on

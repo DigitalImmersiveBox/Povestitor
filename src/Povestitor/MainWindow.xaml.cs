@@ -188,6 +188,8 @@ public partial class MainWindow : Window
 
     private void BuildPopups()
     {
+        foreach (var popup in new[] { SpeedPopup, SleepPopup, RoomPopup, DiaryPopup, SettingsPopup }) popup.Opened += GrowFromKey;
+
         foreach (var speed in SpeedPresetValues)
         {
             var button = new Button
@@ -1229,7 +1231,7 @@ public partial class MainWindow : Window
         UpdateLights();
         UpdateMiniDeck();
         UpdateTaskbarButtons();
-        if (_engine.IsPlaying) { HideWelcome(); StopRoomTail(); }
+        if (_engine.IsPlaying) { HideWelcome(); StopRoomTail(); if (_lightsDown) LightsUp(); }
         if (!_engine.IsPlaying) { _engine.Fade = 1; MarkDirty(); if (_ready) SyncNow(pushToo: true); }
     }
 
@@ -1422,6 +1424,7 @@ public partial class MainWindow : Window
     {
         _sleepMode = SleepMode.Off;
         _engine.Fade = 1;
+        LightsUp();
         UpdateSleepUi();
     }
 
@@ -1431,6 +1434,7 @@ public partial class MainWindow : Window
         {
             _sleepRemaining -= elapsed;
             _engine.Fade = _sleepRemaining < SleepFadeSeconds ? Math.Max(0, _sleepRemaining / SleepFadeSeconds) : 1;
+            DimDeck(1 - _engine.Fade, 0.25);     // the lights go down with the volume
             // With a lyric sheet, pick up again at the start of the sentence that faded out.
             if (_sleepRemaining <= 0) FireSleepTimer(_lyricAt >= 0 ? _lyricMap[_lyricAt].Start : null);
             else UpdateSleepUi();
@@ -1463,6 +1467,8 @@ public partial class MainWindow : Window
         UpdateTimeline(false);
         SaveNow();
         ShowToast("Sleep timer ended: playback paused. Good night!");
+        DimDeck(1, 1.5);
+        _lightsDown = true;
     }
 
     private void UpdateSleepUi()
@@ -1607,6 +1613,18 @@ public partial class MainWindow : Window
         if (!justClosed) popup.IsOpen = !popup.IsOpen;
     }
 
+    /// <summary>A pop-up grows out of the key that opened it (on top of the fade it already has); its keys sit at its left edge.</summary>
+    private void GrowFromKey(object? sender, EventArgs e)
+    {
+        if (!SystemParameters.ClientAreaAnimation || sender is not Popup { Child: FrameworkElement card } popup) return;
+        var grow = new ScaleTransform(0.94, 0.94);
+        card.RenderTransformOrigin = new Point(0.12, popup.Placement == PlacementMode.Bottom ? 0 : 1);
+        card.RenderTransform = grow;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        grow.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+        grow.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+    }
+
     private void Popup_Closed(object? sender, EventArgs e)
     {
         _lastClosedPopup = sender as Popup;
@@ -1681,6 +1699,7 @@ public partial class MainWindow : Window
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
         NoteTouch();
+        if (_lightsDown) LightsUp();
         if (e.Key == Key.Tab) _keyboardNav = true;
         if (_keyboardNav && !ctrl && LetFocusedControlHandle(e)) return;
 

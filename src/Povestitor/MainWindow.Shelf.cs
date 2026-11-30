@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using Povestitor.Services;
 
@@ -19,7 +20,55 @@ public partial class MainWindow
         var minutes = (int)(_diary.TotalSeconds / 60);
         if (minutes == _odometerShown) return;
         _odometerShown = minutes;
-        OdometerText.Text = $"HEARD {minutes / 60}h {minutes % 60:00}m";
+        ShowOdometer($"HEARD {minutes / 60}h {minutes % 60:00}m");
+    }
+
+    /// <summary>The rack's odometer, one cell per character: a digit that changes rolls up like a mechanical counter.</summary>
+    private void ShowOdometer(string text)
+    {
+        var cells = OdometerDigits.Children;
+        var roll = SystemParameters.ClientAreaAnimation && cells.Count == text.Length;
+        if (!roll) cells.Clear();
+        for (var i = 0; i < text.Length; i++)
+        {
+            var digit = text[i].ToString();
+            if (!roll) { cells.Add(new Grid { ClipToBounds = true, Children = { OdometerChar(digit) } }); continue; }
+
+            var cell = (Grid)cells[i];
+            var shown = (TextBlock)cell.Children[^1];
+            if (shown.Text == digit) continue;
+            var next = OdometerChar(digit);
+            cell.Children.Add(next);
+            var height = Math.Max(1, cell.ActualHeight);
+            Slide(shown, 0, -height).Completed += (_, _) => cell.Children.Remove(shown);
+            Slide(next, height, 0);
+        }
+    }
+
+    /// <summary>For --selftest: a changed digit rolls in, and the old one is gone once it has rolled out.</summary>
+    internal async Task<string> OdometerTestAsync()
+    {
+        ShowOdometer("HEARD 1h 09m");
+        ShowOdometer("HEARD 1h 10m");
+        await Task.Delay(600);
+        var shown = string.Concat(OdometerDigits.Children.Cast<Grid>().Select(c => ((TextBlock)c.Children[^1]).Text));
+        var tidy = OdometerDigits.Children.Cast<Grid>().All(c => c.Children.Count == 1);
+        _odometerShown = -1;
+        UpdateOdometer();
+        return $"odometer: shows \"{shown}\", old digits gone {tidy}" + (shown == "HEARD 1h 10m" && tidy ? " (OK)" : " (ODOMETER WRONG)");
+    }
+
+    private TextBlock OdometerChar(string text) => new()
+    {
+        Text = text, Style = (Style)FindResource("Mono"), FontSize = 11, Foreground = (Brush)FindResource("Lcd"),
+        RenderTransform = new TranslateTransform(),
+    };
+
+    private static AnimationClock Slide(UIElement element, double from, double to)
+    {
+        var clock = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(320)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }.CreateClock();
+        ((TranslateTransform)element.RenderTransform).ApplyAnimationClock(TranslateTransform.YProperty, clock);
+        return clock;
     }
 
     private void Diary_Click(object sender, RoutedEventArgs e) => TogglePopup(DiaryPopup);

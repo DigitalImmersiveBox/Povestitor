@@ -362,7 +362,12 @@ public static class DevTools
                 if (lastError != null) Log("    ERROR: " + lastError);
                 engine.Pause();
             }
-            if (window is MainWindow swap) Log(await swap.TapeSwapTestAsync());
+            if (window is MainWindow swap)
+            {
+                Log(await swap.TapeSwapTestAsync());
+                Log(await swap.OdometerTestAsync());
+                Log(swap.LightsTest());
+            }
             Log("done");
         }
         catch (Exception ex)

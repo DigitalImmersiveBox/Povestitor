@@ -36,7 +36,7 @@ public partial class MainWindow
     private void ApplyWave()
     {
         TapeWaveView.SetPeaks(_wave?.Peaks, Waveform.PerSecond);
-        TapeWaveView.Visibility = _wave == null ? Visibility.Collapsed : Visibility.Visible;
+        TapeWaveView.Visibility = Meter.Visibility = _wave == null ? Visibility.Collapsed : Visibility.Visible;
         ApplyLoudness();
         UpdateTimeline(true);
     }

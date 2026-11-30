@@ -29,13 +29,13 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 | `src\Povestitor\MainWindow.xaml` | The whole main window: rack (left), deck (right), popups (Settings, Room, Sleep, Speed, Diary), welcome card. `Window.Resources` has the shared book context menu and the rack templates (`SpineTemplate`, `CassetteTemplate`) |
 | `MainWindow.xaml.cs` | Core: library binding, playback wiring, timeline, keys, sleep timer, bookmarks, command-line switches (`HandleArgumentsAsync`), short messages (`ShowToast`: the LCD's top line, floating only when the deck is hidden) |
 | `MainWindow.Text.cs` | Lyric sheet: search with spoiler lock, sentence keys, follow mode, Aa size, quote clips, model download offer, transcription queue, room follows the story |
-| `MainWindow.Welcome.cs` | Welcome-back and drift-off card, room tail after the sleep timer |
+| `MainWindow.Welcome.cs` | Welcome-back and drift-off card, lights down after the sleep timer (`DimDeck`), room tail after the sleep timer |
 | `MainWindow.Deck.cs` | Transport row that stays whole in narrow windows, keyboard focus helpers, GPU chips, rack view (spines / cassettes), mini deck, taskbar thumbnail buttons |
 | `MainWindow.Reels.cs` | The deck's moving parts: reels that wind with the book and follow the speed (one frame loop, eased, still when minimised or with animations off), breathing PLAY and rack LEDs, the ROOM light, the tape swap when books change (label and reels change while the tape is out), the cassette label (`LabelTape`: book colour, side A / B) |
-| `MainWindow.Shelf.cs` | Odometer and listening diary, the END OF TAPE card (with next in series), Find chapters |
+| `MainWindow.Shelf.cs` | Odometer (rolling digits) and listening diary, the END OF TAPE card (with next in series), Find chapters |
 | `MainWindow.Wave.cs` | Waveform on the tape, loudness levelling |
 | `MainWindow.Remote.cs` | Phone remote and position sync glue |
-| `MiniDeck.xaml(.cs)`, `EditBookWindow.xaml(.cs)`, `TapeWave.cs` | Mini player window, Edit details dialog, waveform control |
+| `MiniDeck.xaml(.cs)`, `EditBookWindow.xaml(.cs)`, `TapeWave.cs`, `LevelMeter.cs` | Mini player window, Edit details dialog, waveform control, the LCD's level meter |
 | `Models.cs` | `Book`, `Chapter`, `Bookmark`, `AppSettings` (every persisted setting), `LibraryData` |
 | `Services\LibraryStore.cs` | `library.json` load/save with backup; `DataDir` (next to the exe, or `%LocalAppData%\Povestitor\Data` when installed, or `--data`) |
 | `Services\PlayerEngine.cs` | `Windows.Media.Playback.MediaPlayer` wrapper: speed, fades, gain, smart rewind |
@@ -52,9 +52,11 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 1. **Code**: a new `MainWindow.<Feature>.cs` partial if it is more than a few methods; logic with no UI goes in `Services\`.
    Follow the existing pattern: fields at the top, `private` handlers named `Thing_Click`, early returns.
 2. **UI**: in `MainWindow.xaml`, using only `Bobina.xaml` resources. Colours: `Text`, `Dim`, `Faint`, `Accent`, `Lcd`, `Cream`,
-   `Paper`, `Ink`, `Tape`, `Danger`, `Line`, `Well`. Fonts: `UiFont`, `MonoFont`, `IconFont` (Segoe Fluent Icons). Styles:
+   `Paper`, `Ink`, `Tape`, `Danger`, `Line`, `Well`. Fonts: `UiFont`, `MonoFont`, `IconFont` (Segoe Fluent Icons), `HandFont` (Ink Free, only the deck's cassette label). Styles:
    `KeyButton`, `FlatButton`, `PillButton`, `AccentButton`, `Chip`, `Input`, `Row`, `PopupCard`, `DeckPanel`, `LcdPanel`,
    `TapeLabel`, `Label`, `Heading`, `Mono`. Never hard-code a colour; a new one goes in `Bobina.xaml`. Windows fonts only.
+   A new key template fades its hover colour like the others: a `Glow` layer with the `GlowIn` / `GlowOut` storyboards.
+   Motion (reels, swaps, pop-ups, rolls) is skipped when `SystemParameters.ClientAreaAnimation` is off.
 3. **Accessibility**: every new control is reachable with Tab (`Focusable` + the `FocusRing` style come from the shared styles)
    and has `AutomationProperties.Name` when it shows only an icon. `--a11ytest` must stay clean.
 4. **Settings**: add a property with a default to `AppSettings` in `Models.cs`; it is saved with the library automatically.

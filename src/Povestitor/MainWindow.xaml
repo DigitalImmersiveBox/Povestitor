@@ -7,7 +7,7 @@
         FontFamily="{StaticResource UiFont}" FontSize="13"
         Icon="/Assets/povestitor.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
         AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver"
-        PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseDown="Window_PreviewMouseDown" Closing="Window_Closing">
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseDown="Window_PreviewMouseDown" PreviewMouseMove="Window_PreviewMouseMove" Closing="Window_Closing">
     <Window.Resources>
         <!-- The menu every book has on the rack, in the spine and the cassette view -->
         <ContextMenu x:Key="BookMenu" x:Shared="False">
@@ -250,7 +250,8 @@
                             ToolTip="Listening diary" AutomationProperties.Name="Listening diary">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="OdometerText" Text="0h" Style="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Lcd}"/>
+                            <!-- One cell per character; a digit that changes rolls up (MainWindow.Shelf.cs) -->
+                            <StackPanel x:Name="OdometerDigits" Orientation="Horizontal"/>
                         </StackPanel>
                     </Button>
                     <TextBlock x:Name="LibraryStatus" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}"
@@ -318,10 +319,19 @@
                                 <Ellipse Canvas.Left="300" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
                                 <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4" Fill="White"/>
                                 <Rectangle x:Name="CassetteStripe" Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{StaticResource Accent}"/>
-                                <TextBlock x:Name="CassetteTitle" Canvas.Left="38" Canvas.Top="34" Width="222"
-                                           Style="{StaticResource Mono}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock x:Name="CassetteAuthor" Canvas.Left="38" Canvas.Top="56" Width="222"
-                                           Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis"/>
+                                <!-- Written by hand on the label, a little crooked -->
+                                <TextBlock x:Name="CassetteTitle" Canvas.Left="36" Canvas.Top="29" Width="226" FontFamily="{StaticResource HandFont}"
+                                           FontSize="21" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="-1.2"/>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                                <TextBlock x:Name="CassetteAuthor" Canvas.Left="38" Canvas.Top="55" Width="222" FontFamily="{StaticResource HandFont}"
+                                           FontSize="14" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="-0.6"/>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
                                 <TextBlock x:Name="CassetteSide" Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"/>
                                 <Rectangle Canvas.Left="62" Canvas.Top="92" Width="196" Height="64" RadiusX="32" RadiusY="32" Fill="{StaticResource Ink}"/>
                                 <!-- The reels: the tape (TapeLeft / TapeRight) winds from left to right as the book plays; sized in MainWindow.Reels.cs -->
@@ -384,11 +394,20 @@
                                         </Canvas>
                                     </Grid>
                                 </DockPanel>
-                                <DockPanel>
-                                    <TextBlock x:Name="RemainText" DockPanel.Dock="Right" Text="-0:00" Style="{StaticResource Mono}" FontSize="13"
-                                               Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
                                     <TextBlock x:Name="ElapsedText" Text="0:00" Style="{StaticResource Mono}" FontSize="34" Foreground="{StaticResource Lcd}"/>
-                                </DockPanel>
+                                    <!-- Level meter, from the book's measured waveform (MainWindow.Reels.cs); gives way when the times need the room -->
+                                    <local:LevelMeter x:Name="Meter" Grid.Column="1" Height="8" MaxWidth="130" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                      Margin="14,0,14,10" Visibility="Collapsed"
+                                                      Lit="{StaticResource Lcd}" Hot="{StaticResource Accent}" Off="{StaticResource Bg2}"/>
+                                    <TextBlock x:Name="RemainText" Grid.Column="2" Text="-0:00" Style="{StaticResource Mono}" FontSize="13"
+                                               Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                </Grid>
                                 <DockPanel>
                                     <TextBlock x:Name="BookLeftText" DockPanel.Dock="Right" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
                                     <TextBlock x:Name="BookPercentText" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
@@ -809,6 +828,9 @@
                 Opacity="0" IsHitTestVisible="False" MaxWidth="560">
             <TextBlock x:Name="ToastText" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
         </Border>
+
+        <!-- Lights down: follows the sleep timer's fade and stays dim after it until the deck is touched (MainWindow.Welcome.cs) -->
+        <Border x:Name="Shade" Grid.ColumnSpan="2" Background="{StaticResource Well}" Opacity="0" IsHitTestVisible="False"/>
 
         <!-- Drop hint -->
         <Border x:Name="DropHint" Grid.ColumnSpan="2" Background="#CC1F2123" Visibility="Collapsed" IsHitTestVisible="False">

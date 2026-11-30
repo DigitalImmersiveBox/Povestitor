@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Povestitor.Services;
 
 namespace Povestitor;
 
@@ -19,6 +20,7 @@ public partial class MainWindow
     private TimeSpan? _lastFrame;
     private bool _reelsTurning;
     private bool _tapeOut;              // the old tape is on its way out: its label and reels stay until the new one goes in
+    private double _meterLevel, _flutter;
 
     private static readonly DoubleAnimation Breathe = Frozen(new DoubleAnimation(1, 0.45, TimeSpan.FromSeconds(1.4))
         { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
@@ -86,7 +88,8 @@ public partial class MainWindow
         _reelSpin += (target - _reelSpin) * Math.Min(1, seconds / 0.2);
         if (target == 0 && _reelSpin < 0.01)
         {
-            _reelSpin = 0;
+            _reelSpin = _meterLevel = 0;
+            Meter.Level = 0;
             _reelsTurning = false;
             CompositionTarget.Rendering -= TurnReels;
             return;
@@ -96,6 +99,25 @@ public partial class MainWindow
         var run = _reelSpin * _engine.Rate * TapeSpeed * seconds;
         ReelLeft.Angle = (ReelLeft.Angle + run / (TapeLeft.Width / 2)) % 360;
         ReelRight.Angle = (ReelRight.Angle + run / (TapeRight.Width / 2)) % 360;
+        ShowLevel(seconds, target == 1);
+    }
+
+    /// <summary>The LCD's meter follows the book's measured waveform: quick to rise, slower to fall, like a real one.</summary>
+    private void ShowLevel(double seconds, bool playing)
+    {
+        if (_wave is not { Peaks: var peaks }) return;
+        var level = 0.0;
+        if (playing)
+        {
+            double Peak(int k) => k >= 0 && k < peaks.Length ? peaks[k] / 255.0 : 0;
+            var at = _engine.Position * Waveform.PerSecond;
+            var i = (int)at;
+            // The waveform has two peaks a second, slower than speech: a flutter on top makes it move like a meter.
+            _flutter += (Random.Shared.NextDouble() - _flutter) * Math.Min(1, seconds * 10);
+            level = (Peak(i) + (Peak(i + 1) - Peak(i)) * (at - i)) * (0.6 + 0.35 * _flutter);
+        }
+        _meterLevel += (level - _meterLevel) * Math.Min(1, seconds / (level > _meterLevel ? 0.04 : 0.3));
+        Meter.Level = _meterLevel;
     }
 
     /// <summary>The lights follow playback: PLAY breathes, so does the LED on the book in the deck, and the ROOM light.</summary>
@@ -149,15 +171,18 @@ public partial class MainWindow
     {
         if (!SystemParameters.ClientAreaAnimation) return "reels: still, because Windows animations are off (OK)";
         var before = ReelLeft.Angle;
-        await Task.Delay(500);
+        var loudest = 0.0;
+        for (var i = 0; i < 5; i++) { await Task.Delay(100); loudest = Math.Max(loudest, _meterLevel); }
         var turned = ReelLeft.Angle != before;
+        var meter = _wave == null ? "meter: no waveform measured yet" : loudest > 0.05 ? $"meter moved (to {loudest:0.00})" : "METER STILL";
         _engine.Pause();
         await Task.Delay(1500);
         var stopped = ReelLeft.Angle;
         await Task.Delay(300);
         var stayed = ReelLeft.Angle == stopped && stopped != 0 && !_reelsTurning;
+        var rested = Meter.Level == 0;
         _engine.Play();
         return $"reels: turned while playing {turned}, stayed put after a pause {stayed} at {stopped:0} deg, tape {TapeLeft.Width:0.0} / {TapeRight.Width:0.0}"
-            + (turned && stayed ? " (OK)" : " (REELS WRONG)");
+            + (turned && stayed ? " (OK)" : " (REELS WRONG)") + $"; {meter}, rests on pause {rested}" + (meter.Contains("STILL") || !rested ? " (METER WRONG)" : "");
     }
 }
