@@ -99,21 +99,39 @@
         <!-- One cassette seen from the front: the label with the book, the tape window, how far you are -->
         <DataTemplate x:Key="CassetteTemplate">
             <Border x:Name="Tile" Width="146" Height="108" CornerRadius="7" Background="{StaticResource Cream}"
-                    BorderBrush="Transparent" BorderThickness="2" ToolTip="{Binding StatusText}" ContextMenu="{StaticResource BookMenu}">
+                    BorderBrush="Transparent" BorderThickness="2" ContextMenu="{StaticResource BookMenu}">
+                <!-- The label is trimmed to fit, so the tooltip gives the whole title -->
+                <Border.ToolTip>
+                    <TextBlock><Run Text="{Binding Title, Mode=OneWay}"/><LineBreak/><Run Text="{Binding StatusText, Mode=OneWay}"/></TextBlock>
+                </Border.ToolTip>
                 <Grid Margin="7,6,7,6">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Border Background="White" CornerRadius="3" Padding="6,0,6,4">
-                        <StackPanel>
-                            <Border Background="{Binding PlaceholderBrush}" Height="5" Margin="-6,0,-6,4" CornerRadius="3,3,0,0"/>
-                            <TextBlock Text="{Binding Title}" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
-                                       Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding AuthorLine}" Style="{StaticResource Mono}" FontSize="9" Foreground="{StaticResource InkDim}"
-                                       TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
+                    <Border Background="White" CornerRadius="3" Padding="4,0,6,4">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="{Binding PlaceholderBrush}" Height="5" Margin="-4,0,-6,4" CornerRadius="3,3,0,0"/>
+                            <!-- The cover printed on the label: the book's colour and initial until (or unless) it has one -->
+                            <Grid DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,5,0">
+                                <Border Background="{Binding PlaceholderBrush}" CornerRadius="2">
+                                    <TextBlock Text="{Binding Initial}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Text}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border CornerRadius="2">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding CoverThumb, IsAsync=True}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding AuthorLine}" Style="{StaticResource Mono}" FontSize="9" Foreground="{StaticResource InkDim}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
                     <Border Grid.Row="1" Background="{StaticResource Ink}" CornerRadius="14" Margin="10,6,10,4">
                         <Grid>
@@ -299,12 +317,12 @@
                                 <Ellipse Canvas.Left="12" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
                                 <Ellipse Canvas.Left="300" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
                                 <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4" Fill="White"/>
-                                <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{StaticResource Accent}"/>
+                                <Rectangle x:Name="CassetteStripe" Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{StaticResource Accent}"/>
                                 <TextBlock x:Name="CassetteTitle" Canvas.Left="38" Canvas.Top="34" Width="222"
                                            Style="{StaticResource Mono}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock x:Name="CassetteAuthor" Canvas.Left="38" Canvas.Top="56" Width="222"
                                            Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"/>
+                                <TextBlock x:Name="CassetteSide" Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"/>
                                 <Rectangle Canvas.Left="62" Canvas.Top="92" Width="196" Height="64" RadiusX="32" RadiusY="32" Fill="{StaticResource Ink}"/>
                                 <!-- The reels: the tape (TapeLeft / TapeRight) winds from left to right as the book plays; sized in MainWindow.Reels.cs -->
                                 <Grid Canvas.Left="75" Canvas.Top="95" Width="58" Height="58" RenderTransformOrigin="0.5,0.5">

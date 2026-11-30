@@ -65,8 +65,8 @@ public class Book : ObservableObject
     private string _title = "", _author = "", _narrator = "";
     private string? _coverPath;
     private double _position;
-    private bool _finished, _isCurrent, _isPlaying, _isMissing, _coverLoaded;
-    private ImageSource? _cover;
+    private bool _finished, _isCurrent, _isPlaying, _isMissing, _coverLoaded, _thumbLoaded;
+    private ImageSource? _cover, _thumb;
     private string _textBadge = "";
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -119,7 +119,7 @@ public class Book : ObservableObject
     public string? CoverPath
     {
         get => _coverPath;
-        set { if (Set(ref _coverPath, value)) { _coverLoaded = false; Raise(nameof(CoverImage)); } }
+        set { if (Set(ref _coverPath, value)) { _coverLoaded = _thumbLoaded = false; Raise(nameof(CoverImage), nameof(CoverThumb)); } }
     }
 
     // ---- view state (not saved) ----
@@ -159,6 +159,17 @@ public class Book : ObservableObject
         {
             if (!_coverLoaded) { _coverLoaded = true; _cover = ImageLoader.Load(CoverPath, 360); }
             return _cover;
+        }
+    }
+
+    /// <summary>The cover as a small picture for the rack's cassettes (every tile is built at once, so the full size would add up).</summary>
+    [JsonIgnore]
+    public ImageSource? CoverThumb
+    {
+        get
+        {
+            if (!_thumbLoaded) { _thumbLoaded = true; _thumb = ImageLoader.Load(CoverPath, 96); }
+            return _thumb;
         }
     }
 

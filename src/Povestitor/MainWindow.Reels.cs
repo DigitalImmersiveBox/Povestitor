@@ -25,11 +25,12 @@ public partial class MainWindow
 
     private static readonly DoubleAnimationUsingKeyFrames Flicker = Frozen(MakeFlicker());
 
-    /// <summary>Winds the tape on the deck's reels to this point in the book.</summary>
+    /// <summary>Winds the tape on the deck's reels to this point in the book; the second half of a book is side B.</summary>
     private void ShowReels(double progress)
     {
         TapeLeft.Width = TapeLeft.Height = Math.Round(2 * Tape.PackRadius(1 - progress, ReelEmpty, ReelFull), 1);
         TapeRight.Width = TapeRight.Height = Math.Round(2 * Tape.PackRadius(progress, ReelEmpty, ReelFull), 1);
+        CassetteSide.Text = progress < 0.5 ? "A" : "B";
     }
 
     /// <summary>Switching books: the old tape lifts out of the deck and the new one drops in and settles, in about 0.4 s.</summary>
@@ -48,12 +49,14 @@ public partial class MainWindow
         CassetteSlide.BeginAnimation(TranslateTransform.YProperty, lift);
     }
 
-    /// <summary>Writes the book in the deck on the cassette's label and winds its reels to where it is.</summary>
+    /// <summary>Writes the book in the deck on the cassette's label, in its own colour, and winds its reels to where it is.</summary>
     private void LabelTape()
     {
         CassetteTitle.Text = TitleText.Text;
         CassetteAuthor.Text = AuthorText.Text;
-        if (Current is { } book) ShowReels(book.Progress);
+        if (Current is not { } book) return;
+        CassetteStripe.Fill = book.PlaceholderBrush;
+        ShowReels(book.Progress);
     }
 
     /// <summary>Starts the reels' frame loop; it stops itself once they have run down.</summary>

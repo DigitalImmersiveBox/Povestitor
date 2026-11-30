@@ -31,7 +31,7 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 | `MainWindow.Text.cs` | Lyric sheet: search with spoiler lock, sentence keys, follow mode, Aa size, quote clips, model download offer, transcription queue, room follows the story |
 | `MainWindow.Welcome.cs` | Welcome-back and drift-off card, room tail after the sleep timer |
 | `MainWindow.Deck.cs` | Transport row that stays whole in narrow windows, keyboard focus helpers, GPU chips, rack view (spines / cassettes), mini deck, taskbar thumbnail buttons |
-| `MainWindow.Reels.cs` | The deck's moving parts: reels that wind with the book and follow the speed (one frame loop, eased, still when minimised or with animations off), breathing PLAY and rack LEDs, the ROOM light, the tape swap when books change (label and reels change while the tape is out) |
+| `MainWindow.Reels.cs` | The deck's moving parts: reels that wind with the book and follow the speed (one frame loop, eased, still when minimised or with animations off), breathing PLAY and rack LEDs, the ROOM light, the tape swap when books change (label and reels change while the tape is out), the cassette label (`LabelTape`: book colour, side A / B) |
 | `MainWindow.Shelf.cs` | Odometer and listening diary, the END OF TAPE card (with next in series), Find chapters |
 | `MainWindow.Wave.cs` | Waveform on the tape, loudness levelling |
 | `MainWindow.Remote.cs` | Phone remote and position sync glue |
