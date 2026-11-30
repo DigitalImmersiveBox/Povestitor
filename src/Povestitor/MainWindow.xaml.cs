@@ -155,6 +155,7 @@ public partial class MainWindow : Window
         VolumeSlider.Value = Settings.Volume;
         SmartRewindCheck.IsChecked = Settings.SmartRewind;
         PerBookSpeedCheck.IsChecked = Settings.PerBookSpeed;
+        LevelLoudnessCheck.IsChecked = Settings.LevelLoudness;
         CheckChip(FilterChips, Settings.Filter, "All");
         CheckChip(SkipBackChips, Settings.SkipBack.ToString(), "15");
         CheckChip(SkipForwardChips, Settings.SkipForward.ToString(), "30");
@@ -267,7 +268,8 @@ public partial class MainWindow : Window
     /// <summary>Handles files passed on the command line (also from a second instance).</summary>
     public async Task HandleArgumentsAsync(string[] args)
     {
-        var paths = args.Where(a => !a.StartsWith("--") && (File.Exists(a) || Directory.Exists(a))).ToList();
+        // Everything that is a file or folder, except the value of a switch (the --data folder, a report file).
+        var paths = args.Where((a, i) => !a.StartsWith("--") && (i == 0 || !args[i - 1].StartsWith("--")) && (File.Exists(a) || Directory.Exists(a))).ToList();
         var room = Array.IndexOf(args, "--roomtest");
         if (room >= 0 && room + 1 < args.Length) { DevTools.RoomTest(this, args[room + 1]); return; }
         var whisper = Array.IndexOf(args, "--whispertest");
@@ -302,6 +304,13 @@ public partial class MainWindow : Window
         }
 
         if (args.Contains("--cue")) AddBookmark();
+        var waveTest = Array.IndexOf(args, "--wavetest");
+        if (waveTest >= 0 && waveTest + 1 < args.Length)
+        {
+            File.WriteAllText(args[waveTest + 1], await WaveTestAsync());
+            Close();
+            return;
+        }
         var chapterTest = Array.IndexOf(args, "--chaptertest");
         if (chapterTest >= 0 && chapterTest + 1 < args.Length && Current is { } tested)
         {
@@ -558,6 +567,7 @@ public partial class MainWindow : Window
         if (_transcribing == book) _transcribeCts?.Cancel();
         _textQueue.Remove(book);
         Transcript.Delete(book.Id);
+        Waveform.Delete(book.Id);
 
         if (book == Current)
         {
@@ -730,6 +740,7 @@ public partial class MainWindow : Window
 
         ShowBookHeader(book);
         LoadLyrics();
+        LoadWave(book);
         UpdateSpeedUi();
         UpdateTabs();
         UpdateEmptyState();
@@ -1063,6 +1074,7 @@ public partial class MainWindow : Window
             end = _chapters[index].End;
         }
 
+        TapeWaveView.Show(start, end, _dragging ? SeekSlider.Value : position);
         if (!_dragging)
         {
             _updating = true;
@@ -1662,6 +1674,7 @@ public partial class MainWindow : Window
         CloseMiniDeck();
         _importCancel?.Cancel();
         _transcribeCts?.Cancel();                 // the finished tracks are already saved
+        _waveCts?.Cancel();
         if (_engine.IsPlaying) _engine.Pause();
 
         Settings.WindowMaximized = WindowState == WindowState.Maximized;

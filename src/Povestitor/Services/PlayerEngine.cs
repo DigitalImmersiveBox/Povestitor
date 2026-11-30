@@ -42,7 +42,7 @@ public sealed class PlayerEngine : IDisposable
     private double _holdWithin;
     private DateTime _holdUntil;
 
-    private double _rate = 1, _volume = 1, _fade = 1;
+    private double _rate = 1, _volume = 1, _fade = 1, _gain = 1;
     private bool _muted;
     private DateTime? _idleSince;
     private string _smtcShown = "";
@@ -177,12 +177,15 @@ public sealed class PlayerEngine : IDisposable
     public double Volume { get => _volume; set { _volume = Math.Clamp(value, 0, 1); ApplyVolume(); } }
     public bool Muted { get => _muted; set { _muted = value; ApplyVolume(); } }
 
+    /// <summary>Per-book level (0..1) that brings loud recordings down to the others.</summary>
+    public double Gain { get => _gain; set { _gain = Math.Clamp(value, 0, 1); ApplyVolume(); } }
+
     /// <summary>Extra volume factor (0..1) used to fade out when the sleep timer runs down.</summary>
     public double Fade { get => _fade; set { _fade = Math.Clamp(value, 0, 1); ApplyVolume(); } }
 
     private void ApplyVolume()
     {
-        _player.Volume = _volume * _fade;
+        _player.Volume = _volume * _fade * _gain;
         _player.IsMuted = _muted;
         Room.Follow(_wantPlay, _volume, _muted);       // the room does not fade with the sleep timer: it stays a while, then goes
     }

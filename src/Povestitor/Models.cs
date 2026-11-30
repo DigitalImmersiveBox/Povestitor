@@ -212,6 +212,9 @@ public class AppSettings
 
     // The rack as cassettes instead of spines, and where the mini deck was left.
     public bool RackGrid { get; set; }
+
+    /// <summary>Turn loud books down so every book plays at about the same level.</summary>
+    public bool LevelLoudness { get; set; } = true;
     public double? MiniLeft { get; set; }
     public double? MiniTop { get; set; }
     public bool RoomFollowStory { get; set; } = true;

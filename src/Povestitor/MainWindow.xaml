@@ -1,6 +1,7 @@
 ﻿<Window x:Class="Povestitor.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Povestitor"
         Title="Povestitor" Width="1180" Height="760" MinWidth="940" MinHeight="640"
         Background="{StaticResource Bg0}" Foreground="{StaticResource Text}"
         FontFamily="{StaticResource UiFont}" FontSize="13"
@@ -659,9 +660,15 @@
                 </Button>
             </Grid>
 
-            <!-- The tape -->
-            <Slider x:Name="SeekSlider" Grid.Row="4" Margin="0,4,0,0" ValueChanged="Seek_ValueChanged"
-                    Thumb.DragStarted="Seek_DragStarted" Thumb.DragCompleted="Seek_DragCompleted"/>
+            <!-- The tape, with the book's waveform above it -->
+            <StackPanel Grid.Row="4" Margin="0,4,0,0">
+                <local:TapeWave x:Name="TapeWaveView" Height="30" Margin="0,0,0,2" Cursor="Hand" Visibility="Collapsed"
+                                Played="{StaticResource Accent}" Ahead="{StaticResource Bg3}" MouseLeftButtonDown="TapeWave_MouseDown"
+                                ToolTip="The book's waveform: click to jump there"/>
+                <Slider x:Name="SeekSlider" ValueChanged="Seek_ValueChanged"
+                        Thumb.DragStarted="Seek_DragStarted" Thumb.DragCompleted="Seek_DragCompleted"
+                        AutomationProperties.Name="Position in the book"/>
+            </StackPanel>
 
             <!-- Transport keys -->
             <Grid Grid.Row="5" Margin="0,10,0,0">
@@ -903,7 +910,8 @@
                         <RadioButton Style="{StaticResource Chip}" GroupName="SkipForward" Content="90 s" Tag="90" Checked="SkipForward_Checked"/>
                     </StackPanel>
                     <CheckBox x:Name="SmartRewindCheck" Content="Rewind a few seconds when resuming after a break" Click="Setting_Click" Margin="0,0,0,10"/>
-                    <CheckBox x:Name="PerBookSpeedCheck" Content="Remember the playback speed for each book" Click="Setting_Click" Margin="0,0,0,16"/>
+                    <CheckBox x:Name="PerBookSpeedCheck" Content="Remember the playback speed for each book" Click="Setting_Click" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="LevelLoudnessCheck" Content="Even out loudness: turn loud books down to the others" Click="LevelLoudness_Click" Margin="0,0,0,16"/>
 
                     <TextBlock Text="KEYBOARD" Style="{StaticResource Label}"/>
                     <Grid x:Name="ShortcutGrid" Margin="0,0,0,14">
