@@ -1,0 +1,175 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
+using System.Windows.Media;
+
+namespace Povestitor;
+
+public abstract class ObservableObject : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        Raise(name!);
+        return true;
+    }
+
+    protected void Raise(params string[] names)
+    {
+        foreach (var n in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
+    }
+}
+
+/// <summary>One audio file belonging to a book.</summary>
+public class TrackFile
+{
+    public string Path { get; set; } = "";
+    public double Duration { get; set; }
+    public string Title { get; set; } = "";
+}
+
+/// <summary>A chapter. Start is measured in seconds from the beginning of the whole book.</summary>
+public class Chapter
+{
+    public string Title { get; set; } = "";
+    public double Start { get; set; }
+}
+
+public class Bookmark : ObservableObject
+{
+    private string _note = "";
+
+    public double Position { get; set; }
+    public string ChapterTitle { get; set; } = "";
+    public DateTime Created { get; set; } = DateTime.Now;
+    public string Note { get => _note; set => Set(ref _note, value); }
+
+    [JsonIgnore] public string PositionText => Fmt.Clock(Position);
+    [JsonIgnore] public string CreatedText => Created.ToString("d MMM yyyy, HH:mm");
+}
+
+public class Book : ObservableObject
+{
+    private string _title = "", _author = "", _narrator = "";
+    private string? _coverPath;
+    private double _position;
+    private bool _finished, _isCurrent, _isMissing, _coverLoaded;
+    private ImageSource? _cover;
+
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Title { get => _title; set { if (Set(ref _title, value)) Raise(nameof(Initial), nameof(PlaceholderBrush)); } }
+    public string Author { get => _author; set { if (Set(ref _author, value)) Raise(nameof(AuthorLine)); } }
+    public string Narrator { get => _narrator; set => Set(ref _narrator, value); }
+
+    public List<TrackFile> Tracks { get; set; } = new();
+    public List<Chapter> Chapters { get; set; } = new();
+    public ObservableCollection<Bookmark> Bookmarks { get; set; } = new();
+
+    public double Duration { get; set; }
+    public double Speed { get; set; } = 1.0;
+    public DateTime DateAdded { get; set; } = DateTime.Now;
+    public DateTime? LastPlayed { get; set; }
+
+    public double Position
+    {
+        get => _position;
+        set { if (Set(ref _position, value)) Raise(nameof(Progress), nameof(StatusText)); }
+    }
+
+    public bool Finished
+    {
+        get => _finished;
+        set { if (Set(ref _finished, value)) Raise(nameof(Progress), nameof(StatusText), nameof(FinishToggleText)); }
+    }
+
+    [JsonIgnore] public string FinishToggleText => Finished ? "Mark as not finished" : "Mark as finished";
+
+    public string? CoverPath
+    {
+        get => _coverPath;
+        set { if (Set(ref _coverPath, value)) { _coverLoaded = false; Raise(nameof(CoverImage)); } }
+    }
+
+    // ---- view state (not saved) ----
+
+    [JsonIgnore] public bool IsCurrent { get => _isCurrent; set => Set(ref _isCurrent, value); }
+
+    [JsonIgnore]
+    public bool IsMissing
+    {
+        get => _isMissing;
+        set { if (Set(ref _isMissing, value)) Raise(nameof(StatusText)); }
+    }
+
+    [JsonIgnore]
+    public ImageSource? CoverImage
+    {
+        get
+        {
+            if (!_coverLoaded) { _coverLoaded = true; _cover = ImageLoader.Load(CoverPath, 360); }
+            return _cover;
+        }
+    }
+
+    [JsonIgnore] public string Initial => string.IsNullOrWhiteSpace(Title) ? "?" : Title.TrimStart()[..1].ToUpperInvariant();
+    [JsonIgnore] public Brush PlaceholderBrush => Palette.For(Title);
+    [JsonIgnore] public string AuthorLine => string.IsNullOrWhiteSpace(Author) ? "Unknown author" : Author;
+
+    [JsonIgnore]
+    public double Progress => Finished ? 1 : Duration <= 0 ? 0 : Math.Clamp(Position / Duration, 0, 1);
+
+    [JsonIgnore]
+    public string StatusText
+    {
+        get
+        {
+            if (IsMissing) return "Files not found";
+            if (Finished) return "Finished · " + Fmt.Span(Duration);
+            if (Position < 1) return Fmt.Span(Duration);
+            return $"{Math.Floor(Progress * 100):0}% · {Fmt.Span(Duration - Position)} left";
+        }
+    }
+
+    /// <summary>Stable identity used to avoid importing the same book twice.</summary>
+    [JsonIgnore] public string Key => Tracks.Count > 0 ? Tracks[0].Path.ToLowerInvariant() : Id;
+
+    public void RefreshMissing() => IsMissing = Tracks.Count == 0 || !Tracks.All(t => File.Exists(t.Path));
+}
+
+public class AppSettings
+{
+    public int SkipBack { get; set; } = 15;
+    public int SkipForward { get; set; } = 30;
+    public bool SmartRewind { get; set; } = true;
+    public bool PerBookSpeed { get; set; } = true;
+    public double GlobalSpeed { get; set; } = 1.0;
+    public double Volume { get; set; } = 0.9;
+    public bool Muted { get; set; }
+    public string Sort { get; set; } = "Recent";
+    public string Filter { get; set; } = "All";
+    public bool SeekWholeBook { get; set; }
+    public string? LastBookId { get; set; }
+    public double WindowWidth { get; set; } = 1180;
+    public double WindowHeight { get; set; } = 760;
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public bool WindowMaximized { get; set; }
+
+    // The listening room (fire, rain, night) and where the narrator sits: -1 left, 0 centre, 1 right.
+    public bool RoomOn { get; set; }
+    public double RoomFire { get; set; } = 0.6;
+    public double RoomRain { get; set; } = 0.35;
+    public double RoomNight { get; set; }
+    public double NarratorBalance { get; set; }
+}
+
+public class LibraryData
+{
+    public int Version { get; set; } = 1;
+    public AppSettings Settings { get; set; } = new();
+    public List<Book> Books { get; set; } = new();
+}

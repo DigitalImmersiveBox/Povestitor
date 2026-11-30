@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>Povestitor (Bobină), 16 to 32 px</title>
+  <!-- Text and reels drop out at small sizes; the cream body and orange band stay. -->
+  <rect width="32" height="32" rx="7" fill="#26282A"/>
+  <rect x="3" y="7" width="26" height="18" rx="2" fill="#E4DFD2"/>
+  <rect x="5" y="9" width="22" height="5" fill="#F26B1D"/>
+  <rect x="8" y="17" width="16" height="6" rx="3" fill="#26282A"/>
+</svg>

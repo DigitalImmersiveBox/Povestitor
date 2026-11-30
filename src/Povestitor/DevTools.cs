@@ -1,0 +1,249 @@
+using System.Text;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Povestitor.Services;
+
+namespace Povestitor;
+
+/// <summary>
+/// Developer helpers behind command-line switches, used to check the app without a person at the keyboard:
+///   --screenshot file.png   saves a picture of the window and exits
+///   --selftest report.txt   plays the first book silently for a few seconds, writes what happened and exits
+/// </summary>
+public static class DevTools
+{
+    public static async Task ScreenshotAsync(Window window, string[] args, string file)
+    {
+        await Task.Delay(1500);
+        foreach (var (flag, name) in new[] { ("--tab-bookmarks", "BookmarksTab"), ("--tab-lyrics", "LyricsTab") })
+        {
+            if (args.Contains(flag) && window.FindName(name) is System.Windows.Controls.RadioButton tab)
+            {
+                tab.IsChecked = true;
+                await Task.Delay(600);
+            }
+        }
+
+        var root = (FrameworkElement)window.Content;
+
+        // "--popup SpeedPopup" pictures one of the pop-up panels instead of the window.
+        var popupArg = Array.IndexOf(args, "--popup");
+        if (popupArg >= 0 && popupArg + 1 < args.Length &&
+            window.FindName(args[popupArg + 1]) is System.Windows.Controls.Primitives.Popup popup)
+        {
+            popup.StaysOpen = true;
+            popup.IsOpen = true;
+            await Task.Delay(600);
+            root = (FrameworkElement)popup.Child;
+        }
+
+        var dpi = VisualTreeHelper.GetDpi(root);
+        var bitmap = new RenderTargetBitmap(
+            (int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY),
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+
+        // Paint the window background first; the root grid itself is transparent.
+        var backdrop = new DrawingVisual();
+        using (var context = backdrop.RenderOpen())
+            context.DrawRectangle(window.Background, null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+        bitmap.Render(backdrop);
+        bitmap.Render(root);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
+        await using (var stream = File.Create(file)) encoder.Save(stream);
+        window.Close();
+    }
+
+    /// <summary>
+    /// --roomtest folder: checks the room sound generator (loop length, level, no invalid samples, no click at the seam),
+    /// writes room-report.txt and the three loops as WAV files to listen to, then exits.
+    /// </summary>
+    public static void RoomTest(Window window, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var report = new StringBuilder();
+        var ok = true;
+        foreach (var kind in Enum.GetValues<RoomAmbience.Kind>())
+        {
+            var (left, right) = AmbienceSynth.Samples(kind);
+            foreach (var (name, s) in new[] { ("L", left), ("R", right) })
+            {
+                var invalid = s.Any(x => float.IsNaN(x) || float.IsInfinity(x));
+                var peak = s.Max(Math.Abs);
+                var rms = Math.Sqrt(s.Average(x => (double)x * x));
+                var maxStep = 0.0;
+                for (var i = 1; i < s.Length; i++) maxStep = Math.Max(maxStep, Math.Abs(s[i] - s[i - 1]));
+                var seam = Math.Abs(s[^1] - s[0]);
+                var pass = !invalid && s.Length == 24 * AmbienceSynth.Rate && peak <= 0.801 && rms > 0.01 && seam <= maxStep;
+                ok &= pass;
+                report.AppendLine($"{kind} {name}: {(pass ? "OK" : "FAIL")}  length {s.Length / (double)AmbienceSynth.Rate:0.0}s  peak {peak:0.000}  rms {rms:0.000}  seam {seam:0.0000} (largest step {maxStep:0.0000})");
+            }
+            File.WriteAllBytes(Path.Combine(folder, $"room-{kind.ToString().ToLowerInvariant()}.wav"), AmbienceSynth.Wav(kind));
+        }
+        report.AppendLine(ok ? "ALL OK" : "SOME CHECKS FAILED");
+        File.WriteAllText(Path.Combine(folder, "room-report.txt"), report.ToString());
+        window.Close();
+    }
+
+    /// <summary>--nametest file: checks how collection-style names split into title and author, writes the result, exits.</summary>
+    public static void NameTest(Window window, string file)
+    {
+        var cases = new (string Name, string? Title, string? Author)[]
+        {
+            ("01 - Ender's Game - Orson Scott Card - 1985", "Ender's Game", "Orson Scott Card"),
+            ("03 - Book 1 - Foundation - Isaac Asimov - 1951", "Book 1 - Foundation", "Isaac Asimov"),
+            ("05 - 1984 - George Orwell - 1949", "1984", "George Orwell"),
+            ("48 - Flowers for Algernon - Daniel Keyes", "Flowers for Algernon", "Daniel Keyes"),
+            ("98 - Gray Lensman - E E 'Doc' Smith - 1940", "Gray Lensman", "E E 'Doc' Smith"),
+            ("98 - Gray Lensman", null, null),                                  // no author: leave the tags alone
+            ("01 - Harry Potter - Chapter 1", null, null),                      // a chapter, not an author
+            ("The Fellowship Of The Ring - Andy Serkis", null, null),           // no number: narrator, not author
+            ("Amintiri din copilărie", null, null),
+        };
+        var report = new StringBuilder();
+        var ok = true;
+        foreach (var (name, title, author) in cases)
+        {
+            var got = Importer.SplitCollectionName(name);
+            var pass = got?.Title == title && got?.Author == author;
+            ok &= pass;
+            report.AppendLine($"{(pass ? "OK  " : "FAIL")} {name}  ->  {(got == null ? "(unchanged)" : $"\"{got.Value.Title}\" by \"{got.Value.Author}\"")}");
+        }
+        foreach (var (folder, isDisc) in new[] { ("CD 2", true), ("Disc 01", true), ("The Two Towers Disc 3", true), ("Dune", false), ("Discworld", false) })
+        {
+            var pass = Importer.IsDiscFolder(folder) == isDisc;
+            ok &= pass;
+            report.AppendLine($"{(pass ? "OK  " : "FAIL")} folder \"{folder}\" is {(isDisc ? "" : "not ")}a disc");
+        }
+        // Whisper's breath-sized pieces become whole sentences; a long pause starts a new paragraph.
+        var sheet = LyricSheet.Build(new[]
+        {
+            new TranscriptLine(0, 2, "What is more, I have a big"),
+            new TranscriptLine(2, 4, "machine nearly finished. And when that is"),
+            new TranscriptLine(4, 6, "put together, I mean to go. \"Into the future?\""),
+            new TranscriptLine(9, 10, "Said Philby."),
+        });
+        var sentences = sheet.SelectMany(p => p).Select(s => s.Text).ToList();
+        var expected = new[] { "What is more, I have a big machine nearly finished.", "And when that is put together, I mean to go.", "\"Into the future?\"", "Said Philby." };
+        var sheetOk = sentences.SequenceEqual(expected) && sheet.Count == 2 && Math.Abs(sheet[0][1].Start - (2 + 2 * 25 / 41.0)) < 0.01;
+        ok &= sheetOk;
+        report.AppendLine($"{(sheetOk ? "OK  " : "FAIL")} lyric sheet: {sheet.Count} paragraphs, sentences: {string.Join(" | ", sentences)}");
+
+        report.AppendLine(ok ? "ALL OK" : "SOME CHECKS FAILED");
+        File.WriteAllText(file, report.ToString());
+        window.Close();
+    }
+
+    /// <summary>--flactest out.txt file.flac ...: decodes each file to a temporary WAV, checks it against the file's own MD5, times it, exits.</summary>
+    public static void FlacTest(Window window, string report, IEnumerable<string> files)
+    {
+        var text = new StringBuilder();
+        var ok = true;
+        foreach (var file in files)
+        {
+            var wav = Path.Combine(Path.GetTempPath(), "povestitor-flactest.wav");
+            try
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var (info, md5) = FlacDecoder.ToWav(file, wav);
+                var seconds = info.TotalSamples / (double)info.SampleRate;
+                var pass = md5 != false;
+                ok &= pass;
+                text.AppendLine($"{(pass ? "OK  " : "FAIL")} {Path.GetFileName(file)}: {info.SampleRate} Hz {info.Channels} ch {info.BitsPerSample} bit, {seconds / 60:0.0} min, " +
+                                $"MD5 {(md5 == null ? "not in file" : md5 == true ? "matches" : "DIFFERS")}, decoded in {clock.Elapsed.TotalSeconds:0.0}s, wav {new FileInfo(wav).Length / 1e6:0} MB");
+            }
+            catch (Exception ex)
+            {
+                ok = false;
+                text.AppendLine($"FAIL {Path.GetFileName(file)}: {ex.GetType().Name}: {ex.Message}");
+            }
+            finally
+            {
+                try { File.Delete(wav); } catch { }
+            }
+        }
+        text.AppendLine(ok ? "ALL OK" : "SOME CHECKS FAILED");
+        File.WriteAllText(report, text.ToString());
+        window.Close();
+    }
+
+    public static async Task SelfTestAsync(Window window, PlayerEngine engine, LibraryStore store, string file)
+    {
+        var report = new StringBuilder();
+        void Log(string line) => report.AppendLine(line);
+        string? lastError = null;
+        engine.Error += message => lastError = message;
+
+        try
+        {
+            engine.Muted = true;
+            engine.SmartRewind = false;
+            Log($"books: {store.Books.Count}");
+
+            foreach (var book in store.Books.ToList())
+            {
+                lastError = null;
+                Log($"--- {book.Title} | {book.Author} | tracks {book.Tracks.Count} | chapters {book.Chapters.Count} | {book.Duration:0.0}s | cover {(book.CoverPath != null)}");
+                foreach (var chapter in book.Chapters) Log($"    chapter @{chapter.Start:0.00} {chapter.Title}");
+
+                book.Position = 0;
+                book.Finished = false;
+                engine.Rate = 1;
+                engine.Load(book, true);
+                await Task.Delay(2500);
+                var first = engine.Position;
+                Log($"    after 2.5s at 1x: {first:0.00}s playing={engine.IsPlaying}");
+
+                // Is the book visible to Windows' media controls (media keys, volume flyout)?
+                try
+                {
+                    var manager = await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+                    foreach (var session in manager.GetSessions())
+                    {
+                        var media = await session.TryGetMediaPropertiesAsync();
+                        Log($"    system media session: app={session.SourceAppUserModelId} title=\"{media.Title}\" artist=\"{media.Artist}\" status={session.GetPlaybackInfo().PlaybackStatus}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log("    system media session check failed: " + ex.Message);
+                }
+
+                // Give a FLAC track a moment to switch to its WAV copy, then time two seconds at 2x.
+                engine.Rate = 2;
+                await Task.Delay(1500);
+                var fast = engine.Position;
+                await Task.Delay(2000);
+                var moved = engine.Position - fast;
+                Log($"    2s at 2x: advanced {moved:0.00}s {(moved > 3.2 ? "(speed OK)" : "(SPEED NOT APPLIED)")}");
+                engine.Rate = 1;
+
+                if (book.Chapters.Count > 1)
+                {
+                    var target = book.Chapters[^1].Start + 1;
+                    engine.Seek(target);
+                    await Task.Delay(1800);
+                    Log($"    seek to last chapter {target:0.00}: now {engine.Position:0.00}s chapter index {engine.ChapterIndexAt(engine.Position)}");
+                }
+
+                // Jump close to the end and let it run out, to check the hand-over between files and the finish.
+                engine.Seek(Math.Max(0, book.Duration - 2));
+                await Task.Delay(4500);
+                Log($"    near end: position {engine.Position:0.00}s finished={book.Finished} playing={engine.IsPlaying}");
+                if (lastError != null) Log("    ERROR: " + lastError);
+                engine.Pause();
+            }
+            Log("done");
+        }
+        catch (Exception ex)
+        {
+            Log("EXCEPTION: " + ex);
+        }
+
+        File.WriteAllText(file, report.ToString());
+        window.Close();
+    }
+}

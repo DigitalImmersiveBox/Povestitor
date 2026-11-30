@@ -1,0 +1,70 @@
+using System.Collections.ObjectModel;
+using System.Text.Json;
+
+namespace Povestitor.Services;
+
+/// <summary>
+/// Keeps the library and settings in a "Data" folder next to the program, so the whole
+/// app (program, library, covers, bookmarks) lives in one place and can be moved as a unit.
+/// </summary>
+public sealed class LibraryStore
+{
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+
+    public static string DataDir { get; set; } = Path.Combine(AppContext.BaseDirectory, "Data");
+    public static string CoversDir => Path.Combine(DataDir, "Covers");
+    private static string LibraryFile => Path.Combine(DataDir, "library.json");
+    private static string BackupFile => Path.Combine(DataDir, "library.backup.json");
+
+    public ObservableCollection<Book> Books { get; } = new();
+    public AppSettings Settings { get; private set; } = new();
+
+    /// <summary>True when no library existed yet, i.e. the app is being started for the first time.</summary>
+    public bool IsFirstRun { get; private set; }
+
+    public void Load()
+    {
+        IsFirstRun = !File.Exists(LibraryFile) && !File.Exists(BackupFile);
+        Directory.CreateDirectory(CoversDir);
+        var data = TryRead(LibraryFile) ?? TryRead(BackupFile) ?? new LibraryData();
+        Settings = data.Settings ?? new AppSettings();
+        Books.Clear();
+        foreach (var book in data.Books ?? new List<Book>())
+        {
+            if (book.Tracks.Count == 0) continue;
+            Books.Add(book);
+        }
+    }
+
+    private static LibraryData? TryRead(string file)
+    {
+        try
+        {
+            if (!File.Exists(file)) return null;
+            return JsonSerializer.Deserialize<LibraryData>(File.ReadAllText(file), Json);
+        }
+        catch
+        {
+            // Keep the unreadable file for inspection instead of silently overwriting it.
+            try { File.Copy(file, file + ".unreadable", true); } catch { }
+            return null;
+        }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(DataDir);
+            var data = new LibraryData { Settings = Settings, Books = Books.ToList() };
+            var temp = LibraryFile + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(data, Json));
+            if (File.Exists(LibraryFile)) File.Replace(temp, LibraryFile, BackupFile);
+            else File.Move(temp, LibraryFile);
+        }
+        catch
+        {
+            // Saving is retried on the next change; a failed save must never stop playback.
+        }
+    }
+}

@@ -1,0 +1,11 @@
+# Built program, the user's library and the Whisper model (rebuilt by build.ps1 / downloaded)
+/app/
+
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+
+# Half-finished downloads
+*.part
