@@ -1,0 +1,94 @@
+# Povestitor: guide for Claude
+
+Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook player for Windows, built to look like a tape deck
+(the **Bobină** look). It is a WPF app on .NET 10 (C#), with no MVVM framework: code-behind split into partial classes, one per feature.
+`README.md` is the user-facing description of every feature; keep it current when you add or change one.
+
+## Golden rules
+
+- **Never kill Povestitor by name** (`Stop-Process -Name`, `taskkill /im`): the user may be listening to a book. Test with
+  `tools\dev.ps1`, which builds into `scratch\build` and only kills the processes it started, by PID.
+- **Never touch `app\Data\`** (the user's real library, positions and lyric sheets) or `app\Models\`. Test runs use
+  `--data <folder>` with a throwaway library under `scratch\`.
+- **Lyric sheets are only written for books the user picks** (the per-book button or the queue). Never transcribe automatically
+  or in bulk.
+- **The user's audiobooks are copyrighted** (e.g. `H:\Python`): use them for local tests only, never in commits, screenshots
+  for the website, or anything shared. Public material uses `Samples\` (The Lighthouse Radio, made by `tools\MakeSamples`) and
+  public-domain titles.
+- **Nothing leaves the PC** unless the user turns it on: the Whisper model downloads only on a button press (checked against its
+  SHA-256), the phone remote is off by default and LAN-only with a PIN, sync only copies positions to a folder the user picks.
+- **Git: local only.** There is no remote. Ask before creating a GitHub repo or pushing anything (see the global rules).
+- No new NuGet package without asking. Today: Whisper.net (+ Runtime, Runtime.Vulkan) 1.9.1 and z440.atl.core.
+  A new dependency also needs a line in `THIRD-PARTY-NOTICES.txt`.
+- Copy in the UI is short, plain English, in the deck's voice (keys in CAPITALS like `WRITE THE LYRIC SHEET`). No em dashes.
+
+## Map
+
+| Where | What |
+|---|---|
+| `src\Povestitor\MainWindow.xaml` | The whole main window: rack (left), deck (right), popups (Settings, Room, Sleep, Speed, Diary), welcome card. `Window.Resources` has the shared book context menu and the rack templates (`SpineTemplate`, `CassetteTemplate`) |
+| `MainWindow.xaml.cs` | Core: library binding, playback wiring, timeline, keys, sleep timer, bookmarks, command-line switches (`HandleArgumentsAsync`) |
+| `MainWindow.Text.cs` | Lyric sheet: search with spoiler lock, sentence keys, follow mode, Aa size, quote clips, model download offer, transcription queue, room follows the story |
+| `MainWindow.Welcome.cs` | Welcome-back and drift-off card, room tail after the sleep timer |
+| `MainWindow.Deck.cs` | Keyboard focus helpers, GPU chips, rack view (spines / cassettes), mini deck, taskbar thumbnail buttons |
+| `MainWindow.Shelf.cs` | Odometer and listening diary, next in series, Find chapters |
+| `MainWindow.Wave.cs` | Waveform on the tape, loudness levelling |
+| `MainWindow.Remote.cs` | Phone remote and position sync glue |
+| `MiniDeck.xaml(.cs)`, `EditBookWindow.xaml(.cs)`, `TapeWave.cs` | Mini player window, Edit details dialog, waveform control |
+| `Models.cs` | `Book`, `Chapter`, `Bookmark`, `AppSettings` (every persisted setting), `LibraryData` |
+| `Services\LibraryStore.cs` | `library.json` load/save with backup; `DataDir` (next to the exe, or `%LocalAppData%\Povestitor\Data` when installed, or `--data`) |
+| `Services\PlayerEngine.cs` | `Windows.Media.Playback.MediaPlayer` wrapper: speed, fades, gain, smart rewind |
+| `Services\Importer.cs`, `Shelf.cs` | Import (tags, chapters, series), `ChapterNames.Tidy`, `Series`, `Diary`, `ChapterFinder` |
+| `Services\Transcriber.cs` | Whisper.net transcription to `Data\Transcripts`; `Services\GpuList.cs` picks the Vulkan device; `ModelDownload.cs` |
+| `Services\RoomAmbience.cs` | Generated fire / rain / night sounds (no sound files) |
+| `Services\FlacDecoder.cs`, `Waveform.cs`, `Clips.cs`, `PhoneRemote.cs` (embedded HTML page), `PositionSync.cs` | One feature each |
+| `Themes\Bobina.xaml` | Every colour, font and control style |
+| `DevTools.cs` | Screenshots and test helpers behind the command-line switches |
+| `build.ps1` / `release.ps1` / `installer\` | Rebuild `app\` (refuses while Povestitor runs) / portable zip + Inno Setup installer + optional signing |
+
+## Adding a feature
+
+1. **Code**: a new `MainWindow.<Feature>.cs` partial if it is more than a few methods; logic with no UI goes in `Services\`.
+   Follow the existing pattern: fields at the top, `private` handlers named `Thing_Click`, early returns.
+2. **UI**: in `MainWindow.xaml`, using only `Bobina.xaml` resources. Colours: `Text`, `Dim`, `Faint`, `Accent`, `Lcd`, `Cream`,
+   `Paper`, `Ink`, `Tape`, `Danger`, `Line`, `Well`. Fonts: `UiFont`, `MonoFont`, `IconFont` (Segoe Fluent Icons). Styles:
+   `KeyButton`, `FlatButton`, `PillButton`, `AccentButton`, `Chip`, `Input`, `Row`, `PopupCard`, `DeckPanel`, `LcdPanel`,
+   `TapeLabel`, `Label`, `Heading`, `Mono`. Never hard-code a colour; a new one goes in `Bobina.xaml`. Windows fonts only.
+3. **Accessibility**: every new control is reachable with Tab (`Focusable` + the `FocusRing` style come from the shared styles)
+   and has `AutomationProperties.Name` when it shows only an icon. `--a11ytest` must stay clean.
+4. **Settings**: add a property with a default to `AppSettings` in `Models.cs`; it is saved with the library automatically.
+   Old `library.json` files must still load (new fields need defaults, never rename existing ones).
+5. **Long work** (decoding, measuring, transcribing) runs off the UI thread with a `CancellationToken`, and caches its result
+   under `DataDir` keyed by the book id or file stamp, like `Waves\` and `Transcripts\`.
+6. **A test switch**: anything not obvious from a screenshot gets a `--<feature>test <report.txt>` switch in
+   `HandleArgumentsAsync` that writes a plain-text report and closes the window. Add it to the list at the end of `README.md`.
+7. **Docs**: a row in the README feature table, and the Keyboard table if it has a key.
+8. **Check** (below), then commit (conventional commits: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`).
+
+## Building and checking
+
+```powershell
+# Build into scratch\build (doesn't touch app\ or a running Povestitor); prints only errors and warnings
+.\tools\dev.ps1
+
+# Build, then run test invocations (each is killed after -Timeout seconds, by PID)
+.\tools\dev.ps1 -Runs @(,@('--data','scratch\lib','--selftest','scratch\self.txt'))
+.\tools\dev.ps1 -NoBuild -Runs @(,@('--data','scratch\lib','--screenshot','scratch\deck.png','--shot-size','1280x720'))
+```
+
+An unattended run (`--screenshot`, `--selftest`) on an empty `--data` folder imports nothing, so pass the sample as a path to
+seed a test library: `-Runs @(,@('--data','scratch\lib','Samples\The Lighthouse Radio.m4b','--screenshot','scratch\a.png'))`.
+Several runs: `-Runs @(@(...), @(...))`. (A single run needs the leading comma, or PowerShell flattens it into loose strings.)
+
+Look at the result in the app, not on the desktop: `--screenshot <png>` renders the window itself (never drive or record the
+screen). Screenshot options: `--shot-size WxH`, `--shot-scale 2.5`, `--tab-lyrics`, `--tab-bookmarks`, `--popup <PopupName>`
+with `--over-window`, `--mini`, `--search <words>` (with `--search-all`), `--seek <seconds>`, `--transcribe` (writes the
+sample's lyric sheet first; needs a `ggml-*.bin` in `scratch\build\Models` or `<data>\Models`: copy the user's
+`app\Models\ggml-large-v3-turbo-q5_0.bin` there, never move it).
+
+Report switches (each writes the file and closes): `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`,
+`--wavetest`, `--gputest`, `--roomtest`, `--flactest <report> <files…>`, `--whispertest <report> <file>`.
+Test-only switches: `--remote-loopback` (phone remote on 127.0.0.1), `--device <name>` (pretend to be another PC for sync).
+
+Before calling a change done: `dev.ps1` builds with no new warnings, `--selftest` passes, `--a11ytest` is clean, and a
+screenshot of the changed screen looks right. `.\build.ps1` (only when the user has closed Povestitor) updates their `app\`.

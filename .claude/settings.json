@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "PowerShell(dotnet build:*)",
+      "PowerShell(.\\tools\\dev.ps1:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git log:*)"
+    ],
+    "deny": [
+      "Edit(/app/Data/**)",
+      "Write(/app/Data/**)",
+      "Edit(/app/Models/**)",
+      "Write(/app/Models/**)",
+      "Bash(git push:*)",
+      "PowerShell(git push:*)"
+    ]
+  }
+}

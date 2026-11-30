@@ -12,3 +12,9 @@ obj/
 
 # Release output (release.ps1)
 /dist/
+
+# Test builds, libraries and screenshots (tools\dev.ps1)
+/scratch/
+
+# Personal Claude Code settings
+.claude/settings.local.json
