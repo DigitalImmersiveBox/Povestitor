@@ -93,6 +93,9 @@ This needs the .NET 10 SDK. It replaces the program in `app\` and leaves `app\Da
 ```
 
 Writes `dist\Povestitor-<version>-portable.zip`, and `dist\Povestitor-<version>-setup.exe` when [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (per-user install, no administrator rights). Neither contains a library or the Whisper model.
+On GitHub this happens by itself: every push to `main` builds both and publishes them on the
+[Releases page](https://github.com/DigitalImmersiveBox/Povestitor/releases) as version `<major.minor>.<build number>`
+(raise `<Version>` in `src\Povestitor\Povestitor.csproj` for a bigger step). Those builds are not signed.
 To sign both so Windows SmartScreen shows the publisher, pass a code-signing certificate's thumbprint: `.\release.ps1 -CertificateThumbprint <thumbprint>`.
 
 ## Checking it without clicking

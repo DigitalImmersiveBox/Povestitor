@@ -6,16 +6,20 @@
 # Code signing (so Windows SmartScreen doesn't warn "unknown publisher") needs a code-signing certificate in the
 # certificate store. Pass its thumbprint to sign the program and the installer:
 #   .\release.ps1 -CertificateThumbprint 0123ABCD...
-param([string]$CertificateThumbprint)
+#
+# -Version 1.1.42 stamps that version instead of the .csproj's (the GitHub release workflow passes one per push).
+param([string]$CertificateThumbprint, [string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-[xml]$project = Get-Content (Join-Path $root 'src\Povestitor\Povestitor.csproj')
-$version = ($project.Project.PropertyGroup | Where-Object Version | Select-Object -First 1).Version
+if (-not $Version) {
+    [xml]$project = Get-Content (Join-Path $root 'src\Povestitor\Povestitor.csproj')
+    $Version = ($project.Project.PropertyGroup | Where-Object Version | Select-Object -First 1).Version
+}
 $dist = Join-Path $root 'dist'
 $out = Join-Path $dist 'Povestitor'
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $root 'src\Povestitor\Povestitor.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=none -o $out --nologo -v q
+dotnet publish (Join-Path $root 'src\Povestitor\Povestitor.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=none -p:Version=$Version -o $out --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') $out
 Copy-Item (Join-Path $root 'Samples') (Join-Path $out 'Samples') -Recurse

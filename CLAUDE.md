@@ -12,12 +12,15 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
   `--data <folder>` with a throwaway library under `scratch\`.
 - **Lyric sheets are only written for books the user picks** (the per-book button or the queue). Never transcribe automatically
   or in bulk.
-- **The user's audiobooks are copyrighted** (e.g. `H:\Python`): use them for local tests only, never in commits, screenshots
+- **The user's audiobooks are copyrighted** (on the user's own drives): use them for local tests only, never in commits, screenshots
   for the website, or anything shared. Public material uses `Samples\` (The Lighthouse Radio, made by `tools\MakeSamples`) and
   public-domain titles.
 - **Nothing leaves the PC** unless the user turns it on: the Whisper model downloads only on a button press (checked against its
   SHA-256), the phone remote is off by default and LAN-only with a PIN, sync only copies positions to a folder the user picks.
-- **Git: local only.** There is no remote. Ask before creating a GitHub repo or pushing anything (see the global rules).
+- **Git: public repo** `github.com/DigitalImmersiveBox/Povestitor`. `main` is protected (only Alexandru-F1 can push; no force
+  pushes or deletion). **Every push to `main` publishes a release** (`.github/workflows/release.yml`: version
+  `<major.minor of the .csproj>.<run number>`, portable zip + installer), so ask before pushing anything (see the global rules).
+  Anything committed is public: no audiobooks, libraries, models, keys or personal paths.
 - No new NuGet package without asking. Today: Whisper.net (+ Runtime, Runtime.Vulkan) 1.9.1 and z440.atl.core.
   A new dependency also needs a line in `THIRD-PARTY-NOTICES.txt`.
 - Copy in the UI is short, plain English, in the deck's voice (keys in CAPITALS like `WRITE THE LYRIC SHEET`). No em dashes.
