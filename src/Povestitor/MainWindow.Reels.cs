@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using Povestitor.Services;
 
 namespace Povestitor;
@@ -21,18 +22,110 @@ public partial class MainWindow
     private bool _reelsTurning;
     private bool _tapeOut;              // the old tape is on its way out: its label and reels stay until the new one goes in
     private double _meterLevel, _flutter;
+    private double _whirrTo;            // a skip spins the reels fast for a moment: forwards (+) or back (-)
+    private long _whirrUntil;           // Environment.TickCount64
+    private bool _runOut;               // the book has ended: the reels run down slowly, then the tape tugs them back
+    private string _side = "A";         // the side the label is turning to
+
+    // Skipping whirrs the reels at this many times play speed, for this long.
+    private const double WhirrSpeed = 7;
+    private const int WhirrMs = 450;
 
     private static readonly DoubleAnimation Breathe = Frozen(new DoubleAnimation(1, 0.45, TimeSpan.FromSeconds(1.4))
         { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
 
     private static readonly DoubleAnimationUsingKeyFrames Flicker = Frozen(MakeFlicker());
 
-    /// <summary>Winds the tape on the deck's reels to this point in the book; the second half of a book is side B.</summary>
-    private void ShowReels(double progress)
+    /// <summary>Winds the tape on the deck's reels to this point in the book; the second half of a book is side B.
+    /// While playing (<paramref name="turnOver"/>) the label flips over to the new side instead of just changing.</summary>
+    private void ShowReels(double progress, bool turnOver = false)
     {
         TapeLeft.Width = TapeLeft.Height = Math.Round(2 * Tape.PackRadius(1 - progress, ReelEmpty, ReelFull), 1);
         TapeRight.Width = TapeRight.Height = Math.Round(2 * Tape.PackRadius(progress, ReelEmpty, ReelFull), 1);
-        CassetteSide.Text = progress < 0.5 ? "A" : "B";
+        var side = progress < 0.5 ? "A" : "B";
+        if (side == _side) return;
+        _side = side;
+        if (!turnOver || !SystemParameters.ClientAreaAnimation || _tapeOut || !IsVisible)
+        {
+            SideFlip.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            CassetteSide.Text = side;
+            return;
+        }
+        // Edge on in 130 ms, the new letter, face on again; a seek back mid-flip lands on whichever side is right by then.
+        var away = new DoubleAnimation(0, TimeSpan.FromMilliseconds(130)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
+        away.Completed += (_, _) =>
+        {
+            CassetteSide.Text = _side;
+            SideFlip.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
+                { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+        };
+        SideFlip.BeginAnimation(ScaleTransform.ScaleXProperty, away);
+    }
+
+    /// <summary>Skipping whirrs the reels fast for a moment, backwards for a skip back.</summary>
+    private void Whirr(double seconds)
+    {
+        if (!SystemParameters.ClientAreaAnimation || seconds == 0) return;
+        _whirrTo = Math.Sign(seconds) * WhirrSpeed;
+        _whirrUntil = Environment.TickCount64 + WhirrMs;
+        StartReels();
+    }
+
+    /// <summary>The book has ended: the reels run down slowly instead of stopping at once, then the tape tugs them back.</summary>
+    private void RunOutReels()
+    {
+        if (SystemParameters.ClientAreaAnimation) _runOut = true;
+    }
+
+    /// <summary>The end of the tape pulls both reels back a few degrees and lets go, as the leader comes tight.</summary>
+    private void TugReels()
+    {
+        foreach (var reel in new[] { ReelLeft, ReelRight })
+        {
+            var at = reel.Angle;
+            // FillBehavior.Stop hands the angle back to the frame loop when it is done.
+            var tug = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+            tug.KeyFrames.Add(new EasingDoubleKeyFrame(at - 9, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+            tug.KeyFrames.Add(new EasingDoubleKeyFrame(at, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420)), new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 }));
+            reel.BeginAnimation(RotateTransform.AngleProperty, tug);
+        }
+    }
+
+    /// <summary>PLAY seats the cassette: it sinks a little while playing and rises on pause.</summary>
+    private void SeatTape(bool playing)
+    {
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            CassetteSeat.BeginAnimation(TranslateTransform.YProperty, null);
+            return;
+        }
+        CassetteSeat.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(playing ? 1.5 : 0, TimeSpan.FromMilliseconds(180))
+            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    /// <summary>Matte grain on the cassette's plastic and paper grain on its label: speckle tiles, the same every time (fixed seeds).</summary>
+    private void GrainTape()
+    {
+        ShellGrain.Fill = Speckle((Color)FindResource("GrainInk"), 0.1, 7, new Rect(0, 0, 64, 64));
+        // Stretched along the label, so the specks read as paper fibres.
+        LabelGrain.Fill = Speckle((Color)FindResource("PaperInk"), 0.14, 11, new Rect(0, 0, 96, 20));
+    }
+
+    private static ImageBrush Speckle(Color ink, double strength, int seed, Rect tile)
+    {
+        const int size = 64;
+        var random = new Random(seed);
+        var pixels = new byte[size * size * 4];
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            var speck = random.NextDouble();
+            pixels[i] = ink.B;
+            pixels[i + 1] = ink.G;
+            pixels[i + 2] = ink.R;
+            pixels[i + 3] = (byte)(255 * strength * speck * speck * speck);   // mostly clear, a few darker specks
+        }
+        var bitmap = BitmapSource.Create(size, size, 96, 96, PixelFormats.Bgra32, null, pixels, size * 4);
+        return Frozen(new ImageBrush(bitmap) { TileMode = TileMode.Tile, Viewport = tile, ViewportUnits = BrushMappingMode.Absolute });
     }
 
     /// <summary>Switching books: the old tape lifts out of the deck and the new one drops in and settles, in about 0.4 s.</summary>
@@ -85,14 +178,19 @@ public partial class MainWindow
         if (seconds <= 0) return;   // called again for the same frame
 
         // Still when paused, minimised (unless the mini deck shows them), or when Windows animations are off.
-        var target = _engine.IsPlaying && SystemParameters.ClientAreaAnimation && (WindowState != WindowState.Minimized || _mini != null) ? 1 : 0;
-        _reelSpin += (target - _reelSpin) * Math.Min(1, seconds / 0.2);
-        if (target == 0 && _reelSpin < 0.01)
+        var shown = SystemParameters.ClientAreaAnimation && (WindowState != WindowState.Minimized || _mini != null);
+        var playing = _engine.IsPlaying && shown;
+        var whirring = shown && Environment.TickCount64 < _whirrUntil;
+        var target = whirring ? _whirrTo : playing ? 1 : 0;
+        if (playing) _runOut = false;
+        _reelSpin += (target - _reelSpin) * Math.Min(1, seconds / (_runOut ? 0.6 : 0.2));
+        if (target == 0 && Math.Abs(_reelSpin) < 0.01)
         {
             _reelSpin = _meterLevel = 0;
             Meter.Level = 0;
             _reelsTurning = false;
             CompositionTarget.Rendering -= TurnReels;
+            if (_runOut) { _runOut = false; TugReels(); }
             return;
         }
 
@@ -100,8 +198,10 @@ public partial class MainWindow
         var run = _reelSpin * _engine.Rate * TapeSpeed * seconds;
         ReelLeft.Angle = (ReelLeft.Angle + run / (TapeLeft.Width / 2)) % 360;
         ReelRight.Angle = (ReelRight.Angle + run / (TapeRight.Width / 2)) % 360;
+        // The tape across the head opening moves as fast as the tape on the reels (dashes are in units of its thickness, 3).
+        TapeRunning.StrokeDashOffset = (TapeRunning.StrokeDashOffset - run * Math.PI / 180 / 3) % 3.67;   // one dash and gap
         _mini?.TurnReels(ReelLeft.Angle, ReelRight.Angle);
-        ShowLevel(seconds, target == 1);
+        ShowLevel(seconds, playing);
     }
 
     /// <summary>The LCD's meter follows the book's measured waveform: quick to rise, slower to fall, like a real one.</summary>
@@ -128,6 +228,7 @@ public partial class MainWindow
         var playing = _engine.IsPlaying;
         foreach (var book in _store.Books) book.IsPlaying = playing && book == Current;
         PlayLed.BeginAnimation(OpacityProperty, playing && SystemParameters.ClientAreaAnimation ? Breathe : null);
+        SeatTape(playing);
         UpdateRoomLed();
     }
 
@@ -166,6 +267,34 @@ public partial class MainWindow
         await Task.Delay(700);
         var landed = !_tapeOut && CassetteTitle.Text == to.Title && Math.Abs(CassetteSlide.Y) < 0.5;
         return $"tape swap: old label held while lifting {held}, new tape in and labelled {landed}" + (held && landed ? " (OK)" : " (TAPE SWAP WRONG)");
+    }
+
+    /// <summary>For --selftest (while a book plays): the cassette sits down, the tape runs past the head, a skip whirrs the reels,
+    /// and crossing half way turns the label over to side B and back.</summary>
+    internal async Task<string> TapeMotionTestAsync()
+    {
+        if (!SystemParameters.ClientAreaAnimation) return "tape motion: still, because Windows animations are off (OK)";
+        if (Current is not { } book || !_engine.IsPlaying) return "tape motion: needs a book playing (skipped)";
+        await Task.Delay(300);
+        var seated = Math.Abs(CassetteSeat.Y - 1.5) < 0.01;
+        var dash = TapeRunning.StrokeDashOffset;
+        await Task.Delay(200);
+        var running = TapeRunning.StrokeDashOffset != dash;
+        Whirr(1);
+        await Task.Delay(250);
+        var whirred = _reelSpin > WhirrSpeed / 2;
+        var from = _engine.Position;
+        _engine.Seek(book.Duration * 0.6);
+        UpdateTimeline(false);
+        await Task.Delay(600);
+        var toB = CassetteSide.Text == "B" && SideFlip.ScaleX == 1;
+        _engine.Seek(from);
+        UpdateTimeline(false);
+        await Task.Delay(600);
+        var toA = CassetteSide.Text == (book.Progress < 0.5 ? "A" : "B") && SideFlip.ScaleX == 1;
+        var ok = seated && running && whirred && toB && toA;
+        return $"tape motion: seated {seated}, tape running {running}, skip whirrs {whirred}, turned to B {toB} and back {toA}"
+            + (ok ? " (OK)" : " (TAPE MOTION WRONG)");
     }
 
     /// <summary>For --selftest: the reels turn while a book plays, run down after a pause and stay where they stopped.</summary>

@@ -362,6 +362,7 @@ public static class DevTools
                 var first = engine.Position;
                 Log($"    after 2.5s at 1x: {first:0.00}s playing={engine.IsPlaying}");
                 if (window is MainWindow deck) Log("    " + await deck.ReelTestAsync());
+                if (window is MainWindow moving) Log("    " + await moving.TapeMotionTestAsync());
 
                 // Is the book visible to Windows' media controls (media keys, volume flyout)?
                 try

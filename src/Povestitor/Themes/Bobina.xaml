@@ -26,6 +26,24 @@
     <SolidColorBrush x:Key="Ink" Color="#1F2123"/>
     <SolidColorBrush x:Key="InkDim" Color="#4A4D50"/>
     <SolidColorBrush x:Key="Tape" Color="#4A3426"/>
+    <!-- The deck cassette's surface: moulded edge, grip ribs, ruled label, the tape running past the head, matte grain
+         (GrainInk / PaperInk, speckled in MainWindow.Reels.cs) -->
+    <SolidColorBrush x:Key="ShellEdge" Color="#B9B3A4"/>
+    <SolidColorBrush x:Key="ShellShine" Color="#F5F2EB"/>
+    <SolidColorBrush x:Key="LabelRule" Color="#B9C7D4"/>
+    <SolidColorBrush x:Key="TapeSpeck" Color="#6A4E3B"/>
+    <SolidColorBrush x:Key="TapeRun" Color="#7A5A44"/>
+    <SolidColorBrush x:Key="LiftShadow" Color="#000000"/>
+    <Color x:Key="GrainInk">#52453A</Color>
+    <Color x:Key="PaperInk">#8C8070</Color>
+    <DrawingBrush x:Key="ShellRibs" TileMode="Tile" Viewport="0,0,4,3.2" ViewportUnits="Absolute" Viewbox="0,0,4,3.2" ViewboxUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#C7C0AF" Geometry="M0,0 H4 V1.1 H0 Z"/>
+                <GeometryDrawing Brush="#F1EEE6" Geometry="M0,1.1 H4 V1.6 H0 Z"/>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
     <SolidColorBrush x:Key="Danger" Color="#E5604D"/>
     <!-- The room's sounds (night uses Lcd): the mixer's dots and the ROOM key's light -->
     <SolidColorBrush x:Key="Fire" Color="#E8697A"/>

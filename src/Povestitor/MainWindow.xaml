@@ -98,6 +98,16 @@
 
         <!-- One cassette seen from the front: the label with the book, the tape window, how far you are -->
         <DataTemplate x:Key="CassetteTemplate">
+            <!-- Pointing at a cassette lifts it off the rack a little, over its shadow -->
+            <Grid>
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="Lift"/>
+                </Grid.RenderTransform>
+                <Border x:Name="LiftShade" CornerRadius="7" Background="{StaticResource LiftShadow}" Margin="2,5,2,-3" Opacity="0">
+                    <Border.Effect>
+                        <BlurEffect Radius="10"/>
+                    </Border.Effect>
+                </Border>
             <Border x:Name="Tile" Width="146" Height="108" CornerRadius="7" Background="{StaticResource Cream}"
                     BorderBrush="Transparent" BorderThickness="2" ContextMenu="{StaticResource BookMenu}">
                 <!-- The label is trimmed to fit, so the tooltip gives the whole title -->
@@ -159,7 +169,30 @@
                     </Border>
                 </Grid>
             </Border>
+            </Grid>
             <DataTemplate.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+                        <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <MultiDataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.16"/>
+                                <DoubleAnimation Storyboard.TargetName="LiftShade" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.16"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.EnterActions>
+                    <MultiDataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.16"/>
+                                <DoubleAnimation Storyboard.TargetName="LiftShade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.ExitActions>
+                </MultiDataTrigger>
                 <DataTrigger Binding="{Binding TextBadge}" Value="TEXT">
                     <Setter TargetName="TextLed" Property="Foreground" Value="#2E8B47"/>
                 </DataTrigger>
@@ -315,14 +348,28 @@
                     <!-- The tape well; switching books lifts the tape out and drops the new one in (MainWindow.Reels.cs) -->
                     <Border Background="{StaticResource Well}" CornerRadius="8" Padding="10" VerticalAlignment="Top" ClipToBounds="True">
                         <Viewbox Width="210" Height="131">
+                            <!-- CassetteSlide lifts the tape out on a swap; CassetteSeat sinks it a little while PLAY is down -->
                             <Viewbox.RenderTransform>
-                                <TranslateTransform x:Name="CassetteSlide"/>
+                                <TransformGroup>
+                                    <TranslateTransform x:Name="CassetteSlide"/>
+                                    <TranslateTransform x:Name="CassetteSeat"/>
+                                </TransformGroup>
                             </Viewbox.RenderTransform>
                             <Canvas Width="320" Height="200">
                                 <Rectangle Canvas.Left="2" Canvas.Top="2" Width="316" Height="196" RadiusX="12" RadiusY="12" Fill="{StaticResource Cream}"/>
+                                <!-- Matte plastic: a fine grain (filled in MainWindow.Reels.cs), a moulded edge, grip ribs beside the window -->
+                                <Rectangle x:Name="ShellGrain" Canvas.Left="2" Canvas.Top="2" Width="316" Height="196" RadiusX="12" RadiusY="12"/>
+                                <Rectangle Canvas.Left="2.5" Canvas.Top="2.5" Width="315" Height="195" RadiusX="11.5" RadiusY="11.5" Stroke="{StaticResource ShellEdge}" StrokeThickness="1"/>
+                                <Rectangle Canvas.Left="4" Canvas.Top="4" Width="312" Height="192" RadiusX="10" RadiusY="10" Stroke="{StaticResource ShellShine}" StrokeThickness="1.2" Opacity="0.8"/>
+                                <Rectangle Canvas.Left="10" Canvas.Top="96" Width="44" Height="56" RadiusX="3" RadiusY="3" Fill="{StaticResource ShellRibs}"/>
+                                <Rectangle Canvas.Left="266" Canvas.Top="96" Width="44" Height="56" RadiusX="3" RadiusY="3" Fill="{StaticResource ShellRibs}"/>
                                 <Ellipse Canvas.Left="12" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
                                 <Ellipse Canvas.Left="300" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
                                 <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4" Fill="White"/>
+                                <!-- The label is paper, ruled for the title and the author -->
+                                <Rectangle x:Name="LabelGrain" Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4"/>
+                                <Line X1="34" Y1="55" X2="258" Y2="55" Stroke="{StaticResource LabelRule}" StrokeThickness="0.8"/>
+                                <Line X1="34" Y1="75" X2="258" Y2="75" Stroke="{StaticResource LabelRule}" StrokeThickness="0.8"/>
                                 <Rectangle x:Name="CassetteStripe" Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{StaticResource Accent}"/>
                                 <!-- Written by hand on the label, a little crooked -->
                                 <TextBlock x:Name="CassetteTitle" Canvas.Left="36" Canvas.Top="33" Width="226" FontFamily="{StaticResource HandFont}"
@@ -337,7 +384,13 @@
                                         <RotateTransform Angle="-0.6"/>
                                     </TextBlock.RenderTransform>
                                 </TextBlock>
-                                <TextBlock x:Name="CassetteSide" Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"/>
+                                <!-- Side A turns over to side B half way through the book -->
+                                <TextBlock x:Name="CassetteSide" Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"
+                                           RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform>
+                                        <ScaleTransform x:Name="SideFlip"/>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
                                 <Rectangle Canvas.Left="62" Canvas.Top="92" Width="196" Height="64" RadiusX="32" RadiusY="32" Fill="{StaticResource Ink}"/>
                                 <!-- The reels: the tape (TapeLeft / TapeRight) winds from left to right as the book plays; sized in MainWindow.Reels.cs -->
                                 <Grid Canvas.Left="75" Canvas.Top="95" Width="58" Height="58" RenderTransformOrigin="0.5,0.5">
@@ -345,6 +398,9 @@
                                         <RotateTransform x:Name="ReelLeft"/>
                                     </Grid.RenderTransform>
                                     <Ellipse x:Name="TapeLeft" Width="58" Height="58" Fill="{StaticResource Tape}"/>
+                                    <!-- Specks on the tape's edge show the pack turning -->
+                                    <Ellipse Width="{Binding Width, ElementName=TapeLeft}" Height="{Binding Width, ElementName=TapeLeft}" Stroke="{StaticResource TapeSpeck}"
+                                             StrokeThickness="0.7" StrokeDashArray="1.4 7" Opacity="0.7"/>
                                     <Ellipse Width="24" Height="24" Fill="{StaticResource Cream}"/>
                                     <Path Data="M29,18 L29,23 M38.5,34.5 L34,32 M19.5,34.5 L24,32" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                 </Grid>
@@ -353,10 +409,15 @@
                                         <RotateTransform x:Name="ReelRight"/>
                                     </Grid.RenderTransform>
                                     <Ellipse x:Name="TapeRight" Width="28" Height="28" Fill="{StaticResource Tape}"/>
+                                    <Ellipse Width="{Binding Width, ElementName=TapeRight}" Height="{Binding Width, ElementName=TapeRight}" Stroke="{StaticResource TapeSpeck}"
+                                             StrokeThickness="0.7" StrokeDashArray="1.4 7" Opacity="0.7"/>
                                     <Ellipse Width="24" Height="24" Fill="{StaticResource Cream}"/>
                                     <Path Data="M29,18 L29,23 M38.5,34.5 L34,32 M19.5,34.5 L24,32" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                 </Grid>
                                 <Path Data="M76,198 L90,172 L230,172 L244,198 Z" Fill="#CFC9BA"/>
+                                <!-- The tape across the head opening; TapeRunning's dashes move with the reels -->
+                                <Line X1="82" Y1="195" X2="238" Y2="195" Stroke="{StaticResource Tape}" StrokeThickness="3"/>
+                                <Line x:Name="TapeRunning" X1="82" Y1="195" X2="238" Y2="195" Stroke="{StaticResource TapeRun}" StrokeThickness="3" StrokeDashArray="0.67 3"/>
                                 <Ellipse Canvas.Left="115" Canvas.Top="181" Width="10" Height="10" Fill="{StaticResource Ink}"/>
                                 <Ellipse Canvas.Left="195" Canvas.Top="181" Width="10" Height="10" Fill="{StaticResource Ink}"/>
                             </Canvas>

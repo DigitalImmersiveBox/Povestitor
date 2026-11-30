@@ -77,6 +77,7 @@ public partial class MainWindow : Window
     {
         _startupArgs = args;
         InitializeComponent();
+        GrainTape();
 
         _store.Load();
         _engine = new PlayerEngine(Dispatcher);
@@ -1119,7 +1120,7 @@ public partial class MainWindow : Window
         }
 
         BookProgress.Value = book.Progress;
-        if (!_tapeOut) ShowReels(book.Progress);
+        if (!_tapeOut) ShowReels(book.Progress, turnOver: true);
         BookPercentText.Text = book.Finished ? "BOOK FINISHED" : $"BOOK {Math.Floor(book.Progress * 100):0}%";
         var left = Math.Max(0, book.Duration - position);
         BookLeftText.Text = book.Finished && left < 2
@@ -1208,6 +1209,7 @@ public partial class MainWindow : Window
     {
         if (Current == null) return;
         _engine.Skip(seconds);
+        Whirr(seconds);
         UpdateTimeline(false);
     }
 
@@ -1244,6 +1246,7 @@ public partial class MainWindow : Window
     {
         CancelSleepTimer();
         var book = Current;
+        RunOutReels();
         if (book != null) ShowEndOfTape(book);
         SaveNow();
         RefreshLibrary();
