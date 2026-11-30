@@ -249,6 +249,9 @@ public class AppSettings
     public double? MiniLeft { get; set; }
     public double? MiniTop { get; set; }
     public bool RoomFollowStory { get; set; } = true;
+
+    /// <summary>Ask GitHub's Releases page for a newer version at start-up (off unless turned on: nothing leaves the PC by default).</summary>
+    public bool CheckUpdates { get; set; }
 }
 
 public class LibraryData

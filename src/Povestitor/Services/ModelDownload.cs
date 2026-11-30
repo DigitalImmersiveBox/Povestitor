@@ -27,14 +27,22 @@ public static class ModelDownload
     public static async Task RunAsync(IProgress<double> progress, CancellationToken cancel)
     {
         Directory.CreateDirectory(Folder);
-        var target = Path.Combine(Folder, FileName);
+        await Download.ToFileAsync(Url, Path.Combine(Folder, FileName), Sha256, Size, progress, TimeSpan.FromMinutes(30), cancel);
+    }
+}
+
+/// <summary>A download through a .part file that only takes its real name once its SHA-256 matches (the model, updates).</summary>
+public static class Download
+{
+    public static async Task ToFileAsync(string url, string target, string sha256, long size, IProgress<double> progress, TimeSpan timeout, CancellationToken cancel)
+    {
         var part = target + ".part";
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        using var http = new HttpClient { Timeout = timeout };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Povestitor/1.1");
-        using (var response = await http.GetAsync(Url, HttpCompletionOption.ResponseHeadersRead, cancel))
+        using (var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancel))
         {
             response.EnsureSuccessStatusCode();
-            var total = response.Content.Headers.ContentLength ?? Size;
+            var total = response.Content.Headers.ContentLength ?? size;
             await using var source = await response.Content.ReadAsStreamAsync(cancel);
             await using var file = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, useAsync: true);
             var buffer = new byte[1 << 20];
@@ -51,10 +59,10 @@ public static class ModelDownload
         await using (var check = File.OpenRead(part))
         {
             var hash = Convert.ToHexString(await SHA256.HashDataAsync(check, cancel)).ToLowerInvariant();
-            if (hash != Sha256)
+            if (hash != sha256.ToLowerInvariant())
             {
                 File.Delete(part);
-                throw new InvalidDataException("the downloaded file is not the expected model (its checksum differs), so it was deleted");
+                throw new InvalidDataException("the downloaded file is not the expected one (its checksum differs), so it was deleted");
             }
         }
         File.Move(part, target, true);

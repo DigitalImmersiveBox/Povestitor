@@ -293,6 +293,48 @@ public static class DevTools
         window.Close();
     }
 
+    /// <summary>--updatetest report.txt: reading GitHub's release answer and the guards around the installer, all offline.</summary>
+    public static async Task UpdateTestAsync(Window window, string file)
+    {
+        var report = new StringBuilder();
+        void Check(string what, bool ok) => report.AppendLine($"{(ok ? "OK  " : "FAIL")} {what}");
+        const string sha = "f83476c701806dfcbe412b241be7aac2065df2e9a966ce86809e9103b36ace43";
+        const string ours = "https://github.com/DigitalImmersiveBox/Povestitor/releases/download/v9.4.12/Povestitor-9.4.12-setup.exe";
+        // Shaped like GitHub's answer for releases/latest (checked against the real one for v1.1.1).
+        static string Json(string tag, string setupUrl, string? digest) => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            tag_name = tag,
+            html_url = "https://github.com/DigitalImmersiveBox/Povestitor/releases/tag/" + tag,
+            assets = new object[]
+            {
+                new { name = "Povestitor-portable.zip", browser_download_url = "https://github.com/DigitalImmersiveBox/Povestitor/releases/download/x/p.zip" },
+                new { name = "Povestitor-setup.exe", browser_download_url = setupUrl, digest, size = 1000L },
+            },
+        });
+
+        var good = Updates.Parse(Json("v9.4.12", ours, "sha256:" + sha));
+        Check($"reads the version, the installer and its checksum: {good?.Version}", good is { SetupUrl: ours } && good.Version == new Version(9, 4, 12) && good.SetupSha256 == sha);
+        Check($"a newer version is offered to this copy ({Updates.Current})", good != null && good.Version > Updates.Current);
+        Check("an older version is not offered", Updates.Parse(Json("v0.1.0", ours, "sha256:" + sha)) is { } old && !(old.Version > Updates.Current));
+        Check("an installer link outside the repository is ignored", Updates.Parse(Json("v9.4.12", "https://example.com/Povestitor-setup.exe", "sha256:" + sha)) is { SetupUrl: null });
+        Check("a link that climbs out with .. is ignored",
+            Updates.Parse(Json("v9.4.12", "https://github.com/DigitalImmersiveBox/Povestitor/releases/download/../../../../other/repo/setup.exe", "sha256:" + sha)) is { SetupUrl: null });
+        Check("a tag that isn't a version gives nothing", Updates.Parse("""{"tag_name":"nightly"}""") == null);
+        Check("a found version shows the dot on Settings and the UPDATE TO key", good != null && window is MainWindow deck && deck.ShowsFoundUpdate(good));
+        try
+        {
+            await Updates.DownloadSetupAsync(Updates.Parse(Json("v9.4.12", ours, null))!, new Progress<double>(), CancellationToken.None);
+            Check("an installer without a checksum is refused", false);
+        }
+        catch (InvalidDataException)
+        {
+            Check("an installer without a checksum is refused, before anything is downloaded", true);
+        }
+
+        File.WriteAllText(file, report.ToString());
+        window.Close();
+    }
+
     public static async Task SelfTestAsync(Window window, PlayerEngine engine, LibraryStore store, string file)
     {
         var report = new StringBuilder();

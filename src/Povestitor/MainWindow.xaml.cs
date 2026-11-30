@@ -158,6 +158,7 @@ public partial class MainWindow : Window
         SmartRewindCheck.IsChecked = Settings.SmartRewind;
         PerBookSpeedCheck.IsChecked = Settings.PerBookSpeed;
         LevelLoudnessCheck.IsChecked = Settings.LevelLoudness;
+        UpdatesCheck.IsChecked = Settings.CheckUpdates;
         CheckChip(FilterChips, Settings.Filter, "All");
         CheckChip(SkipBackChips, Settings.SkipBack.ToString(), "15");
         CheckChip(SkipForwardChips, Settings.SkipForward.ToString(), "30");
@@ -271,6 +272,8 @@ public partial class MainWindow : Window
         });
 
         await HandleArgumentsAsync(_startupArgs);
+        // Only an ordinary start looks for a new version (when turned on); test runs never go online.
+        if (!_startupArgs.Any(a => a.StartsWith("--") && a != "--data")) await CheckForUpdateAsync(true);
     }
 
     /// <summary>Handles files passed on the command line (also from a second instance).</summary>
@@ -292,6 +295,8 @@ public partial class MainWindow : Window
         }
         var flac = Array.IndexOf(args, "--flactest");
         if (flac >= 0 && flac + 2 < args.Length) { DevTools.FlacTest(this, args[flac + 1], args.Skip(flac + 2).Where(File.Exists)); return; }
+        var updates = Array.IndexOf(args, "--updatetest");
+        if (updates >= 0 && updates + 1 < args.Length) { await DevTools.UpdateTestAsync(this, args[updates + 1]); return; }
         var names = Array.IndexOf(args, "--nametest");
         if (names >= 0 && names + 1 < args.Length) { DevTools.NameTest(this, args[names + 1]); return; }
         var unattended = args.Contains("--screenshot") || args.Contains("--selftest");

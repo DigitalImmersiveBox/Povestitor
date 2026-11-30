@@ -41,6 +41,7 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | **Mini deck** | Ctrl + M (or the key on the counter) shrinks Povestitor to a small player that stays on top. The taskbar preview has back, play/pause and forward keys too. |
 | **Phone remote** | Settings → Phone remote: open the address shown on a phone on the same Wi-Fi and type the PIN. Off until you turn it on; only answers devices on your home network; the first time, Windows asks whether to allow it. |
 | **Sync between PCs** | Settings → Sync between PCs keeps your place in each book the same on your other PCs, through OneDrive (or a folder you choose). Only positions travel. |
+| **Updates** | Settings → Updates: when you turn it on, Povestitor asks GitHub's Releases page for the newest version number each time it starts (nothing about you or your books is sent). A new version puts an orange dot on the Settings key and an **UPDATE TO 1.1.x** key in Settings: the installed copy downloads the installer, checks it against the checksum GitHub publishes, runs it and closes; the portable copy opens the Releases page. Off until you turn it on. |
 | **Media keys** | Play/pause, next and previous keys work, and the book shows in the Windows volume overlay. |
 | **Keyboard and screen readers** | Every key can be reached with Tab (an orange ring shows where you are); Space and Enter press it, arrows move sliders and lists, Enter opens a book or chapter. Keys and sliders have names for screen readers. |
 | **Details** | Right-click a book to correct its title, author, narrator, series or cover, mark it finished, start over, write its lyric sheet, find chapters, show its files, or remove it. Your audio files are never changed or deleted. |
@@ -106,4 +107,4 @@ To sign both so Windows SmartScreen shows the publisher, pass a code-signing cer
 
 ## Checking it without clicking
 
-Test switches (use `--data <folder>` to keep a test library apart from yours): `--screenshot file.png` (with `--tab-lyrics`, `--tab-bookmarks`, `--popup <Name>`, `--mini`, `--search <words>`, `--seek <seconds>`, `--end-of-tape`), `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`, `--wavetest`, `--gputest`, `--roomtest`, `--flactest`, `--whispertest`.
+Test switches (use `--data <folder>` to keep a test library apart from yours): `--screenshot file.png` (with `--tab-lyrics`, `--tab-bookmarks`, `--popup <Name>`, `--mini`, `--search <words>`, `--seek <seconds>`, `--end-of-tape`), `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`, `--wavetest`, `--gputest`, `--roomtest`, `--updatetest`, `--flactest`, `--whispertest`.

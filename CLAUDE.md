@@ -16,7 +16,8 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
   for the website, or anything shared. Public material uses `Samples\` (The Lighthouse Radio, made by `tools\MakeSamples`) and
   public-domain titles.
 - **Nothing leaves the PC** unless the user turns it on: the Whisper model downloads only on a button press (checked against its
-  SHA-256), the phone remote is off by default and LAN-only with a PIN, sync only copies positions to a folder the user picks.
+  SHA-256), the phone remote is off by default and LAN-only with a PIN, sync only copies positions to a folder the user picks, the update check (off by default) only asks GitHub's Releases page for the
+  newest version and downloads the installer only on a key press, checked against GitHub's SHA-256.
 - **Git: public repo** `github.com/DigitalImmersiveBox/Povestitor`. `main` is protected (only Alexandru-F1 can push; no force
   pushes or deletion). **Every push to `main` publishes a release** (`.github/workflows/release.yml`: version
   `<major.minor of the .csproj>.<run number>`, portable zip + installer), so ask before pushing anything (see the global rules).
@@ -38,6 +39,7 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 | `MainWindow.Shelf.cs` | Odometer (rolling digits) and listening diary, the END OF TAPE card (with next in series), Find chapters |
 | `MainWindow.Wave.cs` | Waveform on the tape, loudness levelling |
 | `MainWindow.Remote.cs` | Phone remote and position sync glue |
+| `MainWindow.Updates.cs`, `Services\Updates.cs` | Update check (opt-in): latest release from the GitHub API, dot on Settings, UPDATE TO key; `Download.ToFileAsync` (in `ModelDownload.cs`) fetches with a SHA-256 check |
 | `MiniDeck.xaml(.cs)`, `EditBookWindow.xaml(.cs)`, `TapeWave.cs`, `LevelMeter.cs` | Mini player window, Edit details dialog, waveform control, the LCD's level meter |
 | `Models.cs` | `Book`, `Chapter`, `Bookmark`, `AppSettings` (every persisted setting), `LibraryData` |
 | `Services\LibraryStore.cs` | `library.json` load/save with backup; `DataDir` (next to the exe, or `%LocalAppData%\Povestitor\Data` when installed, or `--data`) |
@@ -93,7 +95,7 @@ sample's lyric sheet first; needs a `ggml-*.bin` in `scratch\build\Models` or `<
 `app\Models\ggml-large-v3-turbo-q5_0.bin` there, never move it).
 
 Report switches (each writes the file and closes): `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`,
-`--wavetest`, `--gputest`, `--roomtest`, `--flactest <report> <files…>`, `--whispertest <report> <file>`.
+`--wavetest`, `--gputest`, `--roomtest`, `--updatetest`, `--flactest <report> <files…>`, `--whispertest <report> <file>`.
 Test-only switches: `--remote-loopback` (phone remote on 127.0.0.1), `--device <name>` (pretend to be another PC for sync).
 
 Before calling a change done: `dev.ps1` builds with no new warnings, `--selftest` passes, `--a11ytest` is clean, and a

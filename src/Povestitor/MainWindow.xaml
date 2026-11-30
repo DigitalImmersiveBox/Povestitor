@@ -210,7 +210,12 @@
                             <TextBlock x:Name="RackViewIcon" Text="&#xF0E2;" Style="{StaticResource Icon}" FontSize="14"/>
                         </Button>
                         <Button x:Name="SettingsButton" Style="{StaticResource KeyButton}" Padding="9,6" Click="Settings_Click" ToolTip="Settings and shortcuts" AutomationProperties.Name="Settings and shortcuts">
-                            <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14"/>
+                            <Grid>
+                                <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14"/>
+                                <!-- A new version is ready (Settings, UPDATES) -->
+                                <Ellipse x:Name="UpdateDot" Width="7" Height="7" Fill="{StaticResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                         Margin="0,-4,-6,0" Visibility="Collapsed"/>
+                            </Grid>
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -701,8 +706,8 @@
                         <WrapPanel Margin="0,12,0,0">
                             <Button x:Name="WelcomeContinue" Style="{StaticResource AccentButton}" Content="CONTINUE" Click="WelcomeContinue_Click" Margin="0,0,8,6"/>
                             <Button x:Name="WelcomeReplay" Style="{StaticResource PillButton}" Content="REPLAY THE LAST MINUTE" Click="WelcomeReplay_Click" Margin="0,0,8,6"/>
-                            <Button x:Name="DriftTouch" Style="{StaticResource AccentButton}" Click="DriftTouch_Click" Margin="0,0,8,6" Visibility="Collapsed"/>
-                            <Button x:Name="DriftTimer" Style="{StaticResource PillButton}" Click="DriftTimer_Click" Margin="0,0,8,6" Visibility="Collapsed"/>
+                            <Button x:Name="DriftTouch" Style="{StaticResource AccentButton}" Content="FROM WHERE I LAST TOUCHED IT" Click="DriftTouch_Click" Margin="0,0,8,6" Visibility="Collapsed"/>
+                            <Button x:Name="DriftTimer" Style="{StaticResource PillButton}" Content="FROM WHERE THE TIMER STOPPED" Click="DriftTimer_Click" Margin="0,0,8,6" Visibility="Collapsed"/>
                         </WrapPanel>
                     </StackPanel>
                 </DockPanel>
@@ -1024,6 +1029,14 @@
                                Margin="44,0,0,0" Visibility="Collapsed"/>
                     <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                                Text="Through OneDrive (or a folder you choose). Only positions are shared: no audio, notes or library."/>
+
+                    <TextBlock Text="UPDATES" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <CheckBox x:Name="UpdatesCheck" Content="Look for a new version when Povestitor starts" Click="Updates_Click"/>
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Asks GitHub's Releases page for the newest version number. Nothing about you or your books is sent."/>
+                    <Button x:Name="UpdateNowButton" Style="{StaticResource AccentButton}" Content="UPDATE" Click="UpdateNow_Click" HorizontalAlignment="Left"
+                            Margin="0,10,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="UpdateInfo" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
 
                     <TextBlock Text="KEYBOARD" Style="{StaticResource Label}" Margin="0,24,0,8"/>
                     <Grid x:Name="ShortcutGrid" Margin="0,0,0,14">
