@@ -48,13 +48,6 @@ public partial class MainWindow
             : 1;
     }
 
-    private void TapeWave_MouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (Current == null || TapeWaveView.ActualWidth <= 0) return;
-        var fraction = e.GetPosition(TapeWaveView).X / TapeWaveView.ActualWidth;
-        JumpTo(SeekSlider.Minimum + fraction * (SeekSlider.Maximum - SeekSlider.Minimum));
-    }
-
     private void LevelLoudness_Click(object sender, RoutedEventArgs e)
     {
         Settings.LevelLoudness = LevelLoudnessCheck.IsChecked == true;

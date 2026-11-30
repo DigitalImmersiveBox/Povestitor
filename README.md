@@ -28,7 +28,7 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | **Sentence keys** | **‹¶ SENT** and **SENT ¶›** (Shift + Left / Right) step back and forward by sentence. |
 | **Quote clips** | Right-click a sentence: save it (or its paragraph) as a quote clip, a sound file, the text and a picture to share, in `Data\Clips`. |
 | **Cue marks** | Save a spot with **B**, add a note. With a lyric sheet, the cue mark keeps the sentence that was being read. |
-| **Waveform** | The tape shows the book's waveform; click it to jump. Measured once per book in a few seconds, kept in `Data\Waves`. |
+| **Waveform** | The tape shows the chapter's (or the whole book's) waveform with the tape head on it: click or drag along it to move. The counter above says which it shows, CHAPTER 2 OF 9 or WHOLE BOOK, and its bottom line is always the book. Measured once per book in a few seconds, kept in `Data\Waves`. |
 | **Even loudness** | Books recorded much louder than usual are turned down to the others (Settings). |
 | **Listening diary** | The odometer under the rack: hours listened, the last two weeks as bars, days in a row, and this week's books. |
 | **Mini deck** | Ctrl + M (or the key on the counter) shrinks Povestitor to a small player that stays on top. The taskbar preview has back, play/pause and forward keys too. |

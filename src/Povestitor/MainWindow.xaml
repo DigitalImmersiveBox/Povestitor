@@ -332,7 +332,7 @@
                                         <TextBlock Text="&#xE944;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Dim}"/>
                                     </Button>
                                     <TextBlock x:Name="PlayLed" DockPanel.Dock="Right" Text="■ STOP" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}"/>
-                                    <TextBlock Text="COUNTER" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                                    <TextBlock x:Name="CounterLabel" Text="COUNTER" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
                                 </DockPanel>
                                 <DockPanel>
                                     <TextBlock x:Name="RemainText" DockPanel.Dock="Right" Text="-0:00" Style="{StaticResource Mono}" FontSize="13"
@@ -343,7 +343,7 @@
                                     <TextBlock x:Name="BookLeftText" DockPanel.Dock="Right" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
                                     <TextBlock x:Name="BookPercentText" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
                                 </DockPanel>
-                                <ProgressBar x:Name="BookProgress" Height="3" Margin="0,6,0,0"/>
+                                <ProgressBar x:Name="BookProgress" Height="3" Margin="0,6,0,0" Foreground="{StaticResource Lcd}"/>
                             </StackPanel>
                         </Border>
                     </DockPanel>
@@ -381,7 +381,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="76"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="Num" Text="{Binding Number}" Style="{StaticResource Mono}" Foreground="{StaticResource AccentHover}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="Num" Text="{Binding Number}" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="Playing" Text="▶" Style="{StaticResource Mono}" FontSize="12"
                                                Foreground="{StaticResource Lcd}" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"/>
                                     <TextBlock x:Name="Name" Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -658,21 +658,31 @@
                 <Button x:Name="UndoButton" Grid.Column="2" Style="{StaticResource FlatButton}" HorizontalAlignment="Right" Click="Undo_Click"
                         Padding="8,4" Visibility="Collapsed" ToolTip="Go back to where you were (Ctrl+Z)" AutomationProperties.Name="Go back to where you were">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource AccentHover}" Margin="0,0,6,0"/>
-                        <TextBlock x:Name="UndoText" Style="{StaticResource Mono}" Foreground="{StaticResource AccentHover}" FontSize="11"/>
+                        <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="UndoText" Style="{StaticResource Mono}" Foreground="{StaticResource Text}" FontSize="11"/>
                     </StackPanel>
                 </Button>
             </Grid>
 
-            <!-- The tape, with the book's waveform above it -->
-            <StackPanel Grid.Row="4" Margin="0,4,0,0">
-                <local:TapeWave x:Name="TapeWaveView" Height="30" Margin="0,0,0,2" Cursor="Hand" Visibility="Collapsed"
-                                Played="{StaticResource Accent}" Ahead="{StaticResource Bg3}" MouseLeftButtonDown="TapeWave_MouseDown"
-                                ToolTip="The book's waveform: click to jump there"/>
-                <Slider x:Name="SeekSlider" ValueChanged="Seek_ValueChanged"
+            <!-- The tape: once the waveform is measured, the slider lies on it and only its head shows.
+                 The waveform's 7 px side margins match the slider head's half width, so the head sits on the bar it plays. -->
+            <Grid Grid.Row="4" Margin="0,4,0,0">
+                <local:TapeWave x:Name="TapeWaveView" Height="32" Margin="7,0" Visibility="Collapsed"
+                                Played="{StaticResource Accent}" Ahead="{StaticResource Bg3}"/>
+                <Slider x:Name="SeekSlider" ValueChanged="Seek_ValueChanged" Foreground="{StaticResource Accent}"
                         Thumb.DragStarted="Seek_DragStarted" Thumb.DragCompleted="Seek_DragCompleted"
-                        AutomationProperties.Name="Position in the book"/>
-            </StackPanel>
+                        AutomationProperties.Name="Position in the book" ToolTip="Click or drag along the tape to move">
+                    <Slider.Style>
+                        <Style TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Visibility, ElementName=TapeWaveView}" Value="Visible">
+                                    <Setter Property="Template" Value="{StaticResource TapeSliderTemplate}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Slider.Style>
+                </Slider>
+            </Grid>
 
             <!-- Transport keys -->
             <Grid Grid.Row="5" Margin="0,10,0,0">
@@ -690,7 +700,7 @@
                     <Button x:Name="SleepButton" Style="{StaticResource PillButton}" Click="Sleep_Click" Margin="6,0,0,0" ToolTip="Sleep timer" AutomationProperties.Name="Sleep timer">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="SleepIcon" Text="&#xE708;" Style="{StaticResource Icon}" FontSize="13"/>
-                            <TextBlock x:Name="SleepText" Margin="7,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource AccentHover}" Visibility="Collapsed"/>
+                            <TextBlock x:Name="SleepText" Margin="7,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource Lcd}" Visibility="Collapsed"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="RoomButton" Style="{StaticResource PillButton}" Click="Room_Click" Margin="6,0,0,0"
@@ -744,7 +754,7 @@
         </Grid>
 
         <!-- Short messages -->
-        <Border x:Name="Toast" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,150"
+        <Border x:Name="Toast" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,180"
                 Background="{StaticResource Well}" BorderBrush="{StaticResource Bg3}" BorderThickness="1" CornerRadius="8" Padding="16,9"
                 Opacity="0" IsHitTestVisible="False" MaxWidth="560">
             <TextBlock x:Name="ToastText" TextWrapping="Wrap" TextAlignment="Center"/>
@@ -759,7 +769,7 @@
         </Border>
 
         <!-- ============================== Pop-ups ============================== -->
-        <Popup x:Name="SpeedPopup" PlacementTarget="{Binding ElementName=SpeedButton}" Placement="Top" StaysOpen="False"
+        <Popup x:Name="SpeedPopup" PlacementTarget="{Binding ElementName=SpeedButton}" Placement="Top" StaysOpen="False" VerticalOffset="-20"
                AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
             <Border Style="{StaticResource PopupCard}" Width="308">
                 <StackPanel>
@@ -783,7 +793,7 @@
             </Border>
         </Popup>
 
-        <Popup x:Name="SleepPopup" PlacementTarget="{Binding ElementName=SleepButton}" Placement="Top" StaysOpen="False"
+        <Popup x:Name="SleepPopup" PlacementTarget="{Binding ElementName=SleepButton}" Placement="Top" StaysOpen="False" VerticalOffset="-20"
                AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
             <Border Style="{StaticResource PopupCard}" Width="308">
                 <StackPanel>
@@ -810,7 +820,7 @@
             </Border>
         </Popup>
 
-        <Popup x:Name="RoomPopup" PlacementTarget="{Binding ElementName=RoomButton}" Placement="Top" StaysOpen="False"
+        <Popup x:Name="RoomPopup" PlacementTarget="{Binding ElementName=RoomButton}" Placement="Top" StaysOpen="False" VerticalOffset="-20"
                AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
             <Border Style="{StaticResource PopupCard}" Width="356">
                 <StackPanel>
@@ -916,14 +926,15 @@
                     </StackPanel>
                     <CheckBox x:Name="SmartRewindCheck" Content="Rewind a few seconds when resuming after a break" Click="Setting_Click" Margin="0,0,0,10"/>
                     <CheckBox x:Name="PerBookSpeedCheck" Content="Remember the playback speed for each book" Click="Setting_Click" Margin="0,0,0,10"/>
-                    <CheckBox x:Name="LevelLoudnessCheck" Content="Even out loudness: turn loud books down to the others" Click="LevelLoudness_Click" Margin="0,0,0,16"/>
+                    <CheckBox x:Name="LevelLoudnessCheck" Content="Even out loudness: turn loud books down to the others" Click="LevelLoudness_Click"/>
 
-                    <TextBlock Text="LYRIC SHEETS ARE WRITTEN ON" Style="{StaticResource Label}"/>
-                    <WrapPanel x:Name="GpuChips" Margin="0,0,0,14"/>
+                    <!-- Sections: 24 px above each heading, 8 px below it, so the groups read apart -->
+                    <TextBlock Text="LYRIC SHEETS ARE WRITTEN ON" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <WrapPanel x:Name="GpuChips"/>
 
-                    <TextBlock Text="PHONE REMOTE" Style="{StaticResource Label}"/>
-                    <CheckBox x:Name="RemoteCheck" Content="Control Povestitor from a phone on this Wi-Fi" Click="Remote_Click" Margin="0,0,0,8"/>
-                    <Border x:Name="RemoteInfo" Style="{StaticResource LcdPanel}" Margin="0,0,0,14" Visibility="Collapsed">
+                    <TextBlock Text="PHONE REMOTE" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <CheckBox x:Name="RemoteCheck" Content="Control Povestitor from a phone on this Wi-Fi" Click="Remote_Click"/>
+                    <Border x:Name="RemoteInfo" Style="{StaticResource LcdPanel}" Margin="0,10,0,0" Visibility="Collapsed">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="NEW PIN" Click="RemoteNewPin_Click"
                                     VerticalAlignment="Center" ToolTip="Make a new PIN; phones must type it again"/>
@@ -935,14 +946,14 @@
                         </DockPanel>
                     </Border>
 
-                    <TextBlock Text="SYNC BETWEEN PCS" Style="{StaticResource Label}"/>
+                    <TextBlock Text="SYNC BETWEEN PCS" Style="{StaticResource Label}" Margin="0,24,0,8"/>
                     <CheckBox x:Name="SyncCheck" Content="Keep my place in each book the same on my other PCs" Click="Sync_Click" Margin="0,0,0,4"/>
                     <TextBlock x:Name="SyncInfo" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" TextWrapping="Wrap"
                                Margin="44,0,0,0" Visibility="Collapsed"/>
-                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,16"
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                                Text="Through OneDrive (or a folder you choose). Only positions are shared: no audio, notes or library."/>
 
-                    <TextBlock Text="KEYBOARD" Style="{StaticResource Label}"/>
+                    <TextBlock Text="KEYBOARD" Style="{StaticResource Label}" Margin="0,24,0,8"/>
                     <Grid x:Name="ShortcutGrid" Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="126"/>

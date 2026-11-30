@@ -19,7 +19,7 @@ public partial class MainWindow
         var minutes = (int)(_diary.TotalSeconds / 60);
         if (minutes == _odometerShown) return;
         _odometerShown = minutes;
-        OdometerText.Text = $"{minutes / 60}h {minutes % 60:00}m";
+        OdometerText.Text = $"HEARD {minutes / 60}h {minutes % 60:00}m";
     }
 
     private void Diary_Click(object sender, RoutedEventArgs e) => TogglePopup(DiaryPopup);

@@ -442,9 +442,9 @@ public partial class MainWindow : Window
     {
         var total = _store.Books.Count;
         var shown = _view.Count;
-        var hours = _store.Books.Sum(b => b.Duration) / 3600.0;
+        var length = Fmt.Span(_store.Books.Sum(b => b.Duration));
         LibraryStatus.Text = total == 0 ? "" :
-            (shown == total ? $"{total} {(total == 1 ? "book" : "books")}" : $"{shown} of {total} books") + $" · {hours:0.#} hours";
+            (shown == total ? $"{total} {(total == 1 ? "book" : "books")}" : $"{shown} of {total} books") + $" · {length}";
 
         if (total == 0)
         {
@@ -1083,6 +1083,8 @@ public partial class MainWindow : Window
             }
             _engine.UpdateSystemControls();
             ScopeText.Text = WholeBookScope ? "Whole book" : $"Chapter {index + 1} of {_chapters.Count}";
+            // The big counter follows the tape's scope; say which, so it isn't read as the book's time
+            CounterLabel.Text = WholeBookScope ? "WHOLE BOOK" : $"CHAPTER {index + 1} OF {_chapters.Count}";
             ScopeButton.Visibility = _chapters.Count > 1 ? Visibility.Visible : Visibility.Hidden;
         }
 
@@ -1105,7 +1107,7 @@ public partial class MainWindow : Window
         }
 
         BookProgress.Value = book.Progress;
-        BookPercentText.Text = book.Finished ? "Finished" : $"{Math.Floor(book.Progress * 100):0}% complete";
+        BookPercentText.Text = book.Finished ? "BOOK FINISHED" : $"BOOK {Math.Floor(book.Progress * 100):0}%";
         var left = Math.Max(0, book.Duration - position);
         BookLeftText.Text = book.Finished && left < 2
             ? Fmt.Span(book.Duration) + " total"
