@@ -3,6 +3,12 @@
 Povestitor plays your audiobooks like a tape deck that remembers your place in every one of them.
 It can also write down what is said (the lyric sheet), on your own PC, so you can read along, search and quote.
 
+## Download
+
+Get the latest version from the **[Releases page](https://github.com/DigitalImmersiveBox/Povestitor/releases/latest)**:
+`Povestitor-<version>-setup.exe` installs it for you (no administrator rights needed), or unzip
+`Povestitor-<version>-portable.zip` anywhere and run `Povestitor.exe`. Windows 10 or 11, 64-bit.
+
 ## Start it
 
 Double-click **Povestitor.cmd** in this folder, or run `app\Povestitor.exe`.
