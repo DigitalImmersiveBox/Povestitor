@@ -26,6 +26,12 @@ public static class DevTools
         }
 
         var root = (FrameworkElement)window.Content;
+        var backdropOf = window;
+        if (args.Contains("--mini") && window is MainWindow { MiniDeckWindow: { } mini })
+        {
+            backdropOf = mini;
+            root = (FrameworkElement)mini.Content;
+        }
 
         // "--popup SpeedPopup" pictures one of the pop-up panels instead of the window.
         var popupArg = Array.IndexOf(args, "--popup");
@@ -46,7 +52,7 @@ public static class DevTools
         // Paint the window background first; the root grid itself is transparent.
         var backdrop = new DrawingVisual();
         using (var context = backdrop.RenderOpen())
-            context.DrawRectangle(window.Background, null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+            context.DrawRectangle(backdropOf.Background, null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
         bitmap.Render(backdrop);
         bitmap.Render(root);
 

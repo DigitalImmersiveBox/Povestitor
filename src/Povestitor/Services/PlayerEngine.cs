@@ -184,7 +184,7 @@ public sealed class PlayerEngine : IDisposable
     {
         _player.Volume = _volume * _fade;
         _player.IsMuted = _muted;
-        Room.Follow(_wantPlay, _volume * _fade, _muted);
+        Room.Follow(_wantPlay, _volume, _muted);       // the room does not fade with the sleep timer: it stays a while, then goes
     }
 
     // ------------------------------------------------------------------ loading
@@ -406,8 +406,7 @@ public sealed class PlayerEngine : IDisposable
         else if (SmartRewind && _idleSince is { } since)
         {
             // Rewind a little after a break so it is easy to pick up the thread again.
-            var idle = DateTime.Now - since;
-            var back = idle < TimeSpan.FromSeconds(20) ? 0 : idle < TimeSpan.FromMinutes(5) ? 3 : idle < TimeSpan.FromHours(1) ? 10 : 20;
+            var back = RewindFor(DateTime.Now - since);
             if (back > 0) Seek(Math.Max(0, Position - back));
         }
 
@@ -420,6 +419,10 @@ public sealed class PlayerEngine : IDisposable
         else if (!_opening) BeginOpen(_trackIndex, Math.Max(0, _pendingWithin));
         Notify();
     }
+
+    /// <summary>How far smart rewind goes back after a break of this length.</summary>
+    public static int RewindFor(TimeSpan idle) =>
+        idle < TimeSpan.FromSeconds(20) ? 0 : idle < TimeSpan.FromMinutes(5) ? 3 : idle < TimeSpan.FromHours(1) ? 10 : 20;
 
     public void Pause()
     {
@@ -501,7 +504,7 @@ public sealed class PlayerEngine : IDisposable
 
     private void Notify()
     {
-        Room.Follow(_wantPlay, _volume * _fade, _muted);
+        Room.Follow(_wantPlay, _volume, _muted);
         UpdateSystemControls();
         StateChanged?.Invoke();
     }

@@ -94,6 +94,9 @@ public class Book : ObservableObject
     /// <summary>The furthest point reached in this book; searching the lyric sheet keeps what lies beyond it hidden.</summary>
     public double Furthest { get; set; }
 
+    /// <summary>Set when the sleep timer ran on long after the last touch: the spot where the listener probably fell asleep.</summary>
+    public double? DriftFrom { get; set; }
+
     public bool Finished
     {
         get => _finished;
@@ -198,6 +201,11 @@ public class AppSettings
 
     // The lyric sheet: text size, and whether the room follows what the story describes (fire, rain, night).
     public double LyricSize { get; set; } = 17;
+
+    // The rack as cassettes instead of spines, and where the mini deck was left.
+    public bool RackGrid { get; set; }
+    public double? MiniLeft { get; set; }
+    public double? MiniTop { get; set; }
     public bool RoomFollowStory { get; set; } = true;
 }
 

@@ -87,6 +87,7 @@ public partial class MainWindow : Window
         ChaptersList.ItemsSource = _chapters;
 
         BuildPopups();
+        SetUpTaskbarButtons();
         ApplySettingsToUi();
         ApplySort();
         UpdateLibraryStatus();
@@ -158,6 +159,7 @@ public partial class MainWindow : Window
         CheckChip(SkipForwardChips, Settings.SkipForward.ToString(), "30");
         _updating = false;
 
+        ApplyRackView();
         UpdateVolumeIcon();
         UpdateRoomLed();
         UpdateSkipLabels();
@@ -219,6 +221,7 @@ public partial class MainWindow : Window
             ("Shift + Left / Right", "Previous / next sentence"),
             ("M", "Mute"),
             ("Ctrl + Z", "Undo the last jump"),
+            ("Ctrl + M", "Mini deck, on top of other windows"),
             ("Ctrl + F", "Search the library"),
             ("Ctrl + O", "Add files"),
         };
@@ -243,7 +246,7 @@ public partial class MainWindow : Window
         _ready = true;
 
         var last = _store.Books.FirstOrDefault(b => b.Id == Settings.LastBookId);
-        if (last != null) LoadBook(last, false);
+        if (last != null) { LoadBook(last, false); ShowWelcome(); }
         else UpdateEmptyState();
         RefreshTextBadges();
 
@@ -314,6 +317,7 @@ public partial class MainWindow : Window
             LyricsSearchBox.Text = args[search + 1];
         }
 
+        if (args.Contains("--mini")) ToggleMiniDeck();
         var shot = Array.IndexOf(args, "--screenshot");
         if (shot >= 0 && shot + 1 < args.Length) await DevTools.ScreenshotAsync(this, args, args[shot + 1]);
         var test = Array.IndexOf(args, "--selftest");
@@ -358,12 +362,14 @@ public partial class MainWindow : Window
                || book.Narrator.Contains(_search, StringComparison.CurrentCultureIgnoreCase);
     }
 
-    private sealed class BookComparer(string mode) : System.Collections.IComparer
+    private sealed class BookComparer(string mode, bool deckFirst) : System.Collections.IComparer
     {
         public int Compare(object? x, object? y)
         {
             var a = (Book)x!;
             var b = (Book)y!;
+            // In the cassette view the tape in the deck comes first, whatever the order.
+            if (deckFirst && a.IsCurrent != b.IsCurrent) return a.IsCurrent ? -1 : 1;
             var result = mode switch
             {
                 "Title" => 0,
@@ -380,7 +386,7 @@ public partial class MainWindow : Window
 
     private void ApplySort()
     {
-        _view.CustomSort = new BookComparer(Settings.Sort);
+        _view.CustomSort = new BookComparer(Settings.Sort, Settings.RackGrid);
         UpdateLibraryStatus();
     }
 
@@ -684,12 +690,16 @@ public partial class MainWindow : Window
         }
         CancelSleepTimer();
         ClearUndo();
+        HideWelcome();
+        StopRoomTail();
 
         book.RefreshMissing();
         _engine.Rate = Settings.PerBookSpeed ? book.Speed : Settings.GlobalSpeed;
         _engine.Load(book, autoplay && !book.IsMissing);
+        _touchPosition = book.Position;
         book.IsCurrent = true;
         Settings.LastBookId = book.Id;
+        if (Settings.RackGrid) ApplySort();
 
         _chapters.Clear();
         for (var i = 0; i < book.Chapters.Count; i++)
@@ -997,6 +1007,8 @@ public partial class MainWindow : Window
             RunSleepTimer(elapsed);
         }
         UpdateScene(elapsed);
+        UpdateRoomTail();
+        UpdateMiniDeck();
     }
 
     private bool WholeBookScope => Settings.SeekWholeBook || _chapters.Count <= 1;
@@ -1155,6 +1167,9 @@ public partial class MainWindow : Window
         PlayLed.Text = _engine.IsPlaying ? "● PLAY" : "■ STOP";
         PlayLed.Foreground = (Brush)FindResource(_engine.IsPlaying ? "Lcd" : "Faint");
         SpinReels(_engine.IsPlaying);
+        UpdateMiniDeck();
+        UpdateTaskbarButtons();
+        if (_engine.IsPlaying) { HideWelcome(); StopRoomTail(); }
         if (!_engine.IsPlaying) { _engine.Fade = 1; MarkDirty(); }
     }
 
@@ -1391,6 +1406,8 @@ public partial class MainWindow : Window
     {
         _sleepMode = SleepMode.Off;
         _engine.Pause();
+        NoteDriftOff();
+        StartRoomTail();
         if (seekTo is { } position) _engine.Seek(position);
         _engine.Fade = 1;
         UpdateSleepUi();
@@ -1562,6 +1579,7 @@ public partial class MainWindow : Window
     {
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        NoteTouch();
 
         if (Keyboard.FocusedElement is TextBox box)
         {
@@ -1592,6 +1610,7 @@ public partial class MainWindow : Window
             case Key.OemCloseBrackets: SetSpeed(_engine.Rate + 0.05); ShowToast("Speed " + Fmt.Speed(_engine.Rate)); break;
             case Key.B when !ctrl: AddBookmark(); break;
             case Key.M when !ctrl: ToggleMute(); break;
+            case Key.M when ctrl: ToggleMiniDeck(); break;
             case Key.Z when ctrl: UndoJump(); break;
             case Key.F when ctrl: SearchBox.Focus(); SearchBox.SelectAll(); break;
             case Key.O when ctrl && shift: AddFolder_Click(this, new RoutedEventArgs()); break;
@@ -1618,6 +1637,7 @@ public partial class MainWindow : Window
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
         _closing = true;
+        CloseMiniDeck();
         _importCancel?.Cancel();
         _transcribeCts?.Cancel();                 // the finished tracks are already saved
         if (_engine.IsPlaying) _engine.Pause();

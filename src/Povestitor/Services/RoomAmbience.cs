@@ -22,13 +22,16 @@ public sealed class RoomAmbience : IDisposable
     private readonly double[] _levels = new double[Layers.Length];
     private readonly double[] _boosts = new double[Layers.Length];
     private bool _enabled, _playing, _muted;
-    private double _master = 1;
+    private double _master = 1, _tail;
 
     public RoomAmbience(Dispatcher ui) => _ui = ui;
 
     public bool Enabled { get => _enabled; set { _enabled = value; Apply(); } }
 
     public double LevelOf(Kind kind) => _levels[(int)kind];
+
+    /// <summary>After the sleep timer stops the book, the room plays on at this level (1 down to 0) while the book is paused.</summary>
+    public double Tail { get => _tail; set { _tail = Math.Clamp(value, 0, 1); Apply(); } }
 
     public void SetLevel(Kind kind, double level)
     {
@@ -62,7 +65,8 @@ public sealed class RoomAmbience : IDisposable
         for (var i = 0; i < Layers.Length; i++)
         {
             var level = Math.Max(_levels[i], _boosts[i]);
-            var audible = _enabled && _playing && level > 0.001;
+            var gain = _playing ? 1 : _tail;
+            var audible = _enabled && gain > 0.001 && level > 0.001;
             var player = _players[i];
             if (player == null)
             {
@@ -70,7 +74,7 @@ public sealed class RoomAmbience : IDisposable
                 continue;
             }
             // Ambience sits well under the voice: full scale on the slider is about half the narrator's level.
-            player.Volume = level * level * 0.55 * _master;
+            player.Volume = level * level * 0.55 * _master * gain;
             player.IsMuted = _muted;
             if (audible) player.Play(); else player.Pause();
         }
