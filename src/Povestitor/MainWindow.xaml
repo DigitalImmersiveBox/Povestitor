@@ -154,24 +154,24 @@
                 <Grid DockPanel.Dock="Top" Margin="16,16,10,12">
                     <TextBlock Text="TAPE RACK" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="AddFiles_Click" ToolTip="Add audiobook files (Ctrl+O)" Margin="0,0,5,0">
+                        <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="AddFiles_Click" ToolTip="Add audiobook files (Ctrl+O)" Margin="0,0,5,0" AutomationProperties.Name="Add audiobook files">
                             <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14"/>
                         </Button>
-                        <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="AddFolder_Click" ToolTip="Add a folder of audiobooks (Ctrl+Shift+O)" Margin="0,0,5,0">
+                        <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="AddFolder_Click" ToolTip="Add a folder of audiobooks (Ctrl+Shift+O)" Margin="0,0,5,0" AutomationProperties.Name="Add a folder of audiobooks">
                             <TextBlock Text="&#xE8F4;" Style="{StaticResource Icon}" FontSize="14"/>
                         </Button>
                         <Button x:Name="RackViewButton" Style="{StaticResource KeyButton}" Padding="9,6" Click="RackView_Click" Margin="0,0,5,0"
                                 ToolTip="Show the rack as spines or as cassettes" AutomationProperties.Name="Switch the rack view">
                             <TextBlock x:Name="RackViewIcon" Text="&#xF0E2;" Style="{StaticResource Icon}" FontSize="14"/>
                         </Button>
-                        <Button x:Name="SettingsButton" Style="{StaticResource KeyButton}" Padding="9,6" Click="Settings_Click" ToolTip="Settings and shortcuts">
+                        <Button x:Name="SettingsButton" Style="{StaticResource KeyButton}" Padding="9,6" Click="Settings_Click" ToolTip="Settings and shortcuts" AutomationProperties.Name="Settings and shortcuts">
                             <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14"/>
                         </Button>
                     </StackPanel>
                 </Grid>
 
                 <Grid DockPanel.Dock="Top" Margin="16,0,14,10">
-                    <TextBox x:Name="SearchBox" Style="{StaticResource Input}" Padding="30,8,10,8" TextChanged="Search_TextChanged"/>
+                    <TextBox x:Name="SearchBox" AutomationProperties.Name="Find a book by title or author" Style="{StaticResource Input}" Padding="30,8,10,8" TextChanged="Search_TextChanged"/>
                     <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Faint}"
                                HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
                     <TextBlock x:Name="SearchHint" Text="FIND TITLE / AUTHOR" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Faint}"
@@ -179,7 +179,7 @@
                 </Grid>
 
                 <DockPanel DockPanel.Dock="Top" Margin="16,0,10,12">
-                    <Button x:Name="SortButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="Sort_Click" ToolTip="Sort the library">
+                    <Button x:Name="SortButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="Sort_Click" ToolTip="Sort the library" AutomationProperties.Name="Sort the library">
                         <TextBlock Text="&#xE8CB;" Style="{StaticResource Icon}" FontSize="14"/>
                         <Button.ContextMenu>
                             <ContextMenu x:Name="SortMenu">
@@ -213,7 +213,7 @@
                 </DockPanel>
 
                 <Grid>
-                    <ListBox x:Name="BooksList" Margin="14,0,2,0" ItemTemplate="{StaticResource SpineTemplate}">
+                    <ListBox x:Name="BooksList" AutomationProperties.Name="Tape rack" Margin="14,0,2,0" ItemTemplate="{StaticResource SpineTemplate}">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem" BasedOn="{StaticResource SpineRow}">
                                 <EventSetter Event="MouseLeftButtonUp" Handler="Book_Click"/>
@@ -356,7 +356,7 @@
                              Checked="Tab_Checked" VerticalAlignment="Center"/>
                 <RadioButton x:Name="LyricsTab" Style="{StaticResource Chip}" GroupName="Tabs" Content="LYRIC SHEET"
                              Checked="Tab_Checked" VerticalAlignment="Center"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Click="AddBookmark_Click" ToolTip="Save this spot (B)">
+                <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Click="AddBookmark_Click" ToolTip="Save this spot (B)" AutomationProperties.Name="Save this spot">
                     <TextBlock Text="+ CUE (B)"/>
                 </Button>
             </DockPanel>
@@ -364,7 +364,7 @@
             <!-- Chapters / bookmarks -->
             <Border Grid.Row="2" Background="{StaticResource Bg1}" CornerRadius="10" Padding="6,6,0,6">
                 <Grid>
-                    <ListBox x:Name="ChaptersList">
+                    <ListBox x:Name="ChaptersList" AutomationProperties.Name="Chapters">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}">
                                 <EventSetter Event="MouseLeftButtonUp" Handler="Chapter_Click"/>
@@ -399,7 +399,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <ListBox x:Name="BookmarksList" Visibility="Collapsed">
+                    <ListBox x:Name="BookmarksList" AutomationProperties.Name="Cue marks" Visibility="Collapsed">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}">
                                 <Setter Property="Cursor" Value="Arrow"/>
@@ -414,7 +414,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Button Style="{StaticResource PillButton}" Click="Bookmark_Jump" ToolTip="Jump to this cue mark"
-                                            MinWidth="80" VerticalAlignment="Center" Foreground="{StaticResource Lcd}">
+                                            MinWidth="80" VerticalAlignment="Center" Foreground="{StaticResource Lcd}" AutomationProperties.Name="Jump to this cue mark">
                                         <TextBlock Text="{Binding PositionText}"/>
                                     </Button>
                                     <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
@@ -432,7 +432,7 @@
                                         </TextBlock>
                                     </StackPanel>
                                     <Button Grid.Column="2" Style="{StaticResource FlatButton}" Click="Bookmark_Delete" ToolTip="Delete cue mark"
-                                            VerticalAlignment="Center">
+                                            VerticalAlignment="Center" AutomationProperties.Name="Delete cue mark">
                                         <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Dim}"/>
                                     </Button>
                                 </Grid>
@@ -457,7 +457,7 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button x:Name="NowButton" Style="{StaticResource PillButton}" Click="LyricsNow_Click" Visibility="Collapsed" Margin="6,0,0,0"
-                                        ToolTip="Scroll back to the sentence being read and follow it again">
+                                        ToolTip="Scroll back to the sentence being read and follow it again" AutomationProperties.Name="Scroll back to the sentence being read and follow it again">
                                     <TextBlock Text="BACK TO NOW" Foreground="{StaticResource Lcd}"/>
                                 </Button>
                                 <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="PrevSentence_Click" Margin="6,0,0,0"
@@ -535,10 +535,10 @@
                                     </Border>
                                     <TextBlock x:Name="FoundCount" DockPanel.Dock="Top" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{StaticResource InkDim}" Margin="18,12,18,4" TextWrapping="Wrap"/>
-                                    <ListBox x:Name="FoundList" Padding="8,0,4,8">
+                                    <ListBox x:Name="FoundList" AutomationProperties.Name="Places found" Padding="8,0,4,8">
                                         <ListBox.ItemContainerStyle>
                                             <Style TargetType="ListBoxItem">
-                                                <Setter Property="Focusable" Value="False"/>
+                                                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
                                                 <Setter Property="Cursor" Value="Hand"/>
                                                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                                 <EventSetter Event="MouseLeftButtonUp" Handler="Found_Click"/>
@@ -583,7 +583,8 @@
                                         </ListBox.ItemTemplate>
                                     </ListBox>
                                 </DockPanel>
-                                <StackPanel x:Name="LyricsEmpty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="24">
+                                <ScrollViewer x:Name="LyricsEmpty" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="24,14">
                                     <TextBlock Text="NO LYRIC SHEET YET" Style="{StaticResource Mono}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{StaticResource InkDim}" HorizontalAlignment="Center"/>
                                     <TextBlock x:Name="LyricsEmptyText" Foreground="{StaticResource Ink}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"
@@ -594,6 +595,7 @@
                                     <TextBlock x:Name="LyricsNote" Foreground="{StaticResource InkDim}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"
                                                Text="A few minutes per book with a graphics card. You can keep listening meanwhile."/>
                                 </StackPanel>
+                                </ScrollViewer>
                             </Grid>
                         </Border>
                     </DockPanel>
@@ -643,7 +645,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Button x:Name="ScopeButton" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Click="Scope_Click"
-                        Padding="8,4" ToolTip="Switch the tape between this chapter and the whole book">
+                        Padding="8,4" ToolTip="Switch the tape between this chapter and the whole book" AutomationProperties.Name="Switch the tape between this chapter and the whole book">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8AB;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
                         <TextBlock x:Name="ScopeText" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
@@ -652,7 +654,7 @@
                 <TextBlock x:Name="ChapterText" Grid.Column="1" FontSize="14" FontWeight="SemiBold" MaxWidth="380"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                 <Button x:Name="UndoButton" Grid.Column="2" Style="{StaticResource FlatButton}" HorizontalAlignment="Right" Click="Undo_Click"
-                        Padding="8,4" Visibility="Collapsed" ToolTip="Go back to where you were (Ctrl+Z)">
+                        Padding="8,4" Visibility="Collapsed" ToolTip="Go back to where you were (Ctrl+Z)" AutomationProperties.Name="Go back to where you were">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource AccentHover}" Margin="0,0,6,0"/>
                         <TextBlock x:Name="UndoText" Style="{StaticResource Mono}" Foreground="{StaticResource AccentHover}" FontSize="11"/>
@@ -680,17 +682,17 @@
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="SpeedButton" Style="{StaticResource PillButton}" Click="Speed_Click" MinWidth="64"
-                            ToolTip="Playback speed ( [ slower, ] faster )">
+                            ToolTip="Playback speed ( [ slower, ] faster )" AutomationProperties.Name="Playback speed">
                         <TextBlock x:Name="SpeedText" Text="1.0×" FontWeight="SemiBold"/>
                     </Button>
-                    <Button x:Name="SleepButton" Style="{StaticResource PillButton}" Click="Sleep_Click" Margin="6,0,0,0" ToolTip="Sleep timer">
+                    <Button x:Name="SleepButton" Style="{StaticResource PillButton}" Click="Sleep_Click" Margin="6,0,0,0" ToolTip="Sleep timer" AutomationProperties.Name="Sleep timer">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="SleepIcon" Text="&#xE708;" Style="{StaticResource Icon}" FontSize="13"/>
                             <TextBlock x:Name="SleepText" Margin="7,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource AccentHover}" Visibility="Collapsed"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="RoomButton" Style="{StaticResource PillButton}" Click="Room_Click" Margin="6,0,0,0"
-                            ToolTip="The room: fire, rain and night sounds under the narration">
+                            ToolTip="The room: fire, rain and night sounds under the narration" AutomationProperties.Name="The room: fire, rain and night sounds under the narration">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="RoomLed" Width="8" Height="8" Fill="{StaticResource Faint}" VerticalAlignment="Center"/>
                             <TextBlock Text="ROOM" Margin="7,0,0,0"/>
@@ -700,28 +702,28 @@
 
                 <Border Grid.Column="1" Background="{StaticResource Well}" CornerRadius="10" Padding="6" Margin="12,0">
                     <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource KeyButton}" Click="PrevChapter_Click" ToolTip="Previous chapter (Ctrl+Left)" Width="54" Height="58" Padding="0" Margin="0,0,4,0">
+                        <Button Style="{StaticResource KeyButton}" Click="PrevChapter_Click" ToolTip="Previous chapter (Ctrl+Left)" Width="54" Height="58" Padding="0" Margin="0,0,4,0" AutomationProperties.Name="Previous chapter">
                             <StackPanel>
                                 <TextBlock Text="&#xE892;" Style="{StaticResource Icon}" FontSize="15"/>
                                 <TextBlock Text="CH" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource KeyButton}" Click="Back_Click" ToolTip="Skip back (Left arrow)" Width="58" Height="58" Padding="0" Margin="0,0,4,0">
+                        <Button Style="{StaticResource KeyButton}" Click="Back_Click" ToolTip="Skip back (Left arrow)" Width="58" Height="58" Padding="0" Margin="0,0,4,0" AutomationProperties.Name="Skip back">
                             <StackPanel>
                                 <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="16"/>
                                 <TextBlock x:Name="BackLabel" Text="15s" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource PlayButton}" Click="Play_Click" ToolTip="Play / pause (Space)" Margin="0,0,4,0">
+                        <Button Style="{StaticResource PlayButton}" Click="Play_Click" ToolTip="Play / pause (Space)" Margin="0,0,4,0" AutomationProperties.Name="Play / pause">
                             <TextBlock x:Name="PlayIcon" Text="&#xE768;" Style="{StaticResource Icon}" FontSize="22" Foreground="{StaticResource OnAccent}"/>
                         </Button>
-                        <Button Style="{StaticResource KeyButton}" Click="Forward_Click" ToolTip="Skip forward (Right arrow)" Width="58" Height="58" Padding="0" Margin="0,0,4,0">
+                        <Button Style="{StaticResource KeyButton}" Click="Forward_Click" ToolTip="Skip forward (Right arrow)" Width="58" Height="58" Padding="0" Margin="0,0,4,0" AutomationProperties.Name="Skip forward">
                             <StackPanel>
                                 <TextBlock Text="&#xE7A6;" Style="{StaticResource Icon}" FontSize="16"/>
                                 <TextBlock x:Name="ForwardLabel" Text="30s" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource KeyButton}" Click="NextChapter_Click" ToolTip="Next chapter (Ctrl+Right)" Width="54" Height="58" Padding="0">
+                        <Button Style="{StaticResource KeyButton}" Click="NextChapter_Click" ToolTip="Next chapter (Ctrl+Right)" Width="54" Height="58" Padding="0" AutomationProperties.Name="Next chapter">
                             <StackPanel>
                                 <TextBlock Text="&#xE893;" Style="{StaticResource Icon}" FontSize="15"/>
                                 <TextBlock Text="CH" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
@@ -731,10 +733,10 @@
                 </Border>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{StaticResource FlatButton}" Click="Mute_Click" Margin="0,0,2,0" ToolTip="Mute (M)">
+                    <Button Style="{StaticResource FlatButton}" Click="Mute_Click" Margin="0,0,2,0" ToolTip="Mute (M)" AutomationProperties.Name="Mute">
                         <TextBlock x:Name="VolumeIcon" Text="&#xE767;" Style="{StaticResource Icon}"/>
                     </Button>
-                    <Slider x:Name="VolumeSlider" Width="90" Minimum="0" Maximum="1" VerticalAlignment="Center" ValueChanged="Volume_ValueChanged"/>
+                    <Slider x:Name="VolumeSlider" AutomationProperties.Name="Volume" Width="90" Minimum="0" Maximum="1" VerticalAlignment="Center" ValueChanged="Volume_ValueChanged"/>
                 </StackPanel>
             </Grid>
         </Grid>
@@ -761,17 +763,17 @@
                 <StackPanel>
                     <TextBlock Text="PLAYBACK SPEED" Style="{StaticResource Label}"/>
                     <Grid Margin="0,0,0,6">
-                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Left" Width="40" Click="SpeedDown_Click" ToolTip="Slower">
+                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Left" Width="40" Click="SpeedDown_Click" ToolTip="Slower" AutomationProperties.Name="Slower">
                             <TextBlock Text="&#xE738;" Style="{StaticResource Icon}" FontSize="12"/>
                         </Button>
                         <Border Style="{StaticResource LcdPanel}" Padding="12,2" HorizontalAlignment="Center">
                             <TextBlock x:Name="SpeedBig" Text="1.0×" Style="{StaticResource Mono}" FontSize="24" Foreground="{StaticResource Lcd}"/>
                         </Border>
-                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Width="40" Click="SpeedUp_Click" ToolTip="Faster">
+                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Width="40" Click="SpeedUp_Click" ToolTip="Faster" AutomationProperties.Name="Faster">
                             <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12"/>
                         </Button>
                     </Grid>
-                    <Slider x:Name="SpeedSlider" Minimum="0.5" Maximum="3" SmallChange="0.05" LargeChange="0.05" TickFrequency="0.05"
+                    <Slider x:Name="SpeedSlider" AutomationProperties.Name="Playback speed" Minimum="0.5" Maximum="3" SmallChange="0.05" LargeChange="0.05" TickFrequency="0.05"
                             IsSnapToTickEnabled="True" Value="1" ValueChanged="SpeedSlider_ValueChanged"/>
                     <WrapPanel x:Name="SpeedPresets" Margin="0,10,0,0"/>
                     <TextBlock x:Name="SpeedHint" Foreground="{StaticResource Dim}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
@@ -811,7 +813,7 @@
             <Border Style="{StaticResource PopupCard}" Width="356">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
-                        <CheckBox x:Name="RoomOnCheck" DockPanel.Dock="Right" Click="RoomOn_Click" ToolTip="Room sounds on or off"/>
+                        <CheckBox x:Name="RoomOnCheck" DockPanel.Dock="Right" Click="RoomOn_Click" ToolTip="Room sounds on or off" AutomationProperties.Name="Room sounds on or off"/>
                         <TextBlock Text="THE ROOM" Style="{StaticResource Label}" Margin="0" VerticalAlignment="Center"/>
                     </DockPanel>
                     <WrapPanel Margin="0,0,0,12">
@@ -832,7 +834,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Width="8" Height="8" Fill="#E8697A" HorizontalAlignment="Left"/>
                                 <TextBlock Grid.Column="1" Text="FIRE" Style="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center"/>
-                                <Slider x:Name="RoomFireSlider" Grid.Column="2" Minimum="0" Maximum="1" Tag="Fire" ValueChanged="RoomLevel_Changed"/>
+                                <Slider x:Name="RoomFireSlider" AutomationProperties.Name="Fire sound level" Grid.Column="2" Minimum="0" Maximum="1" Tag="Fire" ValueChanged="RoomLevel_Changed"/>
                                 <TextBlock Grid.Column="3" Text="{Binding Value, ElementName=RoomFireSlider, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
                                            FontSize="11" Foreground="{StaticResource Lcd}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
@@ -845,7 +847,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Width="8" Height="8" Fill="#4F8FCB" HorizontalAlignment="Left"/>
                                 <TextBlock Grid.Column="1" Text="RAIN" Style="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center"/>
-                                <Slider x:Name="RoomRainSlider" Grid.Column="2" Minimum="0" Maximum="1" Tag="Rain" ValueChanged="RoomLevel_Changed"/>
+                                <Slider x:Name="RoomRainSlider" AutomationProperties.Name="Rain sound level" Grid.Column="2" Minimum="0" Maximum="1" Tag="Rain" ValueChanged="RoomLevel_Changed"/>
                                 <TextBlock Grid.Column="3" Text="{Binding Value, ElementName=RoomRainSlider, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
                                            FontSize="11" Foreground="{StaticResource Lcd}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
@@ -858,7 +860,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Width="8" Height="8" Fill="{StaticResource Lcd}" HorizontalAlignment="Left"/>
                                 <TextBlock Grid.Column="1" Text="NIGHT" Style="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center"/>
-                                <Slider x:Name="RoomNightSlider" Grid.Column="2" Minimum="0" Maximum="1" Tag="Night" ValueChanged="RoomLevel_Changed"/>
+                                <Slider x:Name="RoomNightSlider" AutomationProperties.Name="Night sound level" Grid.Column="2" Minimum="0" Maximum="1" Tag="Night" ValueChanged="RoomLevel_Changed"/>
                                 <TextBlock Grid.Column="3" Text="{Binding Value, ElementName=RoomNightSlider, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
                                            FontSize="11" Foreground="{StaticResource Lcd}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
@@ -866,7 +868,7 @@
                     </Border>
 
                     <TextBlock Text="WHERE THE NARRATOR SITS" Style="{StaticResource Label}" Margin="0,16,0,4"/>
-                    <Slider x:Name="NarratorSlider" Minimum="-1" Maximum="1" SmallChange="0.1" LargeChange="0.25" ValueChanged="Narrator_Changed"/>
+                    <Slider x:Name="NarratorSlider" Style="{StaticResource BalanceSlider}" AutomationProperties.Name="Where the narrator sits, left to right" Minimum="-1" Maximum="1" SmallChange="0.1" LargeChange="0.25" ValueChanged="Narrator_Changed"/>
                     <DockPanel Margin="0,2,0,0">
                         <TextBlock DockPanel.Dock="Right" Text="RIGHT" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}"/>
                         <TextBlock DockPanel.Dock="Left" Text="LEFT" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}"/>
@@ -891,8 +893,9 @@
 
         <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom" StaysOpen="False"
                AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
-            <Border Style="{StaticResource PopupCard}" Width="372">
-                <StackPanel>
+            <Border Style="{StaticResource PopupCard}" Width="392">
+                <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,8,0">
                     <TextBlock Text="SKIP BACK" Style="{StaticResource Label}"/>
                     <StackPanel x:Name="SkipBackChips" Orientation="Horizontal" Margin="0,0,0,14">
                         <RadioButton Style="{StaticResource Chip}" GroupName="SkipBack" Content="5 s" Tag="5" Checked="SkipBack_Checked"/>
@@ -912,6 +915,9 @@
                     <CheckBox x:Name="SmartRewindCheck" Content="Rewind a few seconds when resuming after a break" Click="Setting_Click" Margin="0,0,0,10"/>
                     <CheckBox x:Name="PerBookSpeedCheck" Content="Remember the playback speed for each book" Click="Setting_Click" Margin="0,0,0,10"/>
                     <CheckBox x:Name="LevelLoudnessCheck" Content="Even out loudness: turn loud books down to the others" Click="LevelLoudness_Click" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="LYRIC SHEETS ARE WRITTEN ON" Style="{StaticResource Label}"/>
+                    <WrapPanel x:Name="GpuChips" Margin="0,0,0,14"/>
 
                     <TextBlock Text="PHONE REMOTE" Style="{StaticResource Label}"/>
                     <CheckBox x:Name="RemoteCheck" Content="Control Povestitor from a phone on this Wi-Fi" Click="Remote_Click" Margin="0,0,0,8"/>
@@ -942,9 +948,13 @@
                         </Grid.ColumnDefinitions>
                     </Grid>
 
-                    <Button Style="{StaticResource PillButton}" Content="OPEN THE DATA FOLDER" Click="OpenData_Click" HorizontalAlignment="Left"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PillButton}" Content="OPEN THE DATA FOLDER" Click="OpenData_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource PillButton}" Content="LICENCES" Click="Licences_Click" ToolTip="The software and model Povestitor uses, and their licences"/>
+                    </StackPanel>
                     <TextBlock x:Name="AboutText" Foreground="{StaticResource Faint}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
+                </ScrollViewer>
             </Border>
         </Popup>
     </Grid>

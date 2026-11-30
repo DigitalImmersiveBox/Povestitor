@@ -28,6 +28,7 @@ public sealed class ChapterRow : ObservableObject
     public string StartText => Fmt.Clock(Start);
     public string LengthText => Fmt.Span(End - Start);
     public bool IsCurrent { get => _isCurrent; set => Set(ref _isCurrent, value); }
+    public override string ToString() => $"{Title}, starts at {StartText}, {LengthText}" + (IsCurrent ? ", playing" : "");
 }
 
 /// <summary>One paragraph on the lyric sheet; its sentences are runs in <see cref="View"/>, the TextBlock showing it right now.</summary>
@@ -240,8 +241,10 @@ public partial class MainWindow : Window
             ShortcutGrid.Children.Add(what);
         }
 
+        BuildGpuChips();
+
         var version = typeof(MainWindow).Assembly.GetName().Version;
-        AboutText.Text = $"Povestitor {version?.ToString(3)} · Your library, positions and bookmarks are stored in the Data folder next to the program.";
+        AboutText.Text = $"Povestitor {version?.ToString(3)} · Your library, positions and bookmarks are kept in {LibraryStore.DataDir}.";
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -306,6 +309,16 @@ public partial class MainWindow : Window
         }
 
         if (args.Contains("--cue")) AddBookmark();
+        var gpus = Array.IndexOf(args, "--gputest");
+        if (gpus >= 0 && gpus + 1 < args.Length)
+        {
+            File.WriteAllText(args[gpus + 1], string.Join(Environment.NewLine, GpuList.All().Select(g => $"{g.Index}: {g.Name} ({(g.Discrete ? "discrete" : "built-in")}, {g.MemoryBytes / 1e9:0.0} GB)"))
+                + $"{Environment.NewLine}automatic choice: {GpuList.Choose(null)}");
+            Close();
+            return;
+        }
+        var a11y = Array.IndexOf(args, "--a11ytest");
+        if (a11y >= 0 && a11y + 1 < args.Length) { await DevTools.AccessibilityTestAsync(this, args[a11y + 1]); return; }
         var waveTest = Array.IndexOf(args, "--wavetest");
         if (waveTest >= 0 && waveTest + 1 < args.Length)
         {
@@ -922,6 +935,7 @@ public partial class MainWindow : Window
         SleepParagraphButton.Visibility = _lyricMap.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         var model = Transcriber.ModelPath;
+        if (model == null && book != null) { ShowModelOffer(); return; }
         TranscribeButton.Content = queued ? "IN THE QUEUE" : _transcribing != null ? "ADD TO THE QUEUE" : started ? "CARRY ON WRITING" : "WRITE THE LYRIC SHEET";
         TranscribeButton.IsEnabled = model != null && book != null && !queued && !busyHere;
         LyricsNote.Text = model == null
@@ -951,6 +965,7 @@ public partial class MainWindow : Window
 
     private void Transcribe_Click(object sender, RoutedEventArgs e)
     {
+        if (Transcriber.ModelPath == null) { _ = DownloadModelAsync(); return; }
         if (Current is { } book) QueueTranscription(book);
     }
 
@@ -961,6 +976,7 @@ public partial class MainWindow : Window
     {
         if (_transcribing != null) return;
         _transcribing = book;
+        Transcriber.GpuDevice = GpuList.Choose(Settings.GpuDevice);
         book.TextBadge = "0%";
         _transcribeCts = new CancellationTokenSource();
         var token = _transcribeCts.Token;
@@ -1568,6 +1584,13 @@ public partial class MainWindow : Window
         ForwardLabel.Text = Settings.SkipForward + "s";
     }
 
+    private void Licences_Click(object sender, RoutedEventArgs e)
+    {
+        var notices = Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt");
+        try { Process.Start(new ProcessStartInfo(notices) { UseShellExecute = true }); }
+        catch (Exception ex) { ShowToast(ex.Message, true); }
+    }
+
     private void OpenData_Click(object sender, RoutedEventArgs e)
     {
         SaveNow();
@@ -1616,6 +1639,8 @@ public partial class MainWindow : Window
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
         NoteTouch();
+        if (e.Key == Key.Tab) _keyboardNav = true;
+        if (_keyboardNav && !ctrl && LetFocusedControlHandle(e)) return;
 
         if (Keyboard.FocusedElement is TextBox box)
         {
@@ -1678,6 +1703,7 @@ public partial class MainWindow : Window
         _importCancel?.Cancel();
         _transcribeCts?.Cancel();                 // the finished tracks are already saved
         _waveCts?.Cancel();
+        _modelCts?.Cancel();
         if (_engine.IsPlaying) _engine.Pause();
 
         Settings.WindowMaximized = WindowState == WindowState.Maximized;

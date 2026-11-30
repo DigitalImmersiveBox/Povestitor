@@ -106,7 +106,11 @@ public partial class MainWindow
 
     // ---------------------------------------------------------------------- where did you drift off?
 
-    private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e) => NoteTouch();
+    private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _keyboardNav = false;
+        NoteTouch();
+    }
 
     private void NoteTouch()
     {

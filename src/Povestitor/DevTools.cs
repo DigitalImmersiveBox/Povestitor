@@ -188,6 +188,42 @@ public static class DevTools
         window.Close();
     }
 
+    /// <summary>--a11ytest file: lists every key, switch, slider and text box in the window and its pop-ups with the name a screen reader reads, and which can take keyboard focus.</summary>
+    public static async Task AccessibilityTestAsync(Window window, string file)
+    {
+        await Task.Delay(1200);
+        var report = new StringBuilder();
+        int total = 0, silent = 0, unfocusable = 0;
+        void Walk(DependencyObject node)
+        {
+            if (node is System.Windows.Controls.Primitives.ButtonBase or System.Windows.Controls.Slider or System.Windows.Controls.TextBox
+                && node is UIElement element && node is not System.Windows.Controls.Primitives.RepeatButton
+                && System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(element) is { } peer)
+            {
+                total++;
+                var name = peer.GetName();
+                if (string.IsNullOrWhiteSpace(name)) silent++;
+                if (!element.Focusable) unfocusable++;
+                report.AppendLine($"{(string.IsNullOrWhiteSpace(name) ? "NO NAME " : "        ")}{(element.Focusable ? "  " : "NF")} {node.GetType().Name,-14} {name}");
+            }
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) Walk(VisualTreeHelper.GetChild(node, i));
+        }
+        Walk(window);
+        foreach (var popup in new[] { "SpeedPopup", "SleepPopup", "RoomPopup", "SettingsPopup" })
+        {
+            if (window.FindName(popup) is not System.Windows.Controls.Primitives.Popup p) continue;
+            p.StaysOpen = true;
+            p.IsOpen = true;
+            await Task.Delay(300);
+            report.AppendLine($"--- {popup}");
+            Walk(p.Child);
+            p.IsOpen = false;
+        }
+        report.Insert(0, $"{total} controls, {silent} without a name, {unfocusable} not reachable by keyboard" + Environment.NewLine);
+        File.WriteAllText(file, report.ToString());
+        window.Close();
+    }
+
     /// <summary>--flactest out.txt file.flac ...: decodes each file to a temporary WAV, checks it against the file's own MD5, times it, exits.</summary>
     public static void FlacTest(Window window, string report, IEnumerable<string> files)
     {

@@ -10,7 +10,9 @@
     <AssemblyName>Povestitor</AssemblyName>
     <RootNamespace>Povestitor</RootNamespace>
     <Product>Povestitor Audiobook Player</Product>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
+    <Company>Digital Immersive Box</Company>
+    <Copyright>Digital Immersive Box</Copyright>
     <ApplicationIcon Condition="Exists('Assets\povestitor.ico')">Assets\povestitor.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -20,6 +22,10 @@
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
     <PackageReference Include="z440.atl.core" Version="7.19.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,7 +11,36 @@ public sealed class LibraryStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public static string DataDir { get; set; } = Path.Combine(AppContext.BaseDirectory, "Data");
+    public static string DataDir { get; set; } = DefaultDataDir();
+
+    /// <summary>True when the installer put the program here (it leaves an "installed" marker next to the program).</summary>
+    public static bool Installed => File.Exists(Path.Combine(AppContext.BaseDirectory, "installed"));
+
+    /// <summary>
+    /// The portable copy keeps everything next to the program. An installed copy, or one in a folder it can't write to
+    /// (Program Files), keeps the library in %LocalAppData%\Povestitor\Data instead, where it survives updates.
+    /// </summary>
+    private static string DefaultDataDir()
+    {
+        var beside = Path.Combine(AppContext.BaseDirectory, "Data");
+        if (!Installed && (Directory.Exists(beside) || CanWrite(AppContext.BaseDirectory))) return beside;
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Povestitor", "Data");
+    }
+
+    public static bool CanWrite(string folder)
+    {
+        try
+        {
+            var probe = Path.Combine(folder, $".povestitor-write-test-{Guid.NewGuid():N}");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
     public static string CoversDir => Path.Combine(DataDir, "Covers");
     private static string LibraryFile => Path.Combine(DataDir, "library.json");
     private static string BackupFile => Path.Combine(DataDir, "library.backup.json");

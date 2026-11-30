@@ -1,8 +1,11 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shell;
+using Povestitor.Services;
 
 namespace Povestitor;
 
@@ -15,6 +18,68 @@ public partial class MainWindow
     private static ImageSource? _playGlyph, _pauseGlyph;
 
     internal Window? MiniDeckWindow => _mini;
+
+    // ---------------------------------------------------------------------- moving around with the keyboard
+
+    private bool _keyboardNav;          // true after Tab, false after a click: decides who gets Space, Enter and the arrows
+
+    /// <summary>
+    /// While moving with the keyboard, the focused key, slider or list gets its own keys (Space and Enter press a key,
+    /// arrows move a slider or a list, Enter opens a list row); otherwise they are the deck's shortcuts.
+    /// </summary>
+    private bool LetFocusedControlHandle(KeyEventArgs e)
+    {
+        switch (Keyboard.FocusedElement)
+        {
+            case ButtonBase when e.Key is Key.Space or Key.Enter:
+                return true;
+            case Slider when e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End:
+                return true;
+            case ListBoxItem item when e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown or Key.Home or Key.End:
+                return item.IsVisible;
+            case ListBoxItem item when e.Key == Key.Enter:
+                OpenRow(item.DataContext);
+                e.Handled = true;
+                return true;
+        }
+        return false;
+    }
+
+    private void OpenRow(object? row)
+    {
+        switch (row)
+        {
+            case Book book when book != Current: LoadBook(book, true); break;
+            case Book: _engine.TogglePlay(); break;
+            case ChapterRow chapter: JumpTo(chapter.Start); break;
+            case Bookmark bookmark: JumpTo(bookmark.Position); break;
+            case FoundLine line: Found_Open(line); break;
+        }
+    }
+
+    // ---------------------------------------------------------------------- which card writes lyric sheets
+
+    private void BuildGpuChips()
+    {
+        var auto = GpuList.Choose(null);
+        var options = new List<(string Label, int? Device, string Tip)>
+        {
+            ("AUTOMATIC", null, auto >= 0 ? $"Now: {GpuList.All().First(g => g.Index == auto).Name}" : "Now: the processor (no graphics card found)"),
+        };
+        options.AddRange(GpuList.All().Select(g => (g.Short.ToUpperInvariant(), (int?)g.Index,
+            $"{g.Name}, {(g.Discrete ? "separate card" : "built into the processor")}, {g.MemoryBytes / 1e9:0.#} GB")));
+        options.Add(("PROCESSOR", -1, "Slowest, but works on any PC"));
+        foreach (var (label, device, tip) in options)
+        {
+            var chip = new RadioButton
+            {
+                Style = (Style)FindResource("Chip"), GroupName = "Gpu", Content = label, ToolTip = tip, Margin = new Thickness(0, 0, 6, 6),
+                IsChecked = Settings.GpuDevice == device,
+            };
+            chip.Checked += (_, _) => { Settings.GpuDevice = device; MarkDirty(); };
+            GpuChips.Children.Add(chip);
+        }
+    }
 
     // ---------------------------------------------------------------------- spines or cassettes
 

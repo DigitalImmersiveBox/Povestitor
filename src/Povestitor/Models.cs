@@ -55,6 +55,9 @@ public class Bookmark : ObservableObject
 
     [JsonIgnore] public string PositionText => Fmt.Clock(Position);
     [JsonIgnore] public string CreatedText => Created.ToString("d MMM yyyy, HH:mm");
+
+    // What a screen reader says for the row.
+    public override string ToString() => $"Cue mark at {PositionText}" + (Note.Length > 0 ? $": {Note}" : "") + (Quote.Length > 0 ? $". {Quote}" : "");
 }
 
 public class Book : ObservableObject
@@ -178,6 +181,8 @@ public class Book : ObservableObject
     /// <summary>Stable identity used to avoid importing the same book twice.</summary>
     [JsonIgnore] public string Key => Tracks.Count > 0 ? Tracks[0].Path.ToLowerInvariant() : Id;
 
+    public override string ToString() => $"{Title}, {AuthorLine}. {StatusText}" + (TextBadge == "TEXT" ? ". Has a lyric sheet" : "");
+
     public void RefreshMissing() => IsMissing = Tracks.Count == 0 || !Tracks.All(t => File.Exists(t.Path));
 }
 
@@ -215,6 +220,9 @@ public class AppSettings
 
     /// <summary>Turn loud books down so every book plays at about the same level.</summary>
     public bool LevelLoudness { get; set; } = true;
+
+    /// <summary>Which graphics card writes lyric sheets (Vulkan number), -1 for the processor, null to choose automatically.</summary>
+    public int? GpuDevice { get; set; }
 
     // The phone remote (off unless turned on) and its PIN; the folder positions are shared through (null: no sync).
     public bool PhoneRemoteOn { get; set; }

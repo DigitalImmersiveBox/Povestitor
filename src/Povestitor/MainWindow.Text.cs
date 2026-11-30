@@ -21,6 +21,7 @@ public sealed class FoundLine
     public string After { get; init; } = "";
     public string BookTitle { get; init; } = "";       // only when searching the whole rack
     public string Where => Fmt.Clock(Start);
+    public override string ToString() => $"{(BookTitle.Length > 0 ? BookTitle + ", " : "")}{Where}: {Before}{Match}{After}";
 }
 
 /// <summary>
@@ -132,7 +133,11 @@ public partial class MainWindow
 
     private void Found_Click(object sender, MouseButtonEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is not FoundLine line) return;
+        if (((FrameworkElement)sender).DataContext is FoundLine line) Found_Open(line);
+    }
+
+    private void Found_Open(FoundLine line)
+    {
         if (line.Book != Current) LoadBook(line.Book, false);
         LyricsSearchBox.Clear();                  // back to the sheet, at the place that was found
         _lyricsFollow = true;
@@ -328,6 +333,54 @@ public partial class MainWindow
         var ok = Math.Abs(music.Duration.TotalSeconds - expected) < 0.6 && File.Exists(stem + ".png") && File.Exists(stem + ".txt");
         return $"{(ok ? "OK" : "FAIL")} clip of \"{_lyrics[p].Sentences[sentence].Text}\"\n" +
                $"  sound {music.Duration.TotalSeconds:0.00}s, expected {expected:0.00}s\n  {stem}.m4a / .png / .txt";
+    }
+
+    // ---------------------------------------------------------------------- the Whisper model, downloaded only when asked
+
+    private CancellationTokenSource? _modelCts;
+
+    /// <summary>No model yet: the button offers the download and says what, where from, how big and where it goes.</summary>
+    private void ShowModelOffer()
+    {
+        var downloading = _modelCts != null;
+        TranscribeButton.Content = downloading ? "STOP THE DOWNLOAD" : $"DOWNLOAD THE WHISPER MODEL ({ModelDownload.Size / 1e6:0} MB)";
+        TranscribeButton.IsEnabled = true;
+        if (!downloading)
+            LyricsNote.Text = "Lyric sheets need the Whisper speech model (MIT licence) from huggingface.co/ggerganov/whisper.cpp, " +
+                              "saved in Povestitor's Models folder. Nothing is downloaded until you press the button.";
+    }
+
+    private async Task DownloadModelAsync()
+    {
+        if (_modelCts != null) { _modelCts.Cancel(); return; }
+        _modelCts = new CancellationTokenSource();
+        ShowModelOffer();
+        var progress = new Progress<double>(f => LyricsNote.Text = $"Downloading the Whisper model… {f:0%} of {ModelDownload.Size / 1e6:0} MB. You can keep listening.");
+        try
+        {
+            await ModelDownload.RunAsync(progress, _modelCts.Token);
+            ShowToast("The Whisper model is ready. You can write lyric sheets now.");
+        }
+        catch (OperationCanceledException)
+        {
+            ShowToast("Download stopped.");
+        }
+        catch (Exception ex)
+        {
+            ShowToast("The download failed: " + ex.Message, true);
+        }
+        finally
+        {
+            _modelCts.Dispose();
+            _modelCts = null;
+            UpdateLyricsUi();
+            BuildGpuChipsIfEmpty();
+        }
+    }
+
+    private void BuildGpuChipsIfEmpty()
+    {
+        if (GpuChips.Children.Count == 0) BuildGpuChips();
     }
 
     // ---------------------------------------------------------------------- the rack's text LEDs and the queue

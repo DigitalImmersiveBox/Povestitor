@@ -9,3 +9,6 @@ obj/
 
 # Half-finished downloads
 *.part
+
+# Release output (release.ps1)
+/dist/
