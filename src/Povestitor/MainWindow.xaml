@@ -320,14 +320,14 @@
                                 <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4" Fill="White"/>
                                 <Rectangle x:Name="CassetteStripe" Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{StaticResource Accent}"/>
                                 <!-- Written by hand on the label, a little crooked -->
-                                <TextBlock x:Name="CassetteTitle" Canvas.Left="36" Canvas.Top="29" Width="226" FontFamily="{StaticResource HandFont}"
-                                           FontSize="21" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis">
+                                <TextBlock x:Name="CassetteTitle" Canvas.Left="36" Canvas.Top="33" Width="226" FontFamily="{StaticResource HandFont}"
+                                           FontSize="21" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" RenderTransformOrigin="0.5,0.5">
                                     <TextBlock.RenderTransform>
                                         <RotateTransform Angle="-1.2"/>
                                     </TextBlock.RenderTransform>
                                 </TextBlock>
-                                <TextBlock x:Name="CassetteAuthor" Canvas.Left="38" Canvas.Top="55" Width="222" FontFamily="{StaticResource HandFont}"
-                                           FontSize="14" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis">
+                                <TextBlock x:Name="CassetteAuthor" Canvas.Left="38" Canvas.Top="58" Width="222" FontFamily="{StaticResource HandFont}"
+                                           FontSize="14" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis" RenderTransformOrigin="0.5,0.5">
                                     <TextBlock.RenderTransform>
                                         <RotateTransform Angle="-0.6"/>
                                     </TextBlock.RenderTransform>
