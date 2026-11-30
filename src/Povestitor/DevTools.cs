@@ -13,8 +13,24 @@ namespace Povestitor;
 /// </summary>
 public static class DevTools
 {
+    /// <summary>
+    /// --screenshot file.png, with: --tab-bookmarks / --tab-lyrics, --mini, --popup Name (the pop-up alone, or drawn over the
+    /// window with --over-window), --shot-size 1280x720 (the window's inside, in Windows units) and --shot-scale 2.5 (pixels per unit).
+    /// </summary>
     public static async Task ScreenshotAsync(Window window, string[] args, string file)
     {
+        string? Arg(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+
+        if (Arg("--shot-size") is { } size && size.Split('x') is [var ws, var hs])
+        {
+            // Grow or shrink the window until its inside is exactly that size.
+            window.WindowState = WindowState.Normal;
+            var inside = (FrameworkElement)window.Content;
+            await Task.Delay(300);
+            window.Width += double.Parse(ws) - inside.ActualWidth;
+            window.Height += double.Parse(hs) - inside.ActualHeight;
+            await Task.Delay(500);
+        }
         await Task.Delay(1500);
         foreach (var (flag, name) in new[] { ("--tab-bookmarks", "BookmarksTab"), ("--tab-lyrics", "LyricsTab") })
         {
@@ -33,31 +49,51 @@ public static class DevTools
             root = (FrameworkElement)mini.Content;
         }
 
-        // "--popup SpeedPopup" pictures one of the pop-up panels instead of the window.
-        var popupArg = Array.IndexOf(args, "--popup");
-        if (popupArg >= 0 && popupArg + 1 < args.Length &&
-            window.FindName(args[popupArg + 1]) is System.Windows.Controls.Primitives.Popup popup)
+        FrameworkElement? over = null;
+        if (Arg("--popup") is { } popupName && window.FindName(popupName) is System.Windows.Controls.Primitives.Popup popup)
         {
             popup.StaysOpen = true;
             popup.IsOpen = true;
             await Task.Delay(600);
-            root = (FrameworkElement)popup.Child;
+            if (args.Contains("--over-window")) over = (FrameworkElement)popup.Child;
+            else root = (FrameworkElement)popup.Child;
         }
 
-        var dpi = VisualTreeHelper.GetDpi(root);
-        var bitmap = new RenderTargetBitmap(
-            (int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY),
-            dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        var system = VisualTreeHelper.GetDpi(root);
+        var scale = Arg("--shot-scale") is { } s ? double.Parse(s, System.Globalization.CultureInfo.InvariantCulture) : system.DpiScaleX;
+        BitmapSource Picture(FrameworkElement element, Brush? background)
+        {
+            var bitmap = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth * scale), (int)Math.Ceiling(element.ActualHeight * scale),
+                96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            if (background != null)
+            {
+                // The window's background first; the root grid itself is transparent.
+                var backdrop = new DrawingVisual();
+                using (var context = backdrop.RenderOpen()) context.DrawRectangle(background, null, new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+                bitmap.Render(backdrop);
+            }
+            bitmap.Render(element);
+            return bitmap;
+        }
 
-        // Paint the window background first; the root grid itself is transparent.
-        var backdrop = new DrawingVisual();
-        using (var context = backdrop.RenderOpen())
-            context.DrawRectangle(backdropOf.Background, null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
-        bitmap.Render(backdrop);
-        bitmap.Render(root);
+        BitmapSource result = Picture(root, backdropOf.Background);
+        if (over != null)
+        {
+            // Where the pop-up sits on the window, from both positions on the screen (in pixels, so back to Windows units).
+            var offset = over.PointToScreen(new Point(0, 0)) - root.PointToScreen(new Point(0, 0));
+            var composed = new DrawingVisual();
+            using (var context = composed.RenderOpen())
+            {
+                context.DrawImage(result, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+                context.DrawImage(Picture(over, null), new Rect(offset.X / system.DpiScaleX, offset.Y / system.DpiScaleY, over.ActualWidth, over.ActualHeight));
+            }
+            var both = new RenderTargetBitmap(result.PixelWidth, result.PixelHeight, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            both.Render(composed);
+            result = both;
+        }
 
         var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        encoder.Frames.Add(BitmapFrame.Create(result));
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
         await using (var stream = File.Create(file)) encoder.Save(stream);
         window.Close();
