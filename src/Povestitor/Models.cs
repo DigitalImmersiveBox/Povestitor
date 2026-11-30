@@ -65,7 +65,7 @@ public class Book : ObservableObject
     private string _title = "", _author = "", _narrator = "";
     private string? _coverPath;
     private double _position;
-    private bool _finished, _isCurrent, _isMissing, _coverLoaded;
+    private bool _finished, _isCurrent, _isPlaying, _isMissing, _coverLoaded;
     private ImageSource? _cover;
     private string _textBadge = "";
 
@@ -98,7 +98,7 @@ public class Book : ObservableObject
         {
             if (!Set(ref _position, value)) return;
             if (value > Furthest) Furthest = value;
-            Raise(nameof(Progress), nameof(StatusText));
+            Raise(nameof(Progress), nameof(StatusText), nameof(SupplyReel), nameof(TakeUpReel));
         }
     }
 
@@ -111,7 +111,7 @@ public class Book : ObservableObject
     public bool Finished
     {
         get => _finished;
-        set { if (Set(ref _finished, value)) Raise(nameof(Progress), nameof(StatusText), nameof(FinishToggleText)); }
+        set { if (Set(ref _finished, value)) Raise(nameof(Progress), nameof(StatusText), nameof(FinishToggleText), nameof(SupplyReel), nameof(TakeUpReel)); }
     }
 
     [JsonIgnore] public string FinishToggleText => Finished ? "Mark as not finished" : "Mark as finished";
@@ -125,6 +125,9 @@ public class Book : ObservableObject
     // ---- view state (not saved) ----
 
     [JsonIgnore] public bool IsCurrent { get => _isCurrent; set => Set(ref _isCurrent, value); }
+
+    /// <summary>In the deck and playing: the rack's LED breathes.</summary>
+    [JsonIgnore] public bool IsPlaying { get => _isPlaying; set => Set(ref _isPlaying, value); }
 
     /// <summary>The lyric sheet's state on the rack: "TEXT", "64%", "QUEUE" or "" (none).</summary>
     [JsonIgnore]
@@ -165,6 +168,10 @@ public class Book : ObservableObject
 
     [JsonIgnore]
     public double Progress => Finished ? 1 : Duration <= 0 ? 0 : Math.Clamp(Position / Duration, 0, 1);
+
+    /// <summary>Diameters of the tape on the two reels of the rack's cassette: it winds from left to right as the book plays.</summary>
+    [JsonIgnore] public double SupplyReel => 2 * Tape.PackRadius(1 - Progress, 5, 13);
+    [JsonIgnore] public double TakeUpReel => 2 * Tape.PackRadius(Progress, 5, 13);
 
     [JsonIgnore]
     public string StatusText

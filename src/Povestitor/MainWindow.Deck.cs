@@ -19,6 +19,23 @@ public partial class MainWindow
 
     internal Window? MiniDeckWindow => _mini;
 
+    // ---------------------------------------------------------------------- transport row
+
+    /// <summary>
+    /// The transport keys sit in the middle of the deck. When the window is too narrow for that (or the sleep timer's
+    /// countdown widens the left keys), the side keys move in beside them instead of being cut off.
+    /// </summary>
+    private void Transport_LayoutUpdated(object? sender, EventArgs e)
+    {
+        // A horizontal StackPanel measures its keys at their full width even when squeezed, so their sum is what it needs.
+        static double Needs(Panel panel) => panel.Children.Cast<UIElement>().Sum(c => c.DesiredSize.Width);
+        var centred = Transport.ActualWidth >= 2 * Math.Max(Needs(TransportLeftKeys), Needs(TransportRightKeys)) + TransportKeys.DesiredSize.Width;
+        var sides = new GridLength(1, centred ? GridUnitType.Star : GridUnitType.Auto);
+        if (TransportLeft.Width == sides) return;
+        TransportLeft.Width = TransportRight.Width = sides;
+        TransportMiddle.Width = new GridLength(1, centred ? GridUnitType.Auto : GridUnitType.Star);
+    }
+
     // ---------------------------------------------------------------------- moving around with the keyboard
 
     private bool _keyboardNav;          // true after Tab, false after a click: decides who gets Space, Enter and the arrows

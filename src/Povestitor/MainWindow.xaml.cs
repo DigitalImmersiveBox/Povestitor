@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -309,6 +310,7 @@ public partial class MainWindow : Window
         }
 
         if (args.Contains("--cue")) AddBookmark();
+        if (args.Contains("--end-of-tape") && Current is { } ended) ShowEndOfTape(ended);
         var gpus = Array.IndexOf(args, "--gputest");
         if (gpus >= 0 && gpus + 1 < args.Length)
         {
@@ -684,10 +686,11 @@ public partial class MainWindow : Window
             if (books.Count > 0)
             {
                 var names = books.Count == 1 ? $"\"{books[0].Title}\"" : $"{books.Count} books";
-                ShowToast($"Added {names} to your library" + (skipped > 0 ? $" ({skipped} unreadable files skipped)" : "") + protectedNote,
-                          protectedBooks.Count > 0);
                 if (playFirst) LoadBook(books[0], true);
                 else if (Current == null) LoadBook(books[0], false);
+                // After loading, so the deck (and its LCD) is showing for the message
+                ShowToast($"Added {names} to your library" + (skipped > 0 ? $" ({skipped} unreadable files skipped)" : "") + protectedNote,
+                          protectedBooks.Count > 0);
             }
             else
             {
@@ -695,7 +698,7 @@ public partial class MainWindow : Window
                 var existing = playFirst ? FindBookContaining(list) : null;
                 if (existing != null) { LoadBook(existing, true); }
                 else if (protectedNote.Length > 0) ShowToast(protectedNote.TrimStart('\n'), true);
-                else ShowToast(skipped > 0 ? "Those files could not be read as audio." : "Nothing new to add — those books are already in your library.");
+                else ShowToast(skipped > 0 ? "Those files could not be read as audio." : "Nothing new to add: those books are already in your library.");
             }
         }
         catch (OperationCanceledException)
@@ -730,6 +733,7 @@ public partial class MainWindow : Window
         {
             _engine.SyncBookPosition();
             previous.IsCurrent = false;
+            if (previous != book) SwapTape();
         }
         CancelSleepTimer();
         ClearUndo();
@@ -774,6 +778,7 @@ public partial class MainWindow : Window
         CoverBrush.ImageSource = book.CoverImage;
         CoverPlaceholder.Background = book.PlaceholderBrush;
         CoverInitial.Text = book.Initial;
+        if (!_tapeOut) LabelTape();
         Title = $"{book.Title} — Povestitor";
     }
 
@@ -1107,6 +1112,7 @@ public partial class MainWindow : Window
         }
 
         BookProgress.Value = book.Progress;
+        if (!_tapeOut) ShowReels(book.Progress);
         BookPercentText.Text = book.Finished ? "BOOK FINISHED" : $"BOOK {Math.Floor(book.Progress * 100):0}%";
         var left = Math.Max(0, book.Duration - position);
         BookLeftText.Text = book.Finished && left < 2
@@ -1219,29 +1225,19 @@ public partial class MainWindow : Window
         PlayIcon.Margin = _engine.IsPlaying ? new Thickness(0) : new Thickness(3, 0, 0, 0);
         PlayLed.Text = _engine.IsPlaying ? "● PLAY" : "■ STOP";
         PlayLed.Foreground = (Brush)FindResource(_engine.IsPlaying ? "Lcd" : "Faint");
-        SpinReels(_engine.IsPlaying);
+        StartReels();
+        UpdateLights();
         UpdateMiniDeck();
         UpdateTaskbarButtons();
         if (_engine.IsPlaying) { HideWelcome(); StopRoomTail(); }
         if (!_engine.IsPlaying) { _engine.Fade = 1; MarkDirty(); if (_ready) SyncNow(pushToo: true); }
     }
 
-    /// <summary>Turns the cassette reels while a book plays; they stay still when Windows animations are off.</summary>
-    private void SpinReels(bool on)
-    {
-        on &= SystemParameters.ClientAreaAnimation;
-        foreach (var (reel, seconds) in new[] { (ReelLeft, 3.2), (ReelRight, 2.4) })
-            reel.BeginAnimation(RotateTransform.AngleProperty, on
-                ? new DoubleAnimation(reel.Angle, reel.Angle + 360, TimeSpan.FromSeconds(seconds)) { RepeatBehavior = RepeatBehavior.Forever }
-                : null);
-    }
-
     private void OnBookFinished()
     {
         CancelSleepTimer();
         var book = Current;
-        if (book != null) ShowToast($"You finished \"{book.Title}\".");
-        if (book != null) ShowNextInSeries(book);
+        if (book != null) ShowEndOfTape(book);
         SaveNow();
         RefreshLibrary();
         UpdateTimeline(true);
@@ -1311,6 +1307,7 @@ public partial class MainWindow : Window
         _engine.Room.SetLevel(kind, level);
         // Turning a sound up means you want to hear it.
         if (level > 0 && !Settings.RoomOn) { RoomOnCheck.IsChecked = true; RoomOn_Click(sender, e); }
+        UpdateRoomLed();
         MarkDirty();
     }
 
@@ -1330,8 +1327,6 @@ public partial class MainWindow : Window
         _engine.NarratorBalance = Settings.NarratorBalance;
         MarkDirty();
     }
-
-    private void UpdateRoomLed() => RoomLed.Fill = (Brush)FindResource(Settings.RoomOn ? "Lcd" : "Faint");
 
     // ---------------------------------------------------------------------- volume
 
@@ -1467,7 +1462,7 @@ public partial class MainWindow : Window
         UpdateSleepUi();
         UpdateTimeline(false);
         SaveNow();
-        ShowToast("Sleep timer ended — playback paused. Good night!");
+        ShowToast("Sleep timer ended: playback paused. Good night!");
     }
 
     private void UpdateSleepUi()
@@ -1618,20 +1613,65 @@ public partial class MainWindow : Window
         _popupClosedAt = _clock.Elapsed.TotalSeconds;
     }
 
+    private const double TickerSpeed = 45;  // how fast a long message scrolls along the LCD, in units per second
+
+    /// <summary>
+    /// A short message: on the deck's LCD, in place of the counter's label, scrolling through once when it is too long for
+    /// the line. Floating over the window when the deck isn't showing, or when a long one can't scroll (animations off).
+    /// </summary>
     private void ShowToast(string message, bool isError = false)
     {
-        ToastText.Text = message;
-        ToastText.Foreground = (Brush)FindResource(isError ? "Danger" : "Text");
-        _toastTimer.Interval = TimeSpan.FromSeconds(isError ? 6 : 3.2);
-        _toastTimer.Stop();
+        HideToast();
+        var seconds = isError ? 6.0 : 3.2;
+        var onLcd = PlayerPanel.IsVisible;
+        var overflow = 0.0;
+        if (onLcd)
+        {
+            LcdMessage.Text = message.Trim().Replace("\n", "  ·  ");
+            if (LcdLine.ActualWidth == 0) UpdateLayout();   // the deck has only just appeared (first book added)
+            LcdMessage.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            // shortcut: measured once, so resizing the window during a message scrolls it by the old amount; fine for a few seconds.
+            overflow = Math.Max(0, LcdMessage.DesiredSize.Width - LcdLine.ActualWidth);
+            onLcd = overflow == 0 || SystemParameters.ClientAreaAnimation;
+        }
+
+        if (onLcd)
+        {
+            LcdMessage.Foreground = (Brush)FindResource(isError ? "Danger" : "Lcd");
+            CounterLabel.Visibility = Visibility.Hidden;
+            LcdTicker.Visibility = Visibility.Visible;
+            // Hold for a second so reading can start, then scroll to the end and hold there.
+            LcdMessage.BeginAnimation(Canvas.LeftProperty, overflow > 0
+                ? new DoubleAnimation(0, -overflow, TimeSpan.FromSeconds(overflow / TickerSpeed)) { BeginTime = TimeSpan.FromSeconds(1) }
+                : null);
+            if (overflow > 0) seconds += 1 + overflow / TickerSpeed;
+            Announce(LcdMessage);
+        }
+        else
+        {
+            ToastText.Text = message;
+            ToastText.Foreground = (Brush)FindResource(isError ? "Danger" : "Text");
+            Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(120)));
+            Announce(ToastText);
+        }
+        _toastTimer.Interval = TimeSpan.FromSeconds(seconds);
         _toastTimer.Start();
-        Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(120)));
     }
 
     private void HideToast()
     {
         _toastTimer.Stop();
         Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(350)));
+        LcdTicker.Visibility = Visibility.Collapsed;
+        CounterLabel.Visibility = Visibility.Visible;
+        LcdMessage.BeginAnimation(Canvas.LeftProperty, null);
+    }
+
+    /// <summary>Lets a screen reader read out a message as it appears.</summary>
+    private static void Announce(UIElement element)
+    {
+        if (AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+            UIElementAutomationPeer.CreatePeerForElement(element)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     // ====================================================================== keyboard

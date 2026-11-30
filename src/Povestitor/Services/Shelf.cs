@@ -114,6 +114,15 @@ public sealed class Diary
         return count;
     }
 
+    /// <summary>The time spent with one book (real time, not book time) and the first day it was played.</summary>
+    public (double Seconds, DateTime? FirstDay) ForBook(string bookId)
+    {
+        var days = Days.Where(d => d.Value.ContainsKey(bookId)).ToList();
+        if (days.Count == 0) return (0, null);
+        var first = days.Select(d => d.Key).Min(StringComparer.Ordinal)!;
+        return (days.Sum(d => d.Value[bookId]), DateTime.ParseExact(first, "yyyy-MM-dd", System.Globalization.CultureInfo.CurrentCulture));
+    }
+
     /// <summary>Seconds per book over the given days, most listened first.</summary>
     public List<(string BookId, double Seconds)> TopBooks(DateTime from, DateTime to) =>
         Days.Where(d => string.CompareOrdinal(d.Key, Key(from)) >= 0 && string.CompareOrdinal(d.Key, Key(to)) <= 0)

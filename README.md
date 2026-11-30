@@ -15,9 +15,10 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | | |
 |---|---|
 | **Tape rack** | Add single files or whole folders (subfolders included). Search, filter by playing / new / done, sort by recently played, title, author, progress or length. Show the rack as spines or as cassettes (the key next to settings); in the cassette view the tape **in the deck** comes first. Collections named like "01 - Title - Author - 1985" are split into title and author. |
-| **Remembers your place** | The position of every book is saved every few seconds and when you close the app. |
+| **Remembers your place** | The position of every book is saved every few seconds and when you close the app. The tape on the cassette's reels shows how far you are: it winds from the left reel to the right one as the book plays, in the deck and on the rack. Switching books lifts one tape out of the deck and drops the next one in. |
 | **Welcome back** | After a break, a card shows how far smart rewind goes back, the last line you heard (with a lyric sheet), and **REPLAY THE LAST MINUTE**. |
 | **Where did you drift off?** | If the sleep timer ran long after you last touched the app, the card offers both places: where you last touched it, or where the timer stopped. |
+| **End of tape** | When a book runs out, a card shows how long you spent with it and over how many days (from the listening diary), your cue marks, **REPLAY THE LAST MINUTE**, and the next book of its series when it is on the rack. |
 | **Chapters** | Reads chapter marks inside `.m4b` / `.mp3` files. A folder of files becomes one book with one chapter per file, and names like "001 - Ender's Game" become "Chapter 1". **Find chapters** (right-click a book) adds chapters to one long file: from "Chapter …" headings in its lyric sheet, or from the long pauses in the reading. |
 | **Series** | Series come from the files' tags or titles like "The Two Towers (The Lord of the Rings #2)", or you set them in **Edit details**. When a book ends, the next one of the series is offered. |
 | **Speed** | 0.5× to 3× without changing the pitch of the voice, remembered per book. Windows can't speed up FLAC, so above 1× a FLAC track plays from a WAV copy the program decodes for it (checked against the file's MD5; the newest six are kept in `Data\Cache\Speed`). Single FLAC files over 2 hours stay at 1×. |
@@ -28,7 +29,7 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | **Sentence keys** | **‹¶ SENT** and **SENT ¶›** (Shift + Left / Right) step back and forward by sentence. |
 | **Quote clips** | Right-click a sentence: save it (or its paragraph) as a quote clip, a sound file, the text and a picture to share, in `Data\Clips`. |
 | **Cue marks** | Save a spot with **B**, add a note. With a lyric sheet, the cue mark keeps the sentence that was being read. |
-| **Waveform** | The tape shows the chapter's (or the whole book's) waveform with the tape head on it: click or drag along it to move. The counter above says which it shows, CHAPTER 2 OF 9 or WHOLE BOOK, and its bottom line is always the book. Measured once per book in a few seconds, kept in `Data\Waves`. |
+| **Waveform** | The tape shows the chapter's (or the whole book's) waveform with the tape head on it: click or drag along it to move. The counter above says which it shows, CHAPTER 2 OF 9 or WHOLE BOOK, and its bottom line is always the book. Short messages ("Cue mark added at 1:40") show on the counter's top line for a few seconds; a long one scrolls through once. Measured once per book in a few seconds, kept in `Data\Waves`. |
 | **Even loudness** | Books recorded much louder than usual are turned down to the others (Settings). |
 | **Listening diary** | The odometer under the rack: hours listened, the last two weeks as bars, days in a row, and this week's books. |
 | **Mini deck** | Ctrl + M (or the key on the counter) shrinks Povestitor to a small player that stays on top. The taskbar preview has back, play/pause and forward keys too. |
@@ -96,4 +97,4 @@ To sign both so Windows SmartScreen shows the publisher, pass a code-signing cer
 
 ## Checking it without clicking
 
-Test switches (use `--data <folder>` to keep a test library apart from yours): `--screenshot file.png` (with `--tab-lyrics`, `--tab-bookmarks`, `--popup <Name>`, `--mini`, `--search <words>`, `--seek <seconds>`), `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`, `--wavetest`, `--gputest`, `--roomtest`, `--flactest`, `--whispertest`.
+Test switches (use `--data <folder>` to keep a test library apart from yours): `--screenshot file.png` (with `--tab-lyrics`, `--tab-bookmarks`, `--popup <Name>`, `--mini`, `--search <words>`, `--seek <seconds>`, `--end-of-tape`), `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`, `--wavetest`, `--gputest`, `--roomtest`, `--flactest`, `--whispertest`.

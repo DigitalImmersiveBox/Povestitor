@@ -319,6 +319,7 @@ public static class DevTools
                 await Task.Delay(2500);
                 var first = engine.Position;
                 Log($"    after 2.5s at 1x: {first:0.00}s playing={engine.IsPlaying}");
+                if (window is MainWindow deck) Log("    " + await deck.ReelTestAsync());
 
                 // Is the book visible to Windows' media controls (media keys, volume flyout)?
                 try
@@ -356,9 +357,12 @@ public static class DevTools
                 engine.Seek(Math.Max(0, book.Duration - 2));
                 await Task.Delay(4500);
                 Log($"    near end: position {engine.Position:0.00}s finished={book.Finished} playing={engine.IsPlaying}");
+                if (window is MainWindow ended)
+                    Log($"    end of tape card: {(ended.WelcomeCard.IsVisible && ended.WelcomeTitle.Text == "END OF TAPE" ? "shown (OK)" : "NOT SHOWN")}, {ended.WelcomeLcdLabel.Text} {ended.WelcomeLcd.Text}");
                 if (lastError != null) Log("    ERROR: " + lastError);
                 engine.Pause();
             }
+            if (window is MainWindow swap) Log(await swap.TapeSwapTestAsync());
             Log("done");
         }
         catch (Exception ex)

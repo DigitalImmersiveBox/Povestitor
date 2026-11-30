@@ -27,11 +27,12 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 | Where | What |
 |---|---|
 | `src\Povestitor\MainWindow.xaml` | The whole main window: rack (left), deck (right), popups (Settings, Room, Sleep, Speed, Diary), welcome card. `Window.Resources` has the shared book context menu and the rack templates (`SpineTemplate`, `CassetteTemplate`) |
-| `MainWindow.xaml.cs` | Core: library binding, playback wiring, timeline, keys, sleep timer, bookmarks, command-line switches (`HandleArgumentsAsync`) |
+| `MainWindow.xaml.cs` | Core: library binding, playback wiring, timeline, keys, sleep timer, bookmarks, command-line switches (`HandleArgumentsAsync`), short messages (`ShowToast`: the LCD's top line, floating only when the deck is hidden) |
 | `MainWindow.Text.cs` | Lyric sheet: search with spoiler lock, sentence keys, follow mode, Aa size, quote clips, model download offer, transcription queue, room follows the story |
 | `MainWindow.Welcome.cs` | Welcome-back and drift-off card, room tail after the sleep timer |
-| `MainWindow.Deck.cs` | Keyboard focus helpers, GPU chips, rack view (spines / cassettes), mini deck, taskbar thumbnail buttons |
-| `MainWindow.Shelf.cs` | Odometer and listening diary, next in series, Find chapters |
+| `MainWindow.Deck.cs` | Transport row that stays whole in narrow windows, keyboard focus helpers, GPU chips, rack view (spines / cassettes), mini deck, taskbar thumbnail buttons |
+| `MainWindow.Reels.cs` | The deck's moving parts: reels that wind with the book and follow the speed (one frame loop, eased, still when minimised or with animations off), breathing PLAY and rack LEDs, the ROOM light, the tape swap when books change (label and reels change while the tape is out) |
+| `MainWindow.Shelf.cs` | Odometer and listening diary, the END OF TAPE card (with next in series), Find chapters |
 | `MainWindow.Wave.cs` | Waveform on the tape, loudness levelling |
 | `MainWindow.Remote.cs` | Phone remote and position sync glue |
 | `MiniDeck.xaml(.cs)`, `EditBookWindow.xaml(.cs)`, `TapeWave.cs` | Mini player window, Edit details dialog, waveform control |
@@ -82,7 +83,7 @@ Several runs: `-Runs @(@(...), @(...))`. (A single run needs the leading comma, 
 
 Look at the result in the app, not on the desktop: `--screenshot <png>` renders the window itself (never drive or record the
 screen). Screenshot options: `--shot-size WxH`, `--shot-scale 2.5`, `--tab-lyrics`, `--tab-bookmarks`, `--popup <PopupName>`
-with `--over-window`, `--mini`, `--search <words>` (with `--search-all`), `--seek <seconds>`, `--transcribe` (writes the
+with `--over-window`, `--mini`, `--search <words>` (with `--search-all`), `--seek <seconds>`, `--end-of-tape` (the card shown when a book runs out), `--transcribe` (writes the
 sample's lyric sheet first; needs a `ggml-*.bin` in `scratch\build\Models` or `<data>\Models`: copy the user's
 `app\Models\ggml-large-v3-turbo-q5_0.bin` there, never move it).
 

@@ -68,6 +68,16 @@ public static class ImageLoader
     }
 }
 
+public static class Tape
+{
+    /// <summary>
+    /// Radius of a reel's tape pack holding this fraction of the tape, from <paramref name="empty"/> (just the hub) to
+    /// <paramref name="full"/>. The two reels share one area of tape, as on a real cassette, so they swap sizes smoothly.
+    /// </summary>
+    public static double PackRadius(double fraction, double empty, double full) =>
+        Math.Sqrt(empty * empty + Math.Clamp(fraction, 0, 1) * (full * full - empty * empty));
+}
+
 /// <summary>Background colours for books that have no cover art.</summary>
 public static class Palette
 {

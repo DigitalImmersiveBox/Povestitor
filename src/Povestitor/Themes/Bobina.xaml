@@ -27,6 +27,9 @@
     <SolidColorBrush x:Key="InkDim" Color="#4A4D50"/>
     <SolidColorBrush x:Key="Tape" Color="#4A3426"/>
     <SolidColorBrush x:Key="Danger" Color="#E5604D"/>
+    <!-- The room's sounds (night uses Lcd): the mixer's dots and the ROOM key's light -->
+    <SolidColorBrush x:Key="Fire" Color="#E8697A"/>
+    <SolidColorBrush x:Key="Rain" Color="#4F8FCB"/>
 
     <!-- Windows' own fonts, so nothing has to be shipped: Bahnschrift (DIN-like) for the app, Cascadia Mono / Consolas for numbers and labels -->
     <FontFamily x:Key="UiFont">Bahnschrift, Segoe UI</FontFamily>

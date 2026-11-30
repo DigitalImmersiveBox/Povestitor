@@ -103,23 +103,42 @@ public partial class MainWindow
         }
     }
 
-    // ---------------------------------------------------------------------- next in the series
+    // ---------------------------------------------------------------------- the end of the tape
 
-    /// <summary>When a book ends, offers the next one of its series (if it is on the rack) on the welcome card.</summary>
-    private void ShowNextInSeries(Book finished)
+    /// <summary>
+    /// When a book runs out, the welcome card says END OF TAPE: how long you spent with it and over how many days (from the
+    /// diary), your cue marks, and a key for the next book of its series when that is on the rack.
+    /// </summary>
+    private void ShowEndOfTape(Book book)
     {
-        if (Series.NextAfter(finished, _store.Books) is not { } next) return;
-        _nextInSeries = next;
-        WelcomeTitle.Text = "NEXT IN THE SERIES";
-        WelcomeLcdLabel.Text = finished.Series.ToUpperInvariant();
-        WelcomeLcd.Text = "#" + next.SeriesIndex?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
-        WelcomeAway.Text = Fmt.Span(next.Duration).ToUpperInvariant();
-        WelcomeLine.Text = next.Title;
+        var (heard, first) = _diary.ForBook(book.Id);
+        // shortcut: a book begun before the diary existed has too little time in it, so the card shows its length instead.
+        var known = heard >= book.Duration / 6;
+        var days = first is { } day ? (DateTime.Today - day).Days + 1 : 1;
+        WelcomeTitle.Text = "END OF TAPE";
+        WelcomeLcdLabel.Text = known ? "HEARD IN" : "BOOK LENGTH";
+        WelcomeLcd.Text = Fmt.Span(known ? heard : book.Duration);
+        WelcomeAway.Text = !known ? "" : days <= 1 ? "IN ONE DAY" : $"OVER {days} DAYS";
+        WelcomeLine.Text = book.Title;
         WelcomeLine.Visibility = Visibility.Visible;
-        WelcomeWhere.Text = next.AuthorLine + (next.Position >= 5 ? $"  ·  {Math.Floor(next.Progress * 100):0}% heard" : "");
-        WelcomeContinue.Content = next.Position >= 5 ? "CARRY ON WITH IT" : "PLAY IT";
-        WelcomeContinue.Visibility = Visibility.Visible;
-        WelcomeReplay.Visibility = DriftTouch.Visibility = DriftTimer.Visibility = Visibility.Collapsed;
+
+        _nextInSeries = Series.NextAfter(book, _store.Books);
+        var marks = book.Bookmarks.Count;
+        WelcomeWhere.Text = string.Join("  ·  ", new[]
+        {
+            book.AuthorLine,
+            marks == 0 ? "" : marks == 1 ? "1 cue mark" : $"{marks} cue marks",
+            _nextInSeries is { } next ? "next: " + next.Title : "",
+        }.Where(part => part.Length > 0));
+
+        if (_nextInSeries is { } n)
+        {
+            var number = n.SeriesIndex?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+            WelcomeContinue.Content = n.Position >= 5 ? $"CARRY ON WITH #{number}" : $"PLAY #{number} IN THE SERIES";
+        }
+        WelcomeContinue.Visibility = _nextInSeries != null ? Visibility.Visible : Visibility.Collapsed;
+        WelcomeReplay.Visibility = Visibility.Visible;
+        DriftTouch.Visibility = DriftTimer.Visibility = Visibility.Collapsed;
         WelcomeCard.Visibility = Visibility.Visible;
     }
 
