@@ -123,7 +123,18 @@ public partial class MainWindow
     private void ToggleMiniDeck()
     {
         if (_mini != null) { CloseMiniDeck(); return; }
-        if (Current == null) return;
+        if (Current != null) WindowState = WindowState.Minimized;     // the cassette comes out in MiniDeckFollowsWindow
+    }
+
+    /// <summary>Minimising the deck leaves its cassette on screen; bringing the deck back puts the cassette away.</summary>
+    private void MiniDeckFollowsWindow()
+    {
+        if (WindowState != WindowState.Minimized) { _stateBeforeMini = WindowState; CloseMiniDeck(); }
+        else if (_mini == null && !_closing && Current != null) OpenMiniDeck();
+    }
+
+    private void OpenMiniDeck()
+    {
         _mini = new MiniDeck { Owner = null };
         _mini.PlayPause += () => _engine.TogglePlay();
         _mini.Back += () => Skip(-Settings.SkipBack);
@@ -138,8 +149,6 @@ public partial class MainWindow
         _mini.Top = Math.Clamp(top, area.Top, area.Bottom - 60);
         UpdateMiniDeck();
         _mini.Show();
-        _stateBeforeMini = WindowState;
-        WindowState = WindowState.Minimized;
     }
 
     private void CloseMiniDeck()

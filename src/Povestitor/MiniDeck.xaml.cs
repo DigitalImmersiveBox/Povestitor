@@ -1,10 +1,9 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace Povestitor;
 
-/// <summary>The mini deck: a small always-on-top player; the main window shows what to play and runs everything.</summary>
+/// <summary>The mini deck: the deck's cassette, always on top while the deck is minimised; the main window runs everything.</summary>
 public partial class MiniDeck : Window
 {
     public event Action? PlayPause, Back, Forward, Expand;
@@ -13,19 +12,19 @@ public partial class MiniDeck : Window
 
     public void Display(Book book, string chapter, double chapterPosition, double chapterLeft, bool playing)
     {
-        TitleText.Text = book.Title;
+        DataContext = book;     // label, cover and reels bind to the book
         ChapterText.Text = chapter.Length > 0 && chapter != book.Title ? chapter : book.AuthorLine;
         TimeText.Text = Fmt.Clock(chapterPosition);
-        LeftText.Text = "-" + Fmt.Clock(chapterLeft);
-        Progress.Value = book.Progress;
-        PlayIcon.Text = playing ? "" : "";
+        TimeText.ToolTip = $"-{Fmt.Clock(chapterLeft)} left in the chapter";
+        PlayIcon.Text = playing ? "" : "";     // pause / play
         PlayIcon.Margin = playing ? new Thickness(0) : new Thickness(2, 0, 0, 0);
-        if (CoverInitial.Text != book.Initial || CoverBrush.ImageSource != book.CoverImage)
-        {
-            CoverBrush.ImageSource = book.CoverImage;
-            CoverPlaceholder.Background = book.PlaceholderBrush;
-            CoverInitial.Text = book.Initial;
-        }
+    }
+
+    /// <summary>The reels turn with the deck's, which the main window winds each frame while a book plays.</summary>
+    public void TurnReels(double left, double right)
+    {
+        ReelLeft.Angle = left;
+        ReelRight.Angle = right;
     }
 
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

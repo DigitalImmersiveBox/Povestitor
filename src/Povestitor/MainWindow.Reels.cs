@@ -74,6 +74,7 @@ public partial class MainWindow
     {
         base.OnStateChanged(e);
         StartReels();
+        MiniDeckFollowsWindow();
     }
 
     private void TurnReels(object? sender, EventArgs e)
@@ -83,8 +84,8 @@ public partial class MainWindow
         _lastFrame = now;
         if (seconds <= 0) return;   // called again for the same frame
 
-        // Still when paused, minimised (also behind the mini deck), or when Windows animations are off.
-        var target = _engine.IsPlaying && SystemParameters.ClientAreaAnimation && WindowState != WindowState.Minimized ? 1 : 0;
+        // Still when paused, minimised (unless the mini deck shows them), or when Windows animations are off.
+        var target = _engine.IsPlaying && SystemParameters.ClientAreaAnimation && (WindowState != WindowState.Minimized || _mini != null) ? 1 : 0;
         _reelSpin += (target - _reelSpin) * Math.Min(1, seconds / 0.2);
         if (target == 0 && _reelSpin < 0.01)
         {
@@ -99,6 +100,7 @@ public partial class MainWindow
         var run = _reelSpin * _engine.Rate * TapeSpeed * seconds;
         ReelLeft.Angle = (ReelLeft.Angle + run / (TapeLeft.Width / 2)) % 360;
         ReelRight.Angle = (ReelRight.Angle + run / (TapeRight.Width / 2)) % 360;
+        _mini?.TurnReels(ReelLeft.Angle, ReelRight.Angle);
         ShowLevel(seconds, target == 1);
     }
 
