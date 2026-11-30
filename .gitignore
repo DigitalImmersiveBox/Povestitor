@@ -18,3 +18,12 @@ obj/
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Secrets never belong in this public repo: code-signing certificates, keys, environment files
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+.env
+.env.*
