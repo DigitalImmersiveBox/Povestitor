@@ -132,6 +132,20 @@ public static class DevTools
         ok &= sheetOk;
         report.AppendLine($"{(sheetOk ? "OK  " : "FAIL")} lyric sheet: {sheet.Count} paragraphs, sentences: {string.Join(" | ", sentences)}");
 
+        // The room follows the story: which sounds a sentence calls up.
+        foreach (var (text, want) in new[]
+        {
+            ("He threw another log on the fire.", "Fire"), ("The rain beat on the windows.", "Rain"),
+            ("It was a cold, starry night.", "Night"), ("The knight rode on.", ""), ("Afară ploua mărunt.", "Rain"),
+            ("Thunder rolled while the embers glowed.", "Fire,Rain"), ("He said nothing.", ""),
+        })
+        {
+            var got = string.Join(",", MainWindow.SceneWords.Where(w => w.Words.IsMatch(text)).Select(w => w.Kind.ToString()));
+            var pass = got == want;
+            ok &= pass;
+            report.AppendLine($"{(pass ? "OK  " : "FAIL")} scene \"{text}\" -> {(got.Length == 0 ? "nothing" : got)}");
+        }
+
         report.AppendLine(ok ? "ALL OK" : "SOME CHECKS FAILED");
         File.WriteAllText(file, report.ToString());
         window.Close();

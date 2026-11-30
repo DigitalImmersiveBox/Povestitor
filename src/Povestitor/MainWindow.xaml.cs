@@ -40,7 +40,7 @@ public sealed class LyricParagraph
 
 public partial class MainWindow : Window
 {
-    private enum SleepMode { Off, Timed, EndOfChapter }
+    private enum SleepMode { Off, Timed, EndOfChapter, EndOfParagraph }
 
     private static readonly double[] SpeedPresetValues = { 0.75, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0 };
     private static readonly int[] SleepMinuteOptions = { 5, 10, 15, 20, 30, 45, 60, 90 };
@@ -62,7 +62,7 @@ public partial class MainWindow : Window
 
     private SleepMode _sleepMode = SleepMode.Off;
     private double _sleepRemaining;
-    private int _sleepChapter;
+    private int _sleepChapter, _sleepParagraph;
 
     private double? _undoPosition;
     private double _undoExpires;
@@ -145,6 +145,7 @@ public partial class MainWindow : Window
 
         _updating = true;
         RoomOnCheck.IsChecked = Settings.RoomOn;
+        RoomStoryCheck.IsChecked = Settings.RoomFollowStory;
         RoomFireSlider.Value = Settings.RoomFire;
         RoomRainSlider.Value = Settings.RoomRain;
         RoomNightSlider.Value = Settings.RoomNight;
@@ -214,7 +215,8 @@ public partial class MainWindow : Window
             ("Ctrl + Left / Right", "Previous / next chapter"),
             ("Up / Down", "Volume"),
             ("[  /  ]", "Slower / faster"),
-            ("B", "Add a bookmark"),
+            ("B", "Add a cue mark"),
+            ("Shift + Left / Right", "Previous / next sentence"),
             ("M", "Mute"),
             ("Ctrl + Z", "Undo the last jump"),
             ("Ctrl + F", "Search the library"),
@@ -243,6 +245,7 @@ public partial class MainWindow : Window
         var last = _store.Books.FirstOrDefault(b => b.Id == Settings.LastBookId);
         if (last != null) LoadBook(last, false);
         else UpdateEmptyState();
+        RefreshTextBadges();
 
         _ = Task.Run(() =>
         {
@@ -291,6 +294,24 @@ public partial class MainWindow : Window
         {
             JumpTo(seconds);
             UpdateTimeline(true);
+        }
+
+        if (args.Contains("--cue")) AddBookmark();
+        var clip = Array.IndexOf(args, "--cliptest");
+        if (clip >= 0 && clip + 1 < args.Length)
+        {
+            string text;
+            try { text = await ClipTestAsync(); } catch (Exception ex) { text = "FAIL " + ex; }
+            File.WriteAllText(args[clip + 1], text);
+            Close();
+            return;
+        }
+        var search = Array.IndexOf(args, "--search");
+        if (search >= 0 && search + 1 < args.Length)
+        {
+            LyricsTab.IsChecked = true;
+            SearchAllToggle.IsChecked = args.Contains("--search-all");
+            LyricsSearchBox.Text = args[search + 1];
         }
 
         var shot = Array.IndexOf(args, "--screenshot");
@@ -511,6 +532,7 @@ public partial class MainWindow : Window
             "Remove book", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
         if (answer != MessageBoxResult.OK) return;
         if (_transcribing == book) _transcribeCts?.Cancel();
+        _textQueue.Remove(book);
         Transcript.Delete(book.Id);
 
         if (book == Current)
@@ -751,7 +773,9 @@ public partial class MainWindow : Window
             lines = transcript.Lines;
         }
         ShowLyrics(lines);
+        FillBookmarkQuotes();
         UpdateLyricsUi();
+        if (Searching) RunSearch();
     }
 
     private void ShowLyrics(IReadOnlyList<TranscriptLine> lines)
@@ -781,6 +805,7 @@ public partial class MainWindow : Window
         if (view.Tag == view.DataContext && view.Inlines.Count > 0) return;
         view.Tag = view.DataContext;
         view.Inlines.Clear();
+        ApplyLyricSize(view);
         if (view.DataContext is not LyricParagraph paragraph) return;
         paragraph.View = view;
         for (var i = 0; i < paragraph.Sentences.Count; i++)
@@ -788,6 +813,7 @@ public partial class MainWindow : Window
             var sentence = paragraph.Sentences[i];
             var run = new Run(sentence.Text + " ") { Tag = sentence.Start, Cursor = Cursors.Hand, ToolTip = Fmt.Clock(sentence.Start) };
             run.MouseLeftButtonUp += LyricRun_Click;
+            run.MouseRightButtonUp += LyricRun_RightClick;
             Mark(run, i == paragraph.Current);
             view.Inlines.Add(run);
         }
@@ -810,6 +836,8 @@ public partial class MainWindow : Window
 
     private void LyricRun_Click(object sender, MouseButtonEventArgs e)
     {
+        _lyricsFollow = true;
+        NowButton.Visibility = Visibility.Collapsed;
         JumpTo((double)((Run)sender).Tag);
         e.Handled = true;
     }
@@ -843,44 +871,46 @@ public partial class MainWindow : Window
     {
         var book = Current;
         var busyHere = _transcribing != null && _transcribing == book;
+        var queued = book != null && _textQueue.Contains(book);
+        var searching = Searching;
         LyricsBusy.Visibility = busyHere ? Visibility.Visible : Visibility.Collapsed;
-        LyricsList.Visibility = (_lyricsComplete || busyHere) && _lyrics.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        LyricsList.Visibility = !searching && (_lyricsComplete || busyHere) && _lyrics.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         var started = _lyricMap.Count > 0 && !_lyricsComplete;
-        LyricsEmpty.Visibility = !_lyricsComplete && !busyHere ? Visibility.Visible : Visibility.Collapsed;
-        LyricsTab.Content = _lyricsComplete ? "LYRIC SHEET ●" : "LYRIC SHEET";
+        LyricsEmpty.Visibility = !searching && !_lyricsComplete && !busyHere ? Visibility.Visible : Visibility.Collapsed;
+        LyricsTab.Content = _lyricsComplete ? "LYRIC SHEET \u25CF" : "LYRIC SHEET";
+        SleepParagraphButton.Visibility = _lyricMap.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         var model = Transcriber.ModelPath;
-        TranscribeButton.Content = started ? "CARRY ON WRITING" : "WRITE THE LYRIC SHEET";
-        TranscribeButton.IsEnabled = model != null && _transcribing == null && book != null;
+        TranscribeButton.Content = queued ? "IN THE QUEUE" : _transcribing != null ? "ADD TO THE QUEUE" : started ? "CARRY ON WRITING" : "WRITE THE LYRIC SHEET";
+        TranscribeButton.IsEnabled = model != null && book != null && !queued && !busyHere;
         LyricsNote.Text = model == null
             ? "The Whisper model is missing: put a ggml-*.bin file in the Models folder next to Povestitor.exe."
-            : _transcribing != null && !busyHere
-                ? $"Busy writing the lyric sheet for \"{_transcribing.Title}\"; one book at a time."
-                : started ? "It stopped part way; it carries on from the same track." : "A few minutes per book with a graphics card. You can keep listening meanwhile.";
+            : queued
+                ? $"Waiting for \"{_transcribing?.Title}\" to finish; one book at a time."
+                : _transcribing != null && !busyHere
+                    ? $"Busy writing the lyric sheet for \"{_transcribing.Title}\". This book can wait in the queue."
+                    : started ? "It stopped part way; it carries on from the same track." : "A few minutes per book with a graphics card. You can keep listening meanwhile.";
     }
 
     /// <summary>Marks the sentence being spoken and keeps its paragraph in view.</summary>
     private void UpdateLyric(double position, bool force)
     {
         if (_lyricMap.Count == 0) return;
-        int lo = 0, hi = _lyricMap.Count - 1, found = -1;
-        while (lo <= hi)
-        {
-            var mid = (lo + hi) / 2;
-            if (_lyricMap[mid].Start <= position + 0.05) { found = mid; lo = mid + 1; } else hi = mid - 1;
-        }
+        var found = MapIndexAt(position);
         if (found == _lyricAt && !force) return;
         var oldParagraph = _lyricAt >= 0 ? _lyricMap[_lyricAt].Para : -1;
+        var moved = found != _lyricAt;
         MarkSentence(_lyricAt, false);
         _lyricAt = found;
         if (found < 0) return;
         MarkSentence(found, true);
-        if (LyricsArea.IsVisible && (force || _lyricMap[found].Para != oldParagraph)) ScrollToParagraph(_lyrics[_lyricMap[found].Para]);
+        if (moved) OnSentence(found);
+        if (LyricsArea.IsVisible && _lyricsFollow && (force || _lyricMap[found].Para != oldParagraph)) ScrollToParagraph(_lyrics[_lyricMap[found].Para]);
     }
 
     private void Transcribe_Click(object sender, RoutedEventArgs e)
     {
-        if (Current is { } book) _ = TranscribeAsync(book);
+        if (Current is { } book) QueueTranscription(book);
     }
 
     private void TranscribeStop_Click(object sender, RoutedEventArgs e) => _transcribeCts?.Cancel();
@@ -890,6 +920,7 @@ public partial class MainWindow : Window
     {
         if (_transcribing != null) return;
         _transcribing = book;
+        book.TextBadge = "0%";
         _transcribeCts = new CancellationTokenSource();
         var token = _transcribeCts.Token;
         LyricsPercent.Text = "0%";
@@ -902,6 +933,7 @@ public partial class MainWindow : Window
         var progress = new Progress<Transcriber.Progress>(p =>
         {
             _liveLines.Add(p.Line);
+            book.TextBadge = $"{Math.Floor(p.Fraction * 100):0}%";
             if (Current != book) return;
             LyricsPercent.Text = $"{Math.Floor(p.Fraction * 100):0}%";
             LyricsTrack.Text = $"TRACK {p.Track} OF {p.Tracks}";
@@ -930,7 +962,10 @@ public partial class MainWindow : Window
             _transcribing = null;
             _transcribeCts?.Dispose();
             _transcribeCts = null;
+            _sheetCache.Remove(book.Id);
+            book.TextBadge = Transcript.Peek(book.Id).Complete ? "TEXT" : "";
             if (Current == book) LoadLyrics(); else UpdateLyricsUi();
+            if (!_closing) StartNextInQueue();
         }
     }
 
@@ -961,6 +996,7 @@ public partial class MainWindow : Window
             _dirty = true;
             RunSleepTimer(elapsed);
         }
+        UpdateScene(elapsed);
     }
 
     private bool WholeBookScope => Settings.SeekWholeBook || _chapters.Count <= 1;
@@ -1292,6 +1328,17 @@ public partial class MainWindow : Window
         ShowToast("Playback will pause at the end of this chapter");
     }
 
+    private void SleepParagraph_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current == null || _lyricAt < 0) return;
+        _sleepMode = SleepMode.EndOfParagraph;
+        _sleepParagraph = _lyricMap[_lyricAt].Para;
+        _engine.Fade = 1;
+        SleepPopup.IsOpen = false;
+        UpdateSleepUi();
+        ShowToast("Playback will pause when the narrator finishes this paragraph");
+    }
+
     private void SleepMore_Click(object sender, RoutedEventArgs e)
     {
         if (_sleepMode != SleepMode.Timed) return;
@@ -1320,7 +1367,8 @@ public partial class MainWindow : Window
         {
             _sleepRemaining -= elapsed;
             _engine.Fade = _sleepRemaining < SleepFadeSeconds ? Math.Max(0, _sleepRemaining / SleepFadeSeconds) : 1;
-            if (_sleepRemaining <= 0) FireSleepTimer(null);
+            // With a lyric sheet, pick up again at the start of the sentence that faded out.
+            if (_sleepRemaining <= 0) FireSleepTimer(_lyricAt >= 0 ? _lyricMap[_lyricAt].Start : null);
             else UpdateSleepUi();
         }
         else if (_sleepMode == SleepMode.EndOfChapter && Current is { } book)
@@ -1332,6 +1380,10 @@ public partial class MainWindow : Window
                 var boundary = index == _sleepChapter + 1 ? book.Chapters[index].Start : (double?)null;
                 FireSleepTimer(boundary);
             }
+        }
+        else if (_sleepMode == SleepMode.EndOfParagraph && _lyricAt >= 0 && _lyricMap[_lyricAt].Para > _sleepParagraph)
+        {
+            FireSleepTimer(_lyrics[_lyricMap[_lyricAt].Para].Sentences[0].Start);
         }
     }
 
@@ -1365,6 +1417,10 @@ public partial class MainWindow : Window
                 SleepText.Text = "Chapter";
                 SleepStatus.Text = "Pausing at the end of this chapter";
                 break;
+            case SleepMode.EndOfParagraph:
+                SleepText.Text = "\u00B6";
+                SleepStatus.Text = "Pausing at the end of this paragraph";
+                break;
             default:
                 SleepStatus.Text = "Pause playback automatically after:";
                 break;
@@ -1375,14 +1431,15 @@ public partial class MainWindow : Window
 
     private void AddBookmark_Click(object sender, RoutedEventArgs e) => AddBookmark();
 
-    private void AddBookmark()
+    private void AddBookmark() => AddBookmarkAt(_engine.Position);
+
+    private void AddBookmarkAt(double position)
     {
         var book = Current;
         if (book == null) return;
-        var position = _engine.Position;
         if (book.Bookmarks.Any(b => Math.Abs(b.Position - position) < 1))
         {
-            ShowToast("There is already a bookmark here");
+            ShowToast("There is already a cue mark here");
             return;
         }
 
@@ -1391,13 +1448,14 @@ public partial class MainWindow : Window
         {
             Position = position,
             ChapterTitle = index >= 0 ? book.Chapters[index].Title : "",
+            Quote = SentenceAt(position),
             Created = DateTime.Now
         };
         var insertAt = book.Bookmarks.Count(b => b.Position < position);
         book.Bookmarks.Insert(insertAt, bookmark);
         UpdateTabs();
         SaveNow();
-        ShowToast($"Bookmark added at {Fmt.Clock(position)}");
+        ShowToast($"Cue mark added at {Fmt.Clock(position)}");
     }
 
     private void Bookmark_Jump(object sender, RoutedEventArgs e)
@@ -1524,6 +1582,8 @@ public partial class MainWindow : Window
             case Key.Space: _engine.TogglePlay(); break;
             case Key.Left when ctrl: ChapterStep(-1); break;
             case Key.Right when ctrl: ChapterStep(1); break;
+            case Key.Left when shift: SentenceStep(-1); break;
+            case Key.Right when shift: SentenceStep(1); break;
             case Key.Left: Skip(-Settings.SkipBack); break;
             case Key.Right: Skip(Settings.SkipForward); break;
             case Key.Up: ChangeVolume(0.05); break;
@@ -1553,8 +1613,11 @@ public partial class MainWindow : Window
         _lastSave = _clock.Elapsed.TotalSeconds;
     }
 
+    private bool _closing;
+
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
+        _closing = true;
         _importCancel?.Cancel();
         _transcribeCts?.Cancel();                 // the finished tracks are already saved
         if (_engine.IsPlaying) _engine.Pause();

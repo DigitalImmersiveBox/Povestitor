@@ -170,7 +170,7 @@
     </Style>
 
     <!-- Selector key (radio button): grey when off, orange and pressed-in when on -->
-    <Style x:Key="Chip" TargetType="RadioButton">
+    <Style x:Key="Chip" TargetType="ToggleButton">
         <Setter Property="Foreground" Value="{StaticResource Text}"/>
         <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
         <Setter Property="FontSize" Value="11"/>
@@ -179,7 +179,7 @@
         <Setter Property="Margin" Value="0,0,6,0"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
+                <ControlTemplate TargetType="ToggleButton">
                     <Border x:Name="Bd" CornerRadius="4" Padding="10,6" Background="{StaticResource Bg2}"
                             BorderBrush="{StaticResource KeyEdge}" BorderThickness="0,0,0,3">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -247,7 +247,7 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1" CornerRadius="6">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">

@@ -19,7 +19,7 @@ public sealed class Transcript
     public List<TranscriptLine> Lines { get; set; } = new();
 
     public static string Folder => Path.Combine(LibraryStore.DataDir, "Transcripts");
-    private static string FileFor(string bookId) => Path.Combine(Folder, bookId + ".json");
+    public static string FileFor(string bookId) => Path.Combine(Folder, bookId + ".json");
 
     public static Transcript? Load(string bookId)
     {
@@ -33,6 +33,20 @@ public sealed class Transcript
         var temp = FileFor(bookId) + ".tmp";
         File.WriteAllText(temp, JsonSerializer.Serialize(this));
         File.Move(temp, FileFor(bookId), true);
+    }
+
+    /// <summary>Whether a book has a sheet and if it is finished, from the first bytes of the file (Complete is written before the lines).</summary>
+    public static (bool Exists, bool Complete) Peek(string bookId)
+    {
+        try
+        {
+            if (!File.Exists(FileFor(bookId))) return (false, false);
+            using var stream = File.OpenRead(FileFor(bookId));
+            var head = new byte[512];
+            var n = stream.Read(head, 0, head.Length);
+            return (true, System.Text.Encoding.UTF8.GetString(head, 0, n).Contains("\"Complete\":true"));
+        }
+        catch { return (false, false); }
     }
 
     public static void Delete(string bookId)

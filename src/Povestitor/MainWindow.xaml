@@ -88,6 +88,7 @@
                                                 <MenuItem Header="Play" Click="BookMenu_Play"/>
                                                 <MenuItem Header="{Binding FinishToggleText}" Click="BookMenu_ToggleFinished"/>
                                                 <MenuItem Header="Start over" Click="BookMenu_Reset"/>
+                                                <MenuItem Header="{Binding TextMenuText}" Click="BookMenu_Text"/>
                                                 <Separator/>
                                                 <MenuItem Header="Edit details…" Click="BookMenu_Edit"/>
                                                 <MenuItem Header="Show in File Explorer" Click="BookMenu_Reveal"/>
@@ -109,12 +110,23 @@
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                                 <TextBlock x:Name="Lcd" Text="{Binding Progress, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
                                                            FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Lcd}" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="TextLed" Text="{Binding TextBadge}" Style="{StaticResource Mono}" FontSize="9"
+                                                           Foreground="{StaticResource AccentHover}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                                 <Ellipse x:Name="NowLed" Width="6" Height="6" Fill="{StaticResource Accent}" Margin="0,4,0,0" Visibility="Collapsed"/>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
                                 </Border>
                                 <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding TextBadge}" Value="">
+                                        <Setter TargetName="TextLed" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding TextBadge}" Value="TEXT">
+                                        <Setter TargetName="TextLed" Property="Foreground" Value="{StaticResource Lcd}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding TextBadge}" Value="QUEUE">
+                                        <Setter TargetName="TextLed" Property="Foreground" Value="{StaticResource Faint}"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding Finished}" Value="True">
                                         <Setter TargetName="Lcd" Property="Text" Value="END"/>
                                         <Setter TargetName="Lcd" Property="Foreground" Value="{StaticResource Dim}"/>
@@ -331,6 +343,8 @@
                                             <TextBlock x:Name="NoteHint" Text="Add a note…" Foreground="{StaticResource Faint}" Margin="7,0,0,0"
                                                        VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
                                         </Grid>
+                                        <TextBlock x:Name="QuoteLine" Text="{Binding Quote}" FontFamily="Georgia, Cambria" FontStyle="Italic" FontSize="13"
+                                                   Foreground="{StaticResource Dim}" Margin="6,1,0,2" TextWrapping="Wrap" MaxHeight="40" TextTrimming="WordEllipsis"/>
                                         <TextBlock Style="{StaticResource Mono}" Foreground="{StaticResource Faint}" FontSize="11" Margin="6,1,0,0" TextTrimming="CharacterEllipsis">
                                             <Run Text="{Binding ChapterTitle, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding CreatedText, Mode=OneWay}"/>
                                         </TextBlock>
@@ -344,6 +358,9 @@
                                     <DataTrigger Binding="{Binding Note}" Value="">
                                         <Setter TargetName="NoteHint" Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding HasQuote}" Value="False">
+                                        <Setter TargetName="QuoteLine" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -355,6 +372,36 @@
 
                     <!-- Lyric sheet: the book's words, written by Whisper on this PC when the listener asks for it -->
                     <DockPanel x:Name="LyricsArea" Visibility="Collapsed" Margin="0,0,6,0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="NowButton" Style="{StaticResource PillButton}" Click="LyricsNow_Click" Visibility="Collapsed" Margin="6,0,0,0"
+                                        ToolTip="Scroll back to the sentence being read and follow it again">
+                                    <TextBlock Text="BACK TO NOW" Foreground="{StaticResource Lcd}"/>
+                                </Button>
+                                <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="PrevSentence_Click" Margin="6,0,0,0"
+                                        ToolTip="Previous sentence (Shift+Left)" AutomationProperties.Name="Previous sentence">
+                                    <TextBlock Text="&#x2039;&#xB6; SENT" Style="{StaticResource Mono}" FontSize="11"/>
+                                </Button>
+                                <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="NextSentence_Click" Margin="4,0,0,0"
+                                        ToolTip="Next sentence (Shift+Right)" AutomationProperties.Name="Next sentence">
+                                    <TextBlock Text="SENT &#xB6;&#x203A;" Style="{StaticResource Mono}" FontSize="11"/>
+                                </Button>
+                                <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="TextSize_Click" Margin="4,0,0,0"
+                                        ToolTip="Text size" AutomationProperties.Name="Text size">
+                                    <TextBlock x:Name="TextSizeText" Text="Aa" FontFamily="Georgia, Cambria" FontSize="13"/>
+                                </Button>
+                            </StackPanel>
+                            <ToggleButton x:Name="SearchAllToggle" DockPanel.Dock="Right" Style="{StaticResource Chip}" Content="ALL BOOKS"
+                                          Click="SearchAll_Click" Margin="6,0,0,0" ToolTip="Search the lyric sheets of every book on the rack"/>
+                            <Grid>
+                                <TextBox x:Name="LyricsSearchBox" Style="{StaticResource Input}" Padding="30,7,10,7" TextChanged="LyricsSearch_TextChanged"
+                                         AutomationProperties.Name="Search what was said"/>
+                                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Faint}"
+                                           HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
+                                <TextBlock x:Name="LyricsSearchHint" Text="SEARCH WHAT WAS SAID" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Faint}"
+                                           Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                        </DockPanel>
                         <Border x:Name="LyricsBusy" DockPanel.Dock="Top" Style="{StaticResource LcdPanel}" Margin="0,0,0,6" Visibility="Collapsed">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="STOP" Click="TranscribeStop_Click"
@@ -371,7 +418,8 @@
                         <Border Background="{StaticResource Paper}" CornerRadius="4">
                             <Grid>
                                 <!-- One item per paragraph; its sentences are runs built in code, so the current one can be marked and any can be clicked -->
-                                <ListBox x:Name="LyricsList" Padding="18,14,8,14" Visibility="Collapsed">
+                                <ListBox x:Name="LyricsList" Padding="18,14,8,14" Visibility="Collapsed"
+                                         PreviewMouseWheel="LyricsList_PreviewMouseWheel" PreviewMouseDown="LyricsList_PreviewMouseDown">
                                     <ListBox.ItemContainerStyle>
                                         <Style TargetType="ListBoxItem">
                                             <Setter Property="Focusable" Value="False"/>
@@ -393,6 +441,66 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
+                                <!-- Search results: where something was said; places you haven't heard yet stay locked -->
+                                <DockPanel x:Name="FoundArea" Visibility="Collapsed">
+                                    <Border x:Name="AheadBar" DockPanel.Dock="Bottom" Background="{StaticResource Cream}" CornerRadius="0,0,4,4" Padding="14,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="SHOW THEM" Click="ShowAhead_Click"
+                                                    ToolTip="Show the places in parts you haven't heard yet (spoilers)"/>
+                                            <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource InkDim}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="AheadText" Foreground="{StaticResource Ink}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <TextBlock x:Name="FoundCount" DockPanel.Dock="Top" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkDim}" Margin="18,12,18,4" TextWrapping="Wrap"/>
+                                    <ListBox x:Name="FoundList" Padding="8,0,4,8">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Focusable" Value="False"/>
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <EventSetter Event="MouseLeftButtonUp" Handler="Found_Click"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,7">
+                                                                <ContentPresenter/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Cream}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="74"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Where}" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource AccentEdge}" Margin="0,3,0,0"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock x:Name="BookLine" Text="{Binding BookTitle}" Style="{StaticResource Mono}" FontSize="10" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock TextWrapping="Wrap" FontFamily="Georgia, Cambria" FontSize="15" LineHeight="22" Foreground="{StaticResource Ink}">
+                                                            <Run Text="{Binding Before, Mode=OneWay}"/><Run Text="{Binding Match, Mode=OneWay}" Background="{StaticResource Accent}" Foreground="{StaticResource OnAccent}"/><Run Text="{Binding After, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding BookTitle}" Value="">
+                                                        <Setter TargetName="BookLine" Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
                                 <StackPanel x:Name="LyricsEmpty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="24">
                                     <TextBlock Text="NO LYRIC SHEET YET" Style="{StaticResource Mono}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{StaticResource InkDim}" HorizontalAlignment="Center"/>
@@ -557,6 +665,8 @@
                     <WrapPanel x:Name="SleepOptions"/>
                     <Button Style="{StaticResource PillButton}" Content="AT THE END OF THIS CHAPTER" Click="SleepChapter_Click"
                             HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+                    <Button x:Name="SleepParagraphButton" Style="{StaticResource PillButton}" Content="AT THE END OF THIS PARAGRAPH" Click="SleepParagraph_Click"
+                            HorizontalAlignment="Stretch" Margin="0,6,0,0" ToolTip="Uses the lyric sheet: stops where the narrator finishes the paragraph"/>
                     <Grid x:Name="SleepActiveRow" Margin="0,8,0,0" Visibility="Collapsed">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -568,7 +678,7 @@
                                 Foreground="{StaticResource Danger}"/>
                     </Grid>
                     <TextBlock Foreground="{StaticResource Faint}" FontSize="11" Margin="0,12,0,0" TextWrapping="Wrap"
-                               Text="The volume fades out gently before playback pauses. The timer only runs while a book is playing."/>
+                               Text="The volume fades out gently before playback pauses. The timer only runs while a book is playing. With a lyric sheet, the book picks up again at the start of the sentence it faded out on."/>
                 </StackPanel>
             </Border>
         </Popup>
@@ -640,6 +750,9 @@
                         <TextBlock Text="CENTRE" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" HorizontalAlignment="Center"/>
                     </DockPanel>
 
+                    <CheckBox x:Name="RoomStoryCheck" Click="RoomStory_Click" Margin="0,16,0,0">
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Text="Follow the story: bring the fire, rain or night up when the lyric sheet mentions them"/>
+                    </CheckBox>
                     <TextBlock Foreground="{StaticResource Faint}" FontSize="11" Margin="0,14,0,0" TextWrapping="Wrap"
                                Text="Best on headphones. The sounds play only while a book plays, follow its volume, and fade out with the sleep timer."/>
                 </StackPanel>

@@ -41,12 +41,17 @@ public class Chapter
 
 public class Bookmark : ObservableObject
 {
-    private string _note = "";
+    private string _note = "", _quote = "";
 
     public double Position { get; set; }
     public string ChapterTitle { get; set; } = "";
     public DateTime Created { get; set; } = DateTime.Now;
     public string Note { get => _note; set => Set(ref _note, value); }
+
+    /// <summary>The sentence being spoken at this spot, from the lyric sheet (empty when the book has none).</summary>
+    public string Quote { get => _quote; set { if (Set(ref _quote, value)) Raise(nameof(HasQuote)); } }
+
+    [JsonIgnore] public bool HasQuote => Quote.Length > 0;
 
     [JsonIgnore] public string PositionText => Fmt.Clock(Position);
     [JsonIgnore] public string CreatedText => Created.ToString("d MMM yyyy, HH:mm");
@@ -59,6 +64,7 @@ public class Book : ObservableObject
     private double _position;
     private bool _finished, _isCurrent, _isMissing, _coverLoaded;
     private ImageSource? _cover;
+    private string _textBadge = "";
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Title { get => _title; set { if (Set(ref _title, value)) Raise(nameof(Initial), nameof(PlaceholderBrush)); } }
@@ -77,8 +83,16 @@ public class Book : ObservableObject
     public double Position
     {
         get => _position;
-        set { if (Set(ref _position, value)) Raise(nameof(Progress), nameof(StatusText)); }
+        set
+        {
+            if (!Set(ref _position, value)) return;
+            if (value > Furthest) Furthest = value;
+            Raise(nameof(Progress), nameof(StatusText));
+        }
     }
+
+    /// <summary>The furthest point reached in this book; searching the lyric sheet keeps what lies beyond it hidden.</summary>
+    public double Furthest { get; set; }
 
     public bool Finished
     {
@@ -97,6 +111,22 @@ public class Book : ObservableObject
     // ---- view state (not saved) ----
 
     [JsonIgnore] public bool IsCurrent { get => _isCurrent; set => Set(ref _isCurrent, value); }
+
+    /// <summary>The lyric sheet's state on the rack: "TEXT", "64%", "QUEUE" or "" (none).</summary>
+    [JsonIgnore]
+    public string TextBadge
+    {
+        get => _textBadge;
+        set { if (Set(ref _textBadge, value)) Raise(nameof(TextMenuText)); }
+    }
+
+    [JsonIgnore] public string TextMenuText => TextBadge switch
+    {
+        "TEXT" => "Lyric sheet written",
+        "QUEUE" => "Take off the lyric sheet queue",
+        "" => "Write the lyric sheet",
+        _ => "Writing the lyric sheet…",
+    };
 
     [JsonIgnore]
     public bool IsMissing
@@ -165,6 +195,10 @@ public class AppSettings
     public double RoomRain { get; set; } = 0.35;
     public double RoomNight { get; set; }
     public double NarratorBalance { get; set; }
+
+    // The lyric sheet: text size, and whether the room follows what the story describes (fire, rain, night).
+    public double LyricSize { get; set; } = 17;
+    public bool RoomFollowStory { get; set; } = true;
 }
 
 public class LibraryData
