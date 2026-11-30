@@ -32,6 +32,7 @@ public sealed class LibraryStore
         foreach (var book in data.Books ?? new List<Book>())
         {
             if (book.Tracks.Count == 0) continue;
+            ChapterNames.Tidy(book);                  // books added before the tidy-up get it now
             Books.Add(book);
         }
     }

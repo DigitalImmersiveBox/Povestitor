@@ -19,6 +19,8 @@ public partial class EditBookWindow : Window
         TitleBox.Text = book.Title;
         AuthorBox.Text = book.Author;
         NarratorBox.Text = book.Narrator;
+        SeriesBox.Text = book.Series;
+        SeriesIndexBox.Text = book.SeriesIndex?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) ?? "";
         CoverBrush.ImageSource = book.CoverImage;
         Placeholder.Background = book.PlaceholderBrush;
         InitialText.Text = book.Initial;
@@ -66,6 +68,9 @@ public partial class EditBookWindow : Window
         _book.Title = title;
         _book.Author = AuthorBox.Text.Trim();
         _book.Narrator = NarratorBox.Text.Trim();
+        _book.Series = SeriesBox.Text.Trim();
+        _book.SeriesIndex = double.TryParse(SeriesIndexBox.Text.Trim().TrimStart('#').Replace(',', '.'),
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
         if (_newCover != null)
         {

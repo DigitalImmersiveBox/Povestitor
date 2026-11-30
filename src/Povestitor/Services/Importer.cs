@@ -229,6 +229,11 @@ public static class Importer
 
         if (book.Chapters.Count > 0) book.Chapters[0].Start = 0;
         book.Duration = offset;
+        book.Series = DiscSuffix.Replace(Clean(first.Tag?.SeriesTitle), "");
+        if (double.TryParse(Clean(first.Tag?.SeriesPart), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var part))
+            book.SeriesIndex = part;
+        Services.Series.Detect(book);
+        ChapterNames.Tidy(book);
         book.CoverPath = SaveEmbeddedCover(first.Tag, book.Id) ?? FindCoverFile(first.Path, folder);
         return book;
     }

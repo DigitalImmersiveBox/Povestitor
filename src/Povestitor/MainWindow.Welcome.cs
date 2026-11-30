@@ -41,6 +41,8 @@ public partial class MainWindow
         var chapter = _engine.ChapterIndexAt(remembered);
         WelcomeWhere.Text = (chapter >= 0 && book.Chapters.Count > 1 ? book.Chapters[chapter].Title + "  ·  " : "") + Fmt.Clock(remembered);
 
+        _nextInSeries = null;
+        WelcomeContinue.Content = "CONTINUE";
         var driftVisibility = drift ? Visibility.Visible : Visibility.Collapsed;
         DriftTouch.Visibility = DriftTimer.Visibility = driftVisibility;
         WelcomeContinue.Visibility = WelcomeReplay.Visibility = drift ? Visibility.Collapsed : Visibility.Visible;
@@ -57,7 +59,11 @@ public partial class MainWindow
         idle.TotalHours >= 2 ? $"{(int)idle.TotalHours} HOURS" :
         idle.TotalMinutes >= 2 ? $"{(int)idle.TotalMinutes} MIN" : "A MOMENT";
 
-    private void HideWelcome() => WelcomeCard.Visibility = Visibility.Collapsed;
+    private void HideWelcome()
+    {
+        WelcomeCard.Visibility = Visibility.Collapsed;
+        _nextInSeries = null;
+    }
 
     private void WelcomeClose_Click(object sender, RoutedEventArgs e)
     {
@@ -66,7 +72,11 @@ public partial class MainWindow
         MarkDirty();
     }
 
-    private void WelcomeContinue_Click(object sender, RoutedEventArgs e) => _engine.Play();
+    private void WelcomeContinue_Click(object sender, RoutedEventArgs e)
+    {
+        if (_nextInSeries is { } next) LoadBook(next, true);
+        else _engine.Play();
+    }
 
     private void WelcomeReplay_Click(object sender, RoutedEventArgs e)
     {

@@ -1,0 +1,160 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Povestitor.Services;
+
+namespace Povestitor;
+
+/// <summary>The listening diary and odometer, the next book in a series, and finding chapters in one long file.</summary>
+public partial class MainWindow
+{
+    private Book? _nextInSeries;
+    private int _odometerShown = -1;
+
+    // ---------------------------------------------------------------------- the diary
+
+    private void UpdateOdometer()
+    {
+        var minutes = (int)(_diary.TotalSeconds / 60);
+        if (minutes == _odometerShown) return;
+        _odometerShown = minutes;
+        OdometerText.Text = $"{minutes / 60}h {minutes % 60:00}m";
+    }
+
+    private void Diary_Click(object sender, RoutedEventArgs e) => TogglePopup(DiaryPopup);
+
+    private void DiaryPopup_Opened(object? sender, EventArgs e) => BuildDiary();
+
+    /// <summary>The odometer, the last two weeks as bars, the streak, and what you listened to this week.</summary>
+    private void BuildDiary()
+    {
+        Brush B(string key) => (Brush)FindResource(key);
+        var mono = (FontFamily)FindResource("MonoFont");
+        var body = DiaryBody.Children;
+        body.Clear();
+        body.Add(new TextBlock { Text = "LISTENING DIARY", Style = (Style)FindResource("Label") });
+
+        var odometer = new Border { Style = (Style)FindResource("LcdPanel"), Margin = new Thickness(0, 0, 0, 14) };
+        var total = TimeSpan.FromSeconds(_diary.TotalSeconds);
+        var odo = new StackPanel();
+        odo.Children.Add(new TextBlock { Text = "ODOMETER  ·  HOURS LISTENED", FontFamily = mono, FontSize = 10, Foreground = B("Dim") });
+        odo.Children.Add(new TextBlock { Text = $"{(int)total.TotalHours:0000}:{total.Minutes:00}", FontFamily = mono, FontSize = 32, Foreground = B("Lcd") });
+        var streak = _diary.Streak(DateTime.Today);
+        odo.Children.Add(new TextBlock
+        {
+            Text = streak switch { 0 => "NO STREAK YET", 1 => "1 DAY IN A ROW", _ => $"{streak} DAYS IN A ROW" },
+            FontFamily = mono, FontSize = 10, Foreground = B("Dim"),
+        });
+        odometer.Child = odo;
+        body.Add(odometer);
+
+        // The last 14 days, one bar each, today on the right.
+        body.Add(new TextBlock { Text = "LAST TWO WEEKS", Style = (Style)FindResource("Label") });
+        var days = Enumerable.Range(0, 14).Select(i => DateTime.Today.AddDays(i - 13)).ToList();
+        var seconds = days.Select(_diary.SecondsOn).ToList();
+        var most = Math.Max(1800, seconds.Max());
+        var bars = new Grid { Height = 92, Margin = new Thickness(0, 0, 0, 4) };
+        for (var i = 0; i < days.Count; i++)
+        {
+            bars.ColumnDefinitions.Add(new ColumnDefinition());
+            var column = new DockPanel { Margin = new Thickness(2, 0, 2, 0), ToolTip = $"{days[i]:ddd d MMM}: {Fmt.Span(seconds[i])}" };
+            var label = new TextBlock
+            {
+                Text = days[i].ToString("ddd")[..1], FontFamily = mono, FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center,
+                Foreground = B(days[i] == DateTime.Today ? "Accent" : "Faint"),
+            };
+            DockPanel.SetDock(label, Dock.Bottom);
+            column.Children.Add(label);
+            column.Children.Add(new Rectangle
+            {
+                Height = Math.Max(2, 74 * seconds[i] / most), VerticalAlignment = VerticalAlignment.Bottom, RadiusX = 2, RadiusY = 2,
+                Fill = B(seconds[i] > 0 ? (days[i] == DateTime.Today ? "Accent" : "Lcd") : "Bg3"),
+            });
+            Grid.SetColumn(column, i);
+            bars.Children.Add(column);
+        }
+        body.Add(bars);
+        body.Add(new TextBlock
+        {
+            Text = $"Today {Fmt.Span(seconds[^1])}  ·  this week {Fmt.Span(seconds.Skip(7).Sum())}",
+            Foreground = B("Dim"), FontSize = 12, Margin = new Thickness(0, 4, 0, 14),
+        });
+
+        var top = _diary.TopBooks(DateTime.Today.AddDays(-6), DateTime.Today).Take(5).ToList();
+        if (top.Count == 0)
+        {
+            body.Add(new TextBlock { Text = "Nothing yet this week. The diary fills in as you listen.", Foreground = B("Faint"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            return;
+        }
+        body.Add(new TextBlock { Text = "THIS WEEK", Style = (Style)FindResource("Label") });
+        foreach (var (id, time) in top)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 5) };
+            var span = new TextBlock { Text = Fmt.Span(time), FontFamily = mono, FontSize = 12, Foreground = B("Lcd") };
+            DockPanel.SetDock(span, Dock.Right);
+            row.Children.Add(span);
+            row.Children.Add(new TextBlock
+            {
+                Text = _store.Books.FirstOrDefault(b => b.Id == id)?.Title ?? "(removed book)", FontSize = 13,
+                TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 10, 0),
+            });
+            body.Add(row);
+        }
+    }
+
+    // ---------------------------------------------------------------------- next in the series
+
+    /// <summary>When a book ends, offers the next one of its series (if it is on the rack) on the welcome card.</summary>
+    private void ShowNextInSeries(Book finished)
+    {
+        if (Series.NextAfter(finished, _store.Books) is not { } next) return;
+        _nextInSeries = next;
+        WelcomeTitle.Text = "NEXT IN THE SERIES";
+        WelcomeLcdLabel.Text = finished.Series.ToUpperInvariant();
+        WelcomeLcd.Text = "#" + next.SeriesIndex?.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+        WelcomeAway.Text = Fmt.Span(next.Duration).ToUpperInvariant();
+        WelcomeLine.Text = next.Title;
+        WelcomeLine.Visibility = Visibility.Visible;
+        WelcomeWhere.Text = next.AuthorLine + (next.Position >= 5 ? $"  ·  {Math.Floor(next.Progress * 100):0}% heard" : "");
+        WelcomeContinue.Content = next.Position >= 5 ? "CARRY ON WITH IT" : "PLAY IT";
+        WelcomeContinue.Visibility = Visibility.Visible;
+        WelcomeReplay.Visibility = DriftTouch.Visibility = DriftTimer.Visibility = Visibility.Collapsed;
+        WelcomeCard.Visibility = Visibility.Visible;
+    }
+
+    // ---------------------------------------------------------------------- finding chapters
+
+    private async void BookMenu_FindChapters(object sender, RoutedEventArgs e)
+    {
+        if (BookOf(sender) is not { } book) return;
+        if (book.Chapters.Count > 1)
+        {
+            ShowToast($"\"{book.Title}\" already has {book.Chapters.Count} chapters.");
+            return;
+        }
+        if (book.IsMissing) { ShowToast("The audio files for this book can't be found.", true); return; }
+
+        // Spoken headings ("Chapter Seven") from the lyric sheet first; if the reader never says them, the pauses.
+        var found = ChapterFinder.FromSheet(SentencesOf(book));
+        var fromSheet = found.Count >= 2;
+        if (!fromSheet)
+        {
+            LibraryStatus.Text = "Listening for the pauses between chapters…";
+            var progress = new Progress<double>(f => LibraryStatus.Text = $"Listening for the pauses between chapters… {f:0%}");
+            try { found = await ChapterFinder.FromSilenceAsync(book, progress, CancellationToken.None); }
+            catch (Exception ex) { ShowToast("Couldn't look for chapters: " + ex.Message, true); UpdateLibraryStatus(); return; }
+            UpdateLibraryStatus();
+        }
+
+        if (found.Count < 2)
+        {
+            ShowToast("No clear chapter breaks were found in this book.");
+            return;
+        }
+        book.Chapters = found;
+        SaveNow();
+        if (book == Current) LoadBook(book, _engine.IsPlaying);
+        ShowToast($"Found {found.Count} chapters in \"{book.Title}\"" + (fromSheet ? " from its lyric sheet." : " from the pauses in the reading."));
+    }
+}

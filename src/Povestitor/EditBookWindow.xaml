@@ -36,7 +36,22 @@
             <TextBlock Text="AUTHOR" Style="{StaticResource Label}" Margin="0,0,0,5"/>
             <TextBox x:Name="AuthorBox" Style="{StaticResource Input}" Margin="0,0,0,12"/>
             <TextBlock Text="NARRATOR" Style="{StaticResource Label}" Margin="0,0,0,5"/>
-            <TextBox x:Name="NarratorBox" Style="{StaticResource Input}"/>
+            <TextBox x:Name="NarratorBox" Style="{StaticResource Input}" Margin="0,0,0,12"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="70"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="SERIES" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                    <TextBox x:Name="SeriesBox" Style="{StaticResource Input}" AutomationProperties.Name="Series"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="BOOK #" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                    <TextBox x:Name="SeriesIndexBox" Style="{StaticResource Input}" AutomationProperties.Name="Number in the series"/>
+                </StackPanel>
+            </Grid>
         </StackPanel>
 
         <TextBlock x:Name="InfoText" Grid.Row="1" Grid.ColumnSpan="2" Foreground="{StaticResource Faint}" FontSize="11"

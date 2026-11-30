@@ -47,6 +47,7 @@ public partial class MainWindow : Window
     private const double SleepFadeSeconds = 20;
 
     private readonly LibraryStore _store = new();
+    private readonly Diary _diary = Diary.Load();
     private readonly PlayerEngine _engine;
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(3.2) };
@@ -165,6 +166,7 @@ public partial class MainWindow : Window
         UpdateSkipLabels();
         UpdateSpeedUi();
         UpdateSleepUi();
+        UpdateOdometer();
         foreach (MenuItem item in SortMenu.Items) item.IsChecked = (string)item.Tag == Settings.Sort;
     }
 
@@ -300,6 +302,22 @@ public partial class MainWindow : Window
         }
 
         if (args.Contains("--cue")) AddBookmark();
+        var chapterTest = Array.IndexOf(args, "--chaptertest");
+        if (chapterTest >= 0 && chapterTest + 1 < args.Length && Current is { } tested)
+        {
+            // Both ways of finding chapters on the current book, without changing it.
+            var text = new System.Text.StringBuilder();
+            var fromSheet = ChapterFinder.FromSheet(SentencesOf(tested));
+            text.AppendLine($"from the lyric sheet: {fromSheet.Count}");
+            foreach (var c in fromSheet) text.AppendLine($"  {Fmt.Clock(c.Start)}  {c.Title}");
+            var clock = Stopwatch.StartNew();
+            var fromPauses = await ChapterFinder.FromSilenceAsync(tested, null, CancellationToken.None);
+            text.AppendLine($"from pauses: {fromPauses.Count} in {clock.Elapsed.TotalSeconds:0}s");
+            foreach (var c in fromPauses) text.AppendLine($"  {Fmt.Clock(c.Start)}  {c.Title}");
+            File.WriteAllText(args[chapterTest + 1], text.ToString());
+            Close();
+            return;
+        }
         var clip = Array.IndexOf(args, "--cliptest");
         if (clip >= 0 && clip + 1 < args.Length)
         {
@@ -724,7 +742,7 @@ public partial class MainWindow : Window
     private void ShowBookHeader(Book book)
     {
         TitleText.Text = book.Title;
-        AuthorText.Text = book.AuthorLine;
+        AuthorText.Text = book.SeriesLine.Length > 0 ? $"{book.AuthorLine}  \u00B7  {book.SeriesLine}" : book.AuthorLine;
         NarratorText.Text = string.IsNullOrWhiteSpace(book.Narrator) ? "" : "Narrated by " + book.Narrator;
         NarratorText.Visibility = NarratorText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         CoverBrush.ImageSource = book.CoverImage;
@@ -1005,6 +1023,8 @@ public partial class MainWindow : Window
         {
             _dirty = true;
             RunSleepTimer(elapsed);
+            _diary.Add(book.Id, elapsed, DateTime.Now);
+            UpdateOdometer();
         }
         UpdateScene(elapsed);
         UpdateRoomTail();
@@ -1188,6 +1208,7 @@ public partial class MainWindow : Window
         CancelSleepTimer();
         var book = Current;
         if (book != null) ShowToast($"You finished \"{book.Title}\".");
+        if (book != null) ShowNextInSeries(book);
         SaveNow();
         RefreshLibrary();
         UpdateTimeline(true);
@@ -1628,6 +1649,7 @@ public partial class MainWindow : Window
     {
         _engine.SyncBookPosition();
         _store.Save();
+        _diary.Save();
         _dirty = false;
         _lastSave = _clock.Elapsed.TotalSeconds;
     }

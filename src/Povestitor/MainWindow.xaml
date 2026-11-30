@@ -14,6 +14,7 @@
             <MenuItem Header="{Binding FinishToggleText}" Click="BookMenu_ToggleFinished"/>
             <MenuItem Header="Start over" Click="BookMenu_Reset"/>
             <MenuItem Header="{Binding TextMenuText}" Click="BookMenu_Text"/>
+            <MenuItem Header="Find chapters" Click="BookMenu_FindChapters"/>
             <Separator/>
             <MenuItem Header="Edit details…" Click="BookMenu_Edit"/>
             <MenuItem Header="Show in File Explorer" Click="BookMenu_Reveal"/>
@@ -198,8 +199,17 @@
                     </StackPanel>
                 </DockPanel>
 
-                <TextBlock x:Name="LibraryStatus" DockPanel.Dock="Bottom" Margin="16,8,14,12" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}"
-                           FontSize="11" TextTrimming="CharacterEllipsis"/>
+                <DockPanel DockPanel.Dock="Bottom" Margin="16,6,10,10">
+                    <Button x:Name="DiaryButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="Diary_Click" Padding="6,3"
+                            ToolTip="Listening diary" AutomationProperties.Name="Listening diary">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="OdometerText" Text="0h" Style="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Lcd}"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="LibraryStatus" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}"
+                               FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </DockPanel>
 
                 <Grid>
                     <ListBox x:Name="BooksList" Margin="14,0,2,0" ItemTemplate="{StaticResource SpineTemplate}">
@@ -862,6 +872,13 @@
                     <TextBlock Foreground="{StaticResource Faint}" FontSize="11" Margin="0,14,0,0" TextWrapping="Wrap"
                                Text="Best on headphones. The sounds play while a book plays and follow its volume. When the sleep timer stops the book, the room stays on for ten minutes, then fades away."/>
                 </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="DiaryPopup" PlacementTarget="{Binding ElementName=DiaryButton}" Placement="Top" StaysOpen="False"
+               AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed" Opened="DiaryPopup_Opened">
+            <Border Style="{StaticResource PopupCard}" Width="340">
+                <StackPanel x:Name="DiaryBody"/>
             </Border>
         </Popup>
 

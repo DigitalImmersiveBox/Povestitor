@@ -138,6 +138,37 @@ public static class DevTools
         ok &= sheetOk;
         report.AppendLine($"{(sheetOk ? "OK  " : "FAIL")} lyric sheet: {sheet.Count} paragraphs, sentences: {string.Join(" | ", sentences)}");
 
+        // Chapter names that are file names get tidied; real names stay.
+        foreach (var (titles, bookTitle, want) in new[]
+        {
+            (new[] { "001 - Ender's Game", "002 - Ender's Game", "003 - Ender's Game" }, "Ender's Game", "Chapter 1|Chapter 2|Chapter 3"),
+            (new[] { "01 - The Radio", "02 - The Storyteller", "03 - The Last Page" }, "The Lighthouse Radio", "The Radio|The Storyteller|The Last Page"),
+            (new[] { "Dune - 01", "Dune - 02" }, "Dune", "Chapter 1|Chapter 2"),
+            (new[] { "Prologue", "The Boy", "The Girl" }, "X", "Prologue|The Boy|The Girl"),
+        })
+        {
+            var book = new Book { Title = bookTitle, Chapters = titles.Select((t, i) => new Chapter { Title = t, Start = i * 60 }).ToList() };
+            ChapterNames.Tidy(book);
+            var got = string.Join("|", book.Chapters.Select(c => c.Title));
+            var pass = got == want;
+            ok &= pass;
+            report.AppendLine($"{(pass ? "OK  " : "FAIL")} chapters {string.Join(" / ", titles)} -> {got}");
+        }
+        foreach (var (title, series, index, rest) in new[]
+        {
+            ("The Two Towers (The Lord of the Rings #2)", "The Lord of the Rings", 2.0, "The Two Towers"),
+            ("Foundation, Book 1 - Foundation", "Foundation", 1.0, "Foundation"),
+            ("Dune Messiah [Dune, Book 2]", "Dune", 2.0, "Dune Messiah"),
+            ("The Fellowship Of The Ring", "", 0.0, "The Fellowship Of The Ring"),
+        })
+        {
+            var book = new Book { Title = title };
+            Series.Detect(book);
+            var pass = book.Series == series && (book.SeriesIndex ?? 0) == index && book.Title == rest;
+            ok &= pass;
+            report.AppendLine($"{(pass ? "OK  " : "FAIL")} series \"{title}\" -> \"{book.Series}\" #{book.SeriesIndex} \"{book.Title}\"");
+        }
+
         // The room follows the story: which sounds a sentence calls up.
         foreach (var (text, want) in new[]
         {

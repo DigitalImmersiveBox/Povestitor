@@ -71,6 +71,14 @@ public class Book : ObservableObject
     public string Author { get => _author; set { if (Set(ref _author, value)) Raise(nameof(AuthorLine)); } }
     public string Narrator { get => _narrator; set => Set(ref _narrator, value); }
 
+    /// <summary>The series the book belongs to and its place in it ("The Lord of the Rings", 2), when known.</summary>
+    public string Series { get; set; } = "";
+    public double? SeriesIndex { get; set; }
+
+    [JsonIgnore]
+    public string SeriesLine => string.IsNullOrWhiteSpace(Series) ? "" :
+        SeriesIndex is { } n ? $"{Series} #{n.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}" : Series;
+
     public List<TrackFile> Tracks { get; set; } = new();
     public List<Chapter> Chapters { get; set; } = new();
     public ObservableCollection<Bookmark> Bookmarks { get; set; } = new();

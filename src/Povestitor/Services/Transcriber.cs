@@ -228,7 +228,7 @@ public static class Transcriber
         text.StartsWith('[') && text.EndsWith(']') || text.StartsWith('(') && text.EndsWith(')') || text.All(c => !char.IsLetterOrDigit(c));
 
     /// <summary>Makes a 16 kHz mono WAV of one track in the temp folder (FLAC goes through our decoder first, since Windows won't convert it).</summary>
-    private static async Task<string> ToSpeechWavAsync(string path, CancellationToken cancel)
+    internal static async Task<string> ToSpeechWavAsync(string path, CancellationToken cancel)
     {
         var temp = Path.Combine(Path.GetTempPath(), "povestitor-speech");
         Directory.CreateDirectory(temp);
@@ -258,7 +258,7 @@ public static class Transcriber
     }
 
     /// <summary>Reads a 16-bit mono WAV in pieces of <see cref="ChunkSeconds"/>, as float samples with their start in seconds.</summary>
-    private static async IAsyncEnumerable<(double Start, float[] Samples)> ReadChunks(string wav)
+    internal static async IAsyncEnumerable<(double Start, float[] Samples)> ReadChunks(string wav)
     {
         await using var stream = new FileStream(wav, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, useAsync: true);
         using var reader = new BinaryReader(stream);
