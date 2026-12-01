@@ -401,12 +401,24 @@
         </Setter>
     </Style>
 
-    <!-- The tape slider laid over the waveform: no slot or fill (the waveform shows what has played), just a tall head -->
+    <!-- The tape slider laid over the waveform (the top 40): a tall head, and under the waveform a thin bar of how far the tape has run -->
+    <Style x:Key="TapeFill" TargetType="RepeatButton" BasedOn="{StaticResource SliderRest}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid Background="Transparent">
+                        <Border Height="5" CornerRadius="2,0,0,2" Background="{StaticResource Accent}" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <ControlTemplate x:Key="TapeSliderTemplate" TargetType="Slider">
-        <Grid Height="40" Background="Transparent">
+        <Grid Height="49" Background="Transparent">
+            <Border Height="5" CornerRadius="2" Background="{StaticResource Well}" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
             <Track x:Name="PART_Track">
                 <Track.DecreaseRepeatButton>
-                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderRest}"/>
+                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource TapeFill}"/>
                 </Track.DecreaseRepeatButton>
                 <Track.IncreaseRepeatButton>
                     <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderRest}"/>
@@ -415,7 +427,7 @@
                     <Thumb Focusable="False">
                         <Thumb.Template>
                             <ControlTemplate TargetType="Thumb">
-                                <Grid Width="14" Height="40" Background="Transparent">
+                                <Grid Width="14" Height="49" Background="Transparent">
                                     <Rectangle x:Name="Head" Width="3" RadiusX="1" RadiusY="1" Fill="{StaticResource Text}"/>
                                     <Rectangle x:Name="Cap" Width="9" Height="4" RadiusX="1" RadiusY="1" Fill="{StaticResource Text}" VerticalAlignment="Top"/>
                                 </Grid>
