@@ -1,4 +1,4 @@
-# Every push to main builds Povestitor on Windows and publishes it on the repository's Releases page:
+# Every push to main builds Taletape on Windows and publishes it on the repository's Releases page:
 # the portable zip and the installer, as version <major.minor of the .csproj>.<run number> (raise the .csproj's
 # Version for a bigger step). Pushes that only change Markdown or the Claude settings make no release.
 # Only pushes to main start it, never pull requests, so nobody else's code runs with its write permission.
@@ -35,7 +35,7 @@ jobs:
         id: build
         shell: pwsh
         run: |
-          [xml]$project = Get-Content src/Povestitor/Povestitor.csproj
+          [xml]$project = Get-Content src/Taletape/Taletape.csproj
           $base = ($project.Project.PropertyGroup | Where-Object Version | Select-Object -First 1).Version
           $version = (($base -split '\.')[0..1] -join '.') + '.${{ github.run_number }}'
           ./release.ps1 -Version $version
@@ -49,4 +49,4 @@ jobs:
           $version = '${{ steps.build.outputs.version }}'
           $files = Get-ChildItem dist -File | Where-Object Extension -in '.zip', '.exe' | ForEach-Object FullName
           if (-not $files) { throw 'Nothing was built.' }
-          gh release create "v$version" @files --title "Povestitor $version" --generate-notes --target $env:GITHUB_SHA
+          gh release create "v$version" @files --title "Taletape $version" --generate-notes --target $env:GITHUB_SHA

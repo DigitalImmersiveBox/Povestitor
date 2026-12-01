@@ -1,17 +1,18 @@
-# Povestitor: audiobook player for Windows
+# Taletape: audiobook player for Windows
 
-Povestitor plays your audiobooks like a tape deck that remembers your place in every one of them.
+Taletape plays your audiobooks like a tape deck that remembers your place in every one of them.
 It can also write down what is said (the lyric sheet), on your own PC, so you can read along, search and quote.
+In English, Romanian, German or French. It was called Povestitor ("storyteller" in Romanian) until version 1.2.
 
 ## Download
 
 Get the latest version from the **[Releases page](https://github.com/DigitalImmersiveBox/Povestitor/releases/latest)**:
-`Povestitor-<version>-setup.exe` installs it for you (no administrator rights needed), or unzip
-`Povestitor-<version>-portable.zip` anywhere and run `Povestitor.exe`. Windows 10 or 11, 64-bit.
+`Taletape-<version>-setup.exe` installs it for you (no administrator rights needed), or unzip
+`Taletape-<version>-portable.zip` anywhere and run `Taletape.exe`. Windows 10 or 11, 64-bit.
 
 ## Start it
 
-Double-click **Povestitor.cmd** in this folder, or run `app\Povestitor.exe`.
+Double-click **Taletape.cmd** in this folder, or run `app\Taletape.exe`.
 
 On the first start the sample book from `Samples` is added so there is something to try.
 Add your own books with the keys at the top of the tape rack, or drag files and folders into the window.
@@ -38,10 +39,11 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | **Waveform** | The tape shows the chapter's (or the whole book's) waveform with the tape head on it: click or drag along it to move. The counter above says which it shows, CHAPTER 2 OF 9 or WHOLE BOOK, and its bottom line is always the book. While a book plays, a level meter on the counter follows its waveform. Short messages ("Cue mark added at 1:40") show on the counter's top line for a few seconds; a long one scrolls through once. Measured once per book in a few seconds, kept in `Data\Waves`. |
 | **Even loudness** | Books recorded much louder than usual are turned down to the others (Settings). |
 | **Listening diary** | The odometer under the rack (its digits roll over like a real one): hours listened, the last two weeks as bars, days in a row, and this week's books. |
-| **Mini deck** | Minimise Povestitor (or press Ctrl + M, or the key on the counter) and its cassette stays on screen, on top of other windows, its reels turning while the book plays: drag it anywhere, play, pause and skip from it, and its corner key opens the full deck again. The taskbar preview has back, play/pause and forward keys too. |
+| **Mini deck** | Minimise Taletape (or press Ctrl + M, or the key on the counter) and its cassette stays on screen, on top of other windows, its reels turning while the book plays: drag it anywhere, play, pause and skip from it, and its corner key opens the full deck again. The taskbar preview has back, play/pause and forward keys too. |
 | **Phone remote** | Settings → Phone remote: open the address shown on a phone on the same Wi-Fi and type the PIN. Off until you turn it on; only answers devices on your home network; the first time, Windows asks whether to allow it. |
 | **Sync between PCs** | Settings → Sync between PCs keeps your place in each book the same on your other PCs, through OneDrive (or a folder you choose). Only positions travel. |
-| **Updates** | Settings → Updates: when you turn it on, Povestitor asks GitHub's Releases page for the newest version number each time it starts (nothing about you or your books is sent). A new version puts an orange dot on the Settings key and an **UPDATE TO 1.1.x** key in Settings: the installed copy downloads the installer, checks it against the checksum GitHub publishes, runs it and closes; the portable copy opens the Releases page. Off until you turn it on. |
+| **Updates** | Settings → Updates: when you turn it on, Taletape asks GitHub's Releases page for the newest version number each time it starts (nothing about you or your books is sent). A new version puts an orange dot on the Settings key and an **UPDATE TO 1.1.x** key in Settings: the installed copy downloads the installer, checks it against the checksum GitHub publishes, runs it and closes; the portable copy opens the Releases page. Off until you turn it on. |
+| **Languages** | Settings → Language: English, Română, Deutsch or Français, each named in itself; the whole window changes at once. The first time, Taletape follows the language Windows is shown in. Updating from Povestitor keeps your library: an installed copy moves `%LocalAppData%\Povestitor\Data` to `%LocalAppData%\Taletape\Data` (or keeps using it when it can't be moved). |
 | **Media keys** | Play/pause, next and previous keys work, and the book shows in the Windows volume overlay. |
 | **Keyboard and screen readers** | Every key can be reached with Tab (an orange ring shows where you are); Space and Enter press it, arrows move sliders and lists, Enter opens a book or chapter. Keys and sliders have names for screen readers. |
 | **Details** | Right-click a book to correct its title, author, narrator, series or cover, mark it finished, start over, write its lyric sheet, find chapters, show its files, or remove it. Your audio files are never changed or deleted. |
@@ -71,21 +73,21 @@ Audible's copy-protected `.aa` / `.aax` files can't be played and are skipped wi
 
 | Folder | Contents |
 |---|---|
-| `app\` | The program (`Povestitor.exe` and the .NET runtime it needs; nothing has to be installed). |
-| `app\Data\` | Your library: `library.json` (books, positions, cue marks, settings) and a backup copy, `Covers\`, `Transcripts\` (lyric sheets), `Waves\`, `Clips\`, `diary.json`, `Cache\Speed`. **Back up this folder to keep your progress.** An installed copy keeps it in `%LocalAppData%\Povestitor\Data` instead. |
+| `app\` | The program (`Taletape.exe` and the .NET runtime it needs; nothing has to be installed). |
+| `app\Data\` | Your library: `library.json` (books, positions, cue marks, settings) and a backup copy, `Covers\`, `Transcripts\` (lyric sheets), `Waves\`, `Clips\`, `diary.json`, `Cache\Speed`. **Back up this folder to keep your progress.** An installed copy keeps it in `%LocalAppData%\Taletape\Data` instead. |
 | `app\Models\` | The Whisper model for lyric sheets: `ggml-large-v3-turbo-q5_0.bin` (574 MB, MIT licence). Without it, the lyric sheet offers to download it from huggingface.co/ggerganov/whisper.cpp, only when you press that button; the download is checked against its known SHA-256. |
 | `Samples\` | A short sample book in two forms: one `.m4b` with chapters, and a folder of MP3 chapters. Safe to delete. |
-| `src\Povestitor\` | Source code (C#, WPF, .NET 10). `Themes\Bobina.xaml` is the look: tape-deck greys, cream labels, LCD green, tape orange; Windows fonts only. |
+| `src\Taletape\` | Source code (C#, WPF, .NET 10). `Strings\` holds the words in each language (`en.xaml` and the translations). `Themes\Bobina.xaml` is the look: tape-deck greys, cream labels, LCD green, tape orange; Windows fonts only. |
 | `design\` | The app icon as SVG and PNG, and the script that packs them into the `.ico`. |
 | `installer\` | The Inno Setup script for the installer. |
 | `tools\` | Scripts that generated the sample book. |
-| `THIRD-PARTY-NOTICES.txt` | The software and model Povestitor uses, and their licences (also under Settings → LICENCES). |
+| `THIRD-PARTY-NOTICES.txt` | The software and model Taletape uses, and their licences (also under Settings → LICENCES). |
 
 The library stores the full path of each audio file. If you move your audiobooks, the book shows "LOST"; remove it and add it again from the new place.
 
 ## Rebuilding after changing the code
 
-Close Povestitor, then run:
+Close Taletape, then run:
 
 ```powershell
 .\build.ps1
@@ -99,12 +101,12 @@ This needs the .NET 10 SDK. It replaces the program in `app\` and leaves `app\Da
 .\release.ps1
 ```
 
-Writes `dist\Povestitor-<version>-portable.zip`, and `dist\Povestitor-<version>-setup.exe` when [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (per-user install, no administrator rights). Neither contains a library or the Whisper model.
+Writes `dist\Taletape-<version>-portable.zip`, and `dist\Taletape-<version>-setup.exe` when [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed (per-user install, no administrator rights). Neither contains a library or the Whisper model.
 On GitHub this happens by itself: every push to `main` builds both and publishes them on the
 [Releases page](https://github.com/DigitalImmersiveBox/Povestitor/releases) as version `<major.minor>.<build number>`
-(raise `<Version>` in `src\Povestitor\Povestitor.csproj` for a bigger step). Those builds are not signed.
+(raise `<Version>` in `src\Taletape\Taletape.csproj` for a bigger step). Those builds are not signed.
 To sign both so Windows SmartScreen shows the publisher, pass a code-signing certificate's thumbprint: `.\release.ps1 -CertificateThumbprint <thumbprint>`.
 
 ## Checking it without clicking
 
-Test switches (use `--data <folder>` to keep a test library apart from yours): `--screenshot file.png` (with `--tab-lyrics`, `--tab-bookmarks`, `--popup <Name>`, `--mini`, `--search <words>`, `--seek <seconds>`, `--end-of-tape`), `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`, `--wavetest`, `--gputest`, `--roomtest`, `--updatetest`, `--flactest`, `--whispertest`.
+Test switches (use `--data <folder>` to keep a test library apart from yours): `--screenshot file.png` (with `--tab-lyrics`, `--tab-bookmarks`, `--popup <Name>`, `--mini`, `--search <words>`, `--seek <seconds>`, `--end-of-tape`), `--lang ro` (any run in that language, not saved), `--selftest`, `--langtest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`, `--wavetest`, `--gputest`, `--roomtest`, `--updatetest`, `--flactest`, `--whispertest`.

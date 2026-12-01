@@ -1,0 +1,493 @@
+<!-- The UI's words in French, loaded over en.xaml (Loc.cs). {0}, {1}… are filled in by code.
+     A counted phrase has .One and .Many. Keys in CAPITALS are keys on the deck: keep them short. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Books and cue marks (Models.cs) -->
+    <sys:String x:Key="s.Book.CueAt">Repère à {0}</sys:String>
+    <sys:String x:Key="s.Book.MarkNotFinished">Marquer comme non terminé</sys:String>
+    <sys:String x:Key="s.Book.MarkFinished">Marquer comme terminé</sys:String>
+    <sys:String x:Key="s.Book.MenuTextDone">Transcription écrite</sys:String>
+    <sys:String x:Key="s.Book.MenuTextUnqueue">Retirer de la file des transcriptions</sys:String>
+    <sys:String x:Key="s.Book.MenuTextWrite">Écrire la transcription</sys:String>
+    <sys:String x:Key="s.Book.MenuTextWriting">Transcription en cours…</sys:String>
+    <sys:String x:Key="s.Book.BadgeText">TEXTE</sys:String>
+    <sys:String x:Key="s.Book.BadgeQueue">FILE</sys:String>
+    <sys:String x:Key="s.Book.UnknownAuthor">Auteur inconnu</sys:String>
+    <sys:String x:Key="s.Book.FilesNotFound">Fichiers introuvables</sys:String>
+    <sys:String x:Key="s.Book.FinishedSpan">Terminé · {0}</sys:String>
+    <sys:String x:Key="s.Book.PercentLeft">{0:0} % · reste {1}</sys:String>
+    <sys:String x:Key="s.Book.HasLyricSheet">. Transcription disponible</sys:String>
+
+    <!-- Lengths of time (Util.cs, Fmt.Span) -->
+    <sys:String x:Key="s.Fmt.HoursMinutes">{0} h {1:00} min</sys:String>
+    <sys:String x:Key="s.Fmt.Minutes">{0} min</sys:String>
+    <sys:String x:Key="s.Fmt.MinutesSeconds">{0} min {1:00} s</sys:String>
+    <sys:String x:Key="s.Fmt.Seconds">{0} s</sys:String>
+
+    <!-- Main window (MainWindow.xaml) -->
+    <sys:String x:Key="s.Ui.Play">Lire</sys:String>
+    <sys:String x:Key="s.Ui.StartOver">Recommencer</sys:String>
+    <sys:String x:Key="s.Ui.FindChapters">Trouver les chapitres</sys:String>
+    <sys:String x:Key="s.Ui.EditDetails">Modifier les infos…</sys:String>
+    <sys:String x:Key="s.Ui.ShowInFileExplorer">Afficher dans l'Explorateur de fichiers</sys:String>
+    <sys:String x:Key="s.Ui.RemoveFromLibrary">Retirer de la bibliothèque</sys:String>
+    <sys:String x:Key="s.Ui.End">FIN</sys:String>
+    <sys:String x:Key="s.Ui.Lost">PERDU</sys:String>
+    <sys:String x:Key="s.Ui.InTheDeck">DANS LA PLATINE</sys:String>
+    <sys:String x:Key="s.Ui.TapeRack">CASSETTES</sys:String>
+    <sys:String x:Key="s.Ui.AddAudiobookFilesCtrlO">Ajouter des fichiers de livres audio (Ctrl+O)</sys:String>
+    <sys:String x:Key="s.Ui.AddAudiobookFiles">Ajouter des fichiers de livres audio</sys:String>
+    <sys:String x:Key="s.Ui.AddAFolderOfAudiobooksCtrl">Ajouter un dossier de livres audio (Ctrl+Maj+O)</sys:String>
+    <sys:String x:Key="s.Ui.AddAFolderOfAudiobooks">Ajouter un dossier de livres audio</sys:String>
+    <sys:String x:Key="s.Ui.ShowTheRackAsSpinesOr">Afficher l'étagère en tranches ou en cassettes</sys:String>
+    <sys:String x:Key="s.Ui.SwitchTheRackView">Changer la vue de l'étagère</sys:String>
+    <sys:String x:Key="s.Ui.SettingsAndShortcuts">Réglages et raccourcis</sys:String>
+    <sys:String x:Key="s.Ui.FindABookByTitleOr">Trouver un livre par titre ou auteur</sys:String>
+    <sys:String x:Key="s.Ui.FindTitleAuthor">CHERCHER TITRE / AUTEUR</sys:String>
+    <sys:String x:Key="s.Ui.SortTheLibrary">Trier la bibliothèque</sys:String>
+    <sys:String x:Key="s.Ui.RecentlyPlayed">Écoutés récemment</sys:String>
+    <sys:String x:Key="s.Ui.RecentlyAdded">Ajoutés récemment</sys:String>
+    <sys:String x:Key="s.Ui.Title">Titre</sys:String>
+    <sys:String x:Key="s.Ui.Author">Auteur</sys:String>
+    <sys:String x:Key="s.Ui.Progress">Progression</sys:String>
+    <sys:String x:Key="s.Ui.Length">Durée</sys:String>
+    <sys:String x:Key="s.Ui.All">TOUS</sys:String>
+    <sys:String x:Key="s.Ui.Playing">EN COURS</sys:String>
+    <sys:String x:Key="s.Ui.New">NOUVEAUX</sys:String>
+    <sys:String x:Key="s.Ui.Done">FINIS</sys:String>
+    <sys:String x:Key="s.Ui.ListeningDiary">Journal d'écoute</sys:String>
+    <sys:String x:Key="s.Ui.TapeRack2">Étagère à cassettes</sys:String>
+    <sys:String x:Key="s.Ui.WelcomeToApp">Bienvenue dans Taletape</sys:String>
+    <sys:String x:Key="s.Ui.AddYourAudiobooksToStartListening">Ajoute tes livres audio pour commencer l'écoute. Taletape retient où tu en es dans chaque livre et garde tout dans son propre dossier.</sys:String>
+    <sys:String x:Key="s.Ui.LoadAFolder">CHARGER UN DOSSIER</sys:String>
+    <sys:String x:Key="s.Ui.LoadFiles">CHARGER DES FICHIERS</sys:String>
+    <sys:String x:Key="s.Ui.OrDragFilesAndFoldersInto">ou glisse des fichiers et des dossiers dans cette fenêtre</sys:String>
+    <sys:String x:Key="s.Ui.MiniDeckASmallPlayerOn">Mini platine : un petit lecteur au-dessus des autres fenêtres (Ctrl+M)</sys:String>
+    <sys:String x:Key="s.Ui.MiniDeck">Mini platine</sys:String>
+    <sys:String x:Key="s.Ui.Stop">■ STOP</sys:String>
+    <sys:String x:Key="s.Ui.Counter">COMPTEUR</sys:String>
+    <sys:String x:Key="s.Ui.TrackIndex">INDEX DES PISTES</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks">REPÈRES</sys:String>
+    <sys:String x:Key="s.Ui.LyricSheet">TRANSCRIPTION</sys:String>
+    <sys:String x:Key="s.Ui.SaveThisSpotB">Garder cet endroit (B)</sys:String>
+    <sys:String x:Key="s.Ui.SaveThisSpot">Garder cet endroit</sys:String>
+    <sys:String x:Key="s.Ui.CueB">+ REPÈRE (B)</sys:String>
+    <sys:String x:Key="s.Ui.Chapters">Chapitres</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks2">Repères</sys:String>
+    <sys:String x:Key="s.Ui.JumpToThisCueMark">Aller à ce repère</sys:String>
+    <sys:String x:Key="s.Ui.AddANote">Ajouter une note…</sys:String>
+    <sys:String x:Key="s.Ui.DeleteCueMark">Supprimer le repère</sys:String>
+    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Aucun repère pour l'instant.&#x0a;Appuie sur B ou sur la touche + REPÈRE pour marquer cet endroit et ajouter une note.</sys:String>
+    <sys:String x:Key="s.Ui.ScrollBackToTheSentenceBeing">Revenir à la phrase en cours de lecture et la suivre à nouveau</sys:String>
+    <sys:String x:Key="s.Ui.BackToNow">SUIVRE LA LECTURE</sys:String>
+    <sys:String x:Key="s.Ui.PreviousSentenceShiftLeft">Phrase précédente (Maj+Gauche)</sys:String>
+    <sys:String x:Key="s.Ui.PreviousSentence">Phrase précédente</sys:String>
+    <sys:String x:Key="s.Ui.Sent">&#x2039;&#xB6; PHR</sys:String>
+    <sys:String x:Key="s.Ui.NextSentenceShiftRight">Phrase suivante (Maj+Droite)</sys:String>
+    <sys:String x:Key="s.Ui.NextSentence">Phrase suivante</sys:String>
+    <sys:String x:Key="s.Ui.Sent2">PHR &#xB6;&#x203A;</sys:String>
+    <sys:String x:Key="s.Ui.TextSize">Taille du texte</sys:String>
+    <sys:String x:Key="s.Ui.AllBooks">TOUS LES LIVRES</sys:String>
+    <sys:String x:Key="s.Ui.SearchTheLyricSheetsOfEvery">Chercher dans les transcriptions de tous les livres de l'étagère</sys:String>
+    <sys:String x:Key="s.Ui.SearchWhatWasSaid">Chercher ce qui a été dit</sys:String>
+    <sys:String x:Key="s.Ui.SearchWhatWasSaid2">CHERCHER CE QUI A ÉTÉ DIT</sys:String>
+    <sys:String x:Key="s.Ui.Stop2">STOP</sys:String>
+    <sys:String x:Key="s.Ui.StopItCarriesOnFromThe">Arrêter ; ça reprendra à la même piste la prochaine fois</sys:String>
+    <sys:String x:Key="s.Ui.WritingTheLyricSheetOnThis">TRANSCRIPTION EN COURS · SUR CE PC</sys:String>
+    <sys:String x:Key="s.Ui.ShowThem">LES AFFICHER</sys:String>
+    <sys:String x:Key="s.Ui.ShowThePlacesInPartsYou">Afficher les passages dans les parties que tu n'as pas encore entendues (spoilers)</sys:String>
+    <sys:String x:Key="s.Ui.PlacesFound">Passages trouvés</sys:String>
+    <sys:String x:Key="s.Ui.NoLyricSheetYet">PAS ENCORE DE TRANSCRIPTION</sys:String>
+    <sys:String x:Key="s.Ui.AppCanListenToThisBook">Taletape peut écouter ce livre une fois et en écrire chaque mot, pour que tu puisses lire en même temps et aller à n'importe quelle phrase. Tout se passe sur ce PC ; rien n'est envoyé.</sys:String>
+    <sys:String x:Key="s.Ui.WriteTheLyricSheet">ÉCRIRE LA TRANSCRIPTION</sys:String>
+    <sys:String x:Key="s.Ui.AFewMinutesPerBookWith">Quelques minutes par livre avec une carte graphique. Tu peux continuer à écouter pendant ce temps.</sys:String>
+    <sys:String x:Key="s.Ui.Close">Fermer</sys:String>
+    <sys:String x:Key="s.Ui.SmartRewind">RETOUR MALIN</sys:String>
+    <sys:String x:Key="s.Ui.WelcomeBack">BON RETOUR</sys:String>
+    <sys:String x:Key="s.Ui.Continue">CONTINUER</sys:String>
+    <sys:String x:Key="s.Ui.ReplayTheLastMinute">REJOUER LA DERNIÈRE MINUTE</sys:String>
+    <sys:String x:Key="s.Ui.FromWhereILastTouchedIt">LÀ OÙ JE L'AI LAISSÉ</sys:String>
+    <sys:String x:Key="s.Ui.FromWhereTheTimerStopped">LÀ OÙ LA MINUTERIE L'A ARRÊTÉ</sys:String>
+    <sys:String x:Key="s.Ui.SwitchTheTapeBetweenThisChapter">Basculer la bande entre ce chapitre et le livre entier</sys:String>
+    <sys:String x:Key="s.Ui.GoBackToWhereYouWere">Revenir là où tu étais (Ctrl+Z)</sys:String>
+    <sys:String x:Key="s.Ui.GoBackToWhereYouWere2">Revenir là où tu étais</sys:String>
+    <sys:String x:Key="s.Ui.PositionInTheBook">Position dans le livre</sys:String>
+    <sys:String x:Key="s.Ui.ClickOrDragAlongTheTape">Clique ou glisse le long de la bande pour te déplacer</sys:String>
+    <sys:String x:Key="s.Ui.PlaybackSpeedSlowerFaster">Vitesse de lecture ( [ plus lent, ] plus rapide )</sys:String>
+    <sys:String x:Key="s.Ui.PlaybackSpeed">Vitesse de lecture</sys:String>
+    <sys:String x:Key="s.Ui.SleepTimer">Minuterie de sommeil</sys:String>
+    <sys:String x:Key="s.Ui.TheRoomFireRainAndNight">La pièce : feu, pluie et bruits de nuit sous la narration</sys:String>
+    <sys:String x:Key="s.Ui.Room">PIÈCE</sys:String>
+    <sys:String x:Key="s.Ui.PreviousChapterCtrlLeft">Chapitre précédent (Ctrl+Gauche)</sys:String>
+    <sys:String x:Key="s.Ui.PreviousChapter">Chapitre précédent</sys:String>
+    <sys:String x:Key="s.Ui.Ch">CH</sys:String>
+    <sys:String x:Key="s.Ui.SkipBackLeftArrow">Reculer (flèche gauche)</sys:String>
+    <sys:String x:Key="s.Ui.SkipBack">Reculer</sys:String>
+    <sys:String x:Key="s.Ui.PlayPauseSpace">Lecture / pause (Espace)</sys:String>
+    <sys:String x:Key="s.Ui.PlayPause">Lecture / pause</sys:String>
+    <sys:String x:Key="s.Ui.SkipForwardRightArrow">Avancer (flèche droite)</sys:String>
+    <sys:String x:Key="s.Ui.SkipForward">Avancer</sys:String>
+    <sys:String x:Key="s.Ui.NextChapterCtrlRight">Chapitre suivant (Ctrl+Droite)</sys:String>
+    <sys:String x:Key="s.Ui.NextChapter">Chapitre suivant</sys:String>
+    <sys:String x:Key="s.Ui.MuteM">Couper le son (M)</sys:String>
+    <sys:String x:Key="s.Ui.Mute">Couper le son</sys:String>
+    <sys:String x:Key="s.Ui.Volume">Volume</sys:String>
+    <sys:String x:Key="s.Ui.DropToLoadTheTapes">LÂCHE POUR CHARGER LES CASSETTES</sys:String>
+    <sys:String x:Key="s.Ui.PlaybackSpeed2">VITESSE DE LECTURE</sys:String>
+    <sys:String x:Key="s.Ui.Slower">Plus lent</sys:String>
+    <sys:String x:Key="s.Ui.Faster">Plus rapide</sys:String>
+    <sys:String x:Key="s.Ui.SleepTimer2">MINUTERIE DE SOMMEIL</sys:String>
+    <sys:String x:Key="s.Ui.AtTheEndOfThisChapter">À LA FIN DE CE CHAPITRE</sys:String>
+    <sys:String x:Key="s.Ui.AtTheEndOfThisParagraph">À LA FIN DE CE PARAGRAPHE</sys:String>
+    <sys:String x:Key="s.Ui.UsesTheLyricSheetStopsWhere">Utilise la transcription : s'arrête quand le narrateur termine le paragraphe</sys:String>
+    <sys:String x:Key="s.Ui.5Min">+ 5 MIN</sys:String>
+    <sys:String x:Key="s.Ui.TurnOff">DÉSACTIVER</sys:String>
+    <sys:String x:Key="s.Ui.TheVolumeFadesOutGentlyBefore">Le volume baisse doucement avant la pause. La minuterie ne tourne que pendant la lecture d'un livre. Avec une transcription, le livre reprend au début de la phrase où le son s'est éteint.</sys:String>
+    <sys:String x:Key="s.Ui.RoomSoundsOnOrOff">Activer ou couper les sons de la pièce</sys:String>
+    <sys:String x:Key="s.Ui.TheRoom">LA PIÈCE</sys:String>
+    <sys:String x:Key="s.Ui.WinterEvening">SOIR D'HIVER</sys:String>
+    <sys:String x:Key="s.Ui.SummerNight">NUIT D'ÉTÉ</sys:String>
+    <sys:String x:Key="s.Ui.RainyDay">JOUR DE PLUIE</sys:String>
+    <sys:String x:Key="s.Ui.Fire">FEU</sys:String>
+    <sys:String x:Key="s.Ui.FireSoundLevel">Volume du feu</sys:String>
+    <sys:String x:Key="s.Ui.Rain">PLUIE</sys:String>
+    <sys:String x:Key="s.Ui.RainSoundLevel">Volume de la pluie</sys:String>
+    <sys:String x:Key="s.Ui.Night">NUIT</sys:String>
+    <sys:String x:Key="s.Ui.NightSoundLevel">Volume de la nuit</sys:String>
+    <sys:String x:Key="s.Ui.WhereTheNarratorSits">PLACE DU NARRATEUR</sys:String>
+    <sys:String x:Key="s.Ui.WhereTheNarratorSitsLeftTo">Place du narrateur, de gauche à droite</sys:String>
+    <sys:String x:Key="s.Ui.Right">DROITE</sys:String>
+    <sys:String x:Key="s.Ui.Left">GAUCHE</sys:String>
+    <sys:String x:Key="s.Ui.Centre">CENTRE</sys:String>
+    <sys:String x:Key="s.Ui.FollowTheStoryBringTheFire">Suivre l'histoire : monter le feu, la pluie ou la nuit quand la transcription en parle</sys:String>
+    <sys:String x:Key="s.Ui.BestOnHeadphonesTheSoundsPlay">Idéal au casque. Les sons jouent pendant la lecture d'un livre et suivent son volume. Quand la minuterie de sommeil arrête le livre, la pièce reste allumée dix minutes, puis s'éteint doucement.</sys:String>
+    <sys:String x:Key="s.Ui.SkipBack2">RECULER</sys:String>
+    <sys:String x:Key="s.Ui.SkipForward2">AVANCER</sys:String>
+    <sys:String x:Key="s.Ui.RewindAFewSecondsWhenResuming">Revenir de quelques secondes à la reprise après une pause</sys:String>
+    <sys:String x:Key="s.Ui.RememberThePlaybackSpeedForEach">Retenir la vitesse de lecture de chaque livre</sys:String>
+    <sys:String x:Key="s.Ui.EvenOutLoudnessTurnLoudBooks">Égaliser le volume : baisser les livres trop forts au niveau des autres</sys:String>
+    <sys:String x:Key="s.Ui.LyricSheetsAreWrittenOn">TRANSCRIPTIONS ÉCRITES SUR</sys:String>
+    <sys:String x:Key="s.Ui.PhoneRemote">TÉLÉCOMMANDE TÉLÉPHONE</sys:String>
+    <sys:String x:Key="s.Ui.ControlAppFromAPhone">Contrôler Taletape depuis un téléphone sur ce Wi-Fi</sys:String>
+    <sys:String x:Key="s.Ui.NewPin">NOUVEAU PIN</sys:String>
+    <sys:String x:Key="s.Ui.MakeANewPinPhonesMust">Créer un nouveau PIN ; les téléphones devront le saisir à nouveau</sys:String>
+    <sys:String x:Key="s.Ui.OpenOnThePhone">OUVRIR SUR LE TÉLÉPHONE</sys:String>
+    <sys:String x:Key="s.Ui.SyncBetweenPcs">SYNCHRO ENTRE PC</sys:String>
+    <sys:String x:Key="s.Ui.KeepMyPlaceInEachBook">Garder ma position dans chaque livre identique sur mes autres PC</sys:String>
+    <sys:String x:Key="s.Ui.ThroughOnedriveOrAFolderYou">Via OneDrive (ou un dossier de ton choix). Seules les positions sont partagées : ni audio, ni notes, ni bibliothèque.</sys:String>
+    <sys:String x:Key="s.Ui.Updates">MISES À JOUR</sys:String>
+    <sys:String x:Key="s.Ui.LookForANewVersionWhenAppStarts">Chercher une nouvelle version au démarrage de Taletape</sys:String>
+    <sys:String x:Key="s.Ui.AsksGithubSReleasesPageFor">Demande à la page Releases de GitHub le numéro de la dernière version. Rien sur toi ni sur tes livres n'est envoyé.</sys:String>
+    <sys:String x:Key="s.Ui.Update">METTRE À JOUR</sys:String>
+    <sys:String x:Key="s.Ui.Keyboard">CLAVIER</sys:String>
+    <sys:String x:Key="s.Ui.OpenTheDataFolder">OUVRIR LE DOSSIER DATA</sys:String>
+    <sys:String x:Key="s.Ui.Licences">LICENCES</sys:String>
+    <sys:String x:Key="s.Ui.TheSoftwareAndModelAppUses">Les logiciels et le modèle utilisés par Taletape, et leurs licences</sys:String>
+    <sys:String x:Key="s.Ui.Language">LANGUE</sys:String>
+
+    <!-- Main window (MainWindow.xaml.cs) -->
+    <!-- Main window (MainWindow.xaml.cs): library -->
+    <sys:String x:Key="s.Main.Books.One">{0} livre</sys:String>
+    <sys:String x:Key="s.Main.Books.Many">{0} livres</sys:String>
+    <sys:String x:Key="s.Main.BooksShownOf">{0} sur {1}</sys:String>
+    <sys:String x:Key="s.Main.LibraryEmpty">Ta bibliothèque est vide.</sys:String>
+    <sys:String x:Key="s.Main.LibraryEmptyHint">Ajoute un dossier ou dépose des livres audio ici.</sys:String>
+    <sys:String x:Key="s.Main.NothingMatches">Rien ne correspond à « {0} ».</sys:String>
+    <sys:String x:Key="s.Main.NoBooksInView">Aucun livre dans cette vue.</sys:String>
+    <sys:String x:Key="s.Main.FilesNotFound">Les fichiers de ce livre sont introuvables.</sys:String>
+    <sys:String x:Key="s.Main.RemoveAsk">Retirer « {0} » de la bibliothèque ?</sys:String>
+    <sys:String x:Key="s.Main.RemoveNote">Tes fichiers audio restent où ils sont. La position enregistrée, les repères et la transcription de ce livre seront supprimés.</sys:String>
+    <sys:String x:Key="s.Main.RemoveCaption">Retirer le livre</sys:String>
+    <!-- Main window: adding books -->
+    <sys:String x:Key="s.Main.AddFilesTitle">Ajouter des fichiers de livres audio</sys:String>
+    <sys:String x:Key="s.Main.AudiobooksFilter">Livres audio</sys:String>
+    <sys:String x:Key="s.Main.AllFilesFilter">Tous les fichiers</sys:String>
+    <sys:String x:Key="s.Main.AddFolderTitle">Ajouter un dossier de livres audio (sous-dossiers compris)</sys:String>
+    <sys:String x:Key="s.Main.LookingForBooks">Recherche de livres audio…</sys:String>
+    <sys:String x:Key="s.Main.ProtectedSkippedOne">« {0} » a été ignoré : il est au format protégé d'Audible (.aa / .aax), que Windows ne peut pas lire.</sys:String>
+    <sys:String x:Key="s.Main.ProtectedSkippedMany">{0} ont été ignorés : ils sont au format protégé d'Audible (.aa / .aax), que Windows ne peut pas lire.</sys:String>
+    <sys:String x:Key="s.Main.AddedOne">« {0} » ajouté à ta bibliothèque</sys:String>
+    <sys:String x:Key="s.Main.AddedMany">{0} ajoutés à ta bibliothèque</sys:String>
+    <sys:String x:Key="s.Main.UnreadableSkipped.One">({0} fichier illisible ignoré)</sys:String>
+    <sys:String x:Key="s.Main.UnreadableSkipped.Many">({0} fichiers illisibles ignorés)</sys:String>
+    <sys:String x:Key="s.Main.NotAudio">Ces fichiers n'ont pas pu être lus comme de l'audio.</sys:String>
+    <sys:String x:Key="s.Main.NothingNew">Rien de nouveau à ajouter : ces livres sont déjà dans ta bibliothèque.</sys:String>
+    <sys:String x:Key="s.Main.ImportFailed">Échec de l'import : {0}</sys:String>
+    <!-- Main window: the book in the deck -->
+    <sys:String x:Key="s.Main.AudioMissing">Les fichiers audio de ce livre sont introuvables. Un disque a-t-il été débranché ou un dossier déplacé ?</sys:String>
+    <sys:String x:Key="s.Main.NarratedBy">Lu par {0}</sys:String>
+    <sys:String x:Key="s.Main.WindowTitleBook">{0} · Taletape</sys:String>
+    <sys:String x:Key="s.Main.WindowTitle">Taletape</sys:String>
+    <sys:String x:Key="s.Main.WelcomeTitle">Bienvenue dans Taletape</sys:String>
+    <sys:String x:Key="s.Main.PickABookTitle">Choisis un livre</sys:String>
+    <sys:String x:Key="s.Main.WelcomeText">Ajoute tes livres audio pour commencer l'écoute. Taletape retient où tu en es dans chaque livre et garde tout dans son propre dossier.</sys:String>
+    <sys:String x:Key="s.Main.PickABookText">Choisis un livre dans ta bibliothèque, à gauche. Double-clique pour lancer la lecture tout de suite.</sys:String>
+    <sys:String x:Key="s.Main.TrackIndex">INDEX DES PISTES</sys:String>
+    <sys:String x:Key="s.Main.TrackIndexCount">INDEX DES PISTES · {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarks">REPÈRES</sys:String>
+    <sys:String x:Key="s.Main.CueMarksCount">REPÈRES · {0}</sys:String>
+    <sys:String x:Key="s.Main.ChapterSpoken">{0}, commence à {1}, {2}</sys:String>
+    <sys:String x:Key="s.Main.ChapterSpokenPlaying">{0}, commence à {1}, {2}, en lecture</sys:String>
+    <!-- Main window: lyric sheet -->
+    <sys:String x:Key="s.Main.LyricSheet">TRANSCRIPTION</sys:String>
+    <sys:String x:Key="s.Main.InTheQueue">DANS LA FILE</sys:String>
+    <sys:String x:Key="s.Main.AddToTheQueue">AJOUTER À LA FILE</sys:String>
+    <sys:String x:Key="s.Main.CarryOnWriting">REPRENDRE L'ÉCRITURE</sys:String>
+    <sys:String x:Key="s.Main.WriteTheLyricSheet">ÉCRIRE LA TRANSCRIPTION</sys:String>
+    <sys:String x:Key="s.Main.WhisperModelMissing">Le modèle Whisper est absent : place un fichier ggml-*.bin dans le dossier Models à côté de {0}.</sys:String>
+    <sys:String x:Key="s.Main.WaitingFor">En attente de la fin de « {0} » ; un livre à la fois.</sys:String>
+    <sys:String x:Key="s.Main.BusyWriting">Transcription de « {0} » en cours. Ce livre peut attendre dans la file.</sys:String>
+    <sys:String x:Key="s.Main.StoppedPartWay">La transcription s'est arrêtée en cours de route ; elle reprendra à la même piste.</sys:String>
+    <sys:String x:Key="s.Main.FewMinutesPerBook">Quelques minutes par livre avec une carte graphique. Tu peux continuer à écouter pendant ce temps.</sys:String>
+    <sys:String x:Key="s.Main.GettingReady">PRÉPARATION…</sys:String>
+    <sys:String x:Key="s.Main.TrackOf">PISTE {0} SUR {1}</sys:String>
+    <sys:String x:Key="s.Main.LyricSheetWritten">La transcription de « {0} » est écrite.</sys:String>
+    <sys:String x:Key="s.Main.TranscribeStopped">Arrêtée. Elle reprendra à la même piste la prochaine fois.</sys:String>
+    <sys:String x:Key="s.Main.TranscribeFailed">Impossible d'écrire la transcription : {0}</sys:String>
+    <!-- Main window: timeline and transport -->
+    <sys:String x:Key="s.Main.WholeBook">Livre entier</sys:String>
+    <sys:String x:Key="s.Main.ChapterOf">Chapitre {0} sur {1}</sys:String>
+    <sys:String x:Key="s.Main.WholeBookLcd">LIVRE ENTIER</sys:String>
+    <sys:String x:Key="s.Main.ChapterOfLcd">CHAPITRE {0} SUR {1}</sys:String>
+    <sys:String x:Key="s.Main.BookFinished">LIVRE TERMINÉ</sys:String>
+    <sys:String x:Key="s.Main.BookPercent">LIVRE {0:0} %</sys:String>
+    <sys:String x:Key="s.Main.TotalLength">{0} au total</sys:String>
+    <sys:String x:Key="s.Main.TimeLeft">reste {0}</sys:String>
+    <sys:String x:Key="s.Main.TimeLeftAtSpeed">reste {0} à {1}</sys:String>
+    <sys:String x:Key="s.Main.BackTo">Retour à {0}</sys:String>
+    <sys:String x:Key="s.Main.LedPlay">LECTURE</sys:String>
+    <sys:String x:Key="s.Main.LedStop">STOP</sys:String>
+    <sys:String x:Key="s.Main.SpeedHint">Il reste {0} d'écoute à cette vitesse. La voix garde un ton naturel.</sys:String>
+    <sys:String x:Key="s.Main.SpeedToast">Vitesse {0}</sys:String>
+    <sys:String x:Key="s.Main.VolumeToast">Volume {0:0} %</sys:String>
+    <!-- Main window: sleep timer and cue marks -->
+    <sys:String x:Key="s.Main.SleepMinutes">{0} min</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerSet.One">Minuterie de sommeil réglée sur {0} minute</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerSet.Many">Minuterie de sommeil réglée sur {0} minutes</sys:String>
+    <sys:String x:Key="s.Main.WillPauseChapter">La lecture se mettra en pause à la fin de ce chapitre</sys:String>
+    <sys:String x:Key="s.Main.WillPauseParagraph">La lecture se mettra en pause quand le narrateur aura fini ce paragraphe</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerOff">Minuterie de sommeil désactivée</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerEnded">Minuterie de sommeil terminée : lecture en pause. Bonne nuit !</sys:String>
+    <sys:String x:Key="s.Main.PausingIn">Pause dans {0}</sys:String>
+    <sys:String x:Key="s.Main.SleepChapterShort">Chapitre</sys:String>
+    <sys:String x:Key="s.Main.PausingAtChapterEnd">Pause à la fin de ce chapitre</sys:String>
+    <sys:String x:Key="s.Main.PausingAtParagraphEnd">Pause à la fin de ce paragraphe</sys:String>
+    <sys:String x:Key="s.Main.PauseAutomaticallyAfter">Mettre la lecture en pause automatiquement après :</sys:String>
+    <sys:String x:Key="s.Main.CueMarkExists">Il y a déjà un repère ici</sys:String>
+    <sys:String x:Key="s.Main.CueMarkAdded">Repère ajouté à {0}</sys:String>
+    <!-- Main window: Settings (About line, keyboard shortcuts) -->
+    <sys:String x:Key="s.Main.About">Taletape {0} · Ta bibliothèque, tes positions et tes repères sont gardés dans {1}.</sys:String>
+    <sys:String x:Key="s.Main.ShortcutPlayPauseKeys">Espace</sys:String>
+    <sys:String x:Key="s.Main.ShortcutPlayPause">Lecture / pause</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSkipKeys">Gauche / Droite</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSkip">Reculer / avancer</sys:String>
+    <sys:String x:Key="s.Main.ShortcutChapterKeys">Ctrl + Gauche / Droite</sys:String>
+    <sys:String x:Key="s.Main.ShortcutChapter">Chapitre précédent / suivant</sys:String>
+    <sys:String x:Key="s.Main.ShortcutVolumeKeys">Haut / Bas</sys:String>
+    <sys:String x:Key="s.Main.ShortcutVolume">Volume</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSpeedKeys">[  /  ]</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSpeed">Plus lent / plus rapide</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCueKeys">B</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCue">Ajouter un repère</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSentenceKeys">Maj + Gauche / Droite</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSentence">Phrase précédente / suivante</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMuteKeys">M</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMute">Couper le son</sys:String>
+    <sys:String x:Key="s.Main.ShortcutUndoKeys">Ctrl + Z</sys:String>
+    <sys:String x:Key="s.Main.ShortcutUndo">Annuler le dernier saut</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMiniKeys">Ctrl + M</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMini">Mini platine, au-dessus des autres fenêtres</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSearchKeys">Ctrl + F</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSearch">Chercher dans la bibliothèque</sys:String>
+    <sys:String x:Key="s.Main.ShortcutAddKeys">Ctrl + O</sys:String>
+    <sys:String x:Key="s.Main.ShortcutAdd">Ajouter des fichiers</sys:String>
+
+    <!-- Lyric sheet, welcome card, diary (MainWindow.Text / Welcome / Shelf) -->
+    <!-- Lyric sheet: search (MainWindow.Text.cs) -->
+    <sys:String x:Key="s.Text.NoSheetOnRack">AUCUN LIVRE DE L'ÉTAGÈRE N'A ENCORE DE TRANSCRIPTION.</sys:String>
+    <sys:String x:Key="s.Text.NoSheetHere">CE LIVRE N'A PAS ENCORE DE TRANSCRIPTION. ÉCRIS-LA D'ABORD, OU CHERCHE DANS TOUS LES LIVRES.</sys:String>
+    <sys:String x:Key="s.Text.NotHeardYet">PAS DANS CE QUE TU AS ENTENDU JUSQU'ICI.</sys:String>
+    <sys:String x:Key="s.Text.NobodySays">PERSONNE NE DIT « {0} ».</sys:String>
+    <sys:String x:Key="s.Text.Places.One">{0} PASSAGE</sys:String>
+    <sys:String x:Key="s.Text.Places.Many">{0} PASSAGES</sys:String>
+    <sys:String x:Key="s.Text.PlacesMore">{0}+ PASSAGES</sys:String>
+    <sys:String x:Key="s.Text.PlacesInBooks">{0} DANS {1}</sys:String>
+    <sys:String x:Key="s.Text.Books.One">{0} LIVRE</sys:String>
+    <sys:String x:Key="s.Text.Books.Many">{0} LIVRES</sys:String>
+    <sys:String x:Key="s.Text.Ahead.One">Encore {0} plus loin, dans une partie que tu n'as pas encore entendue.</sys:String>
+    <sys:String x:Key="s.Text.Ahead.Many">Encore {0} plus loin, dans des parties que tu n'as pas encore entendues.</sys:String>
+    <!-- Lyric sheet: keys, size, sentence menu, quote clips -->
+    <sys:String x:Key="s.Text.NeedSheet">Les touches de phrase ont besoin de la transcription de ce livre (onglet TRANSCRIPTION).</sys:String>
+    <sys:String x:Key="s.Text.TextSize">Taille du texte {0:0}</sys:String>
+    <sys:String x:Key="s.Text.MenuPlayFrom">Lire à partir de cette phrase</sys:String>
+    <sys:String x:Key="s.Text.MenuClipSentence">Enregistrer cette phrase comme extrait</sys:String>
+    <sys:String x:Key="s.Text.MenuClipParagraph">Enregistrer tout le paragraphe comme extrait</sys:String>
+    <sys:String x:Key="s.Text.MenuCopy">Copier le texte</sys:String>
+    <sys:String x:Key="s.Text.MenuCueMark">Ajouter un repère ici</sys:String>
+    <sys:String x:Key="s.Text.Quote">« {0} »</sys:String>
+    <sys:String x:Key="s.Text.ClipSource">{0}, à {1}</sys:String>
+    <sys:String x:Key="s.Text.ClipSourceBy">{0} de {1}, à {2}</sys:String>
+    <sys:String x:Key="s.Text.ClipMaking">Création de l'extrait…</sys:String>
+    <sys:String x:Key="s.Text.ClipSaved">Extrait enregistré : le son, le texte et une carte à partager.</sys:String>
+    <sys:String x:Key="s.Text.ClipFailed">Impossible de créer l'extrait : {0}</sys:String>
+    <!-- Lyric sheet: the Whisper model and the queue -->
+    <sys:String x:Key="s.Text.StopDownload">ARRÊTER LE TÉLÉCHARGEMENT</sys:String>
+    <sys:String x:Key="s.Text.DownloadModel">TÉLÉCHARGER LE MODÈLE WHISPER ({0:0} Mo)</sys:String>
+    <sys:String x:Key="s.Text.ModelOffer">Les transcriptions ont besoin du modèle vocal Whisper (licence MIT) de huggingface.co/ggerganov/whisper.cpp, enregistré dans le dossier Models de Taletape. Rien n'est téléchargé tant que tu n'appuies pas sur le bouton.</sys:String>
+    <sys:String x:Key="s.Text.ModelDownloading">Téléchargement du modèle Whisper… {0:0%} sur {1:0} Mo. Tu peux continuer à écouter.</sys:String>
+    <sys:String x:Key="s.Text.ModelReady">Le modèle Whisper est prêt. Tu peux maintenant écrire des transcriptions.</sys:String>
+    <sys:String x:Key="s.Text.DownloadStopped">Téléchargement arrêté.</sys:String>
+    <sys:String x:Key="s.Text.DownloadFailed">Le téléchargement a échoué : {0}</sys:String>
+    <sys:String x:Key="s.Text.ModelMissing">Le modèle Whisper est absent : place un fichier ggml-*.bin dans le dossier Models à côté de Taletape.exe.</sys:String>
+    <sys:String x:Key="s.Text.Queued">« {0} » est dans la file : sa transcription sera écrite après « {1} ».</sys:String>
+
+    <!-- Welcome back and drift off (MainWindow.Welcome.cs) -->
+    <sys:String x:Key="s.Welcome.Title">BON RETOUR</sys:String>
+    <sys:String x:Key="s.Welcome.DriftTitle">OÙ AS-TU DÉCROCHÉ ?</sys:String>
+    <sys:String x:Key="s.Welcome.SmartRewind">RETOUR MALIN</sys:String>
+    <sys:String x:Key="s.Welcome.TimerRanOn">LA MINUTERIE A CONTINUÉ</sys:String>
+    <sys:String x:Key="s.Welcome.Away">ABSENCE : {0}</sys:String>
+    <sys:String x:Key="s.Welcome.Days.One">{0} JOUR</sys:String>
+    <sys:String x:Key="s.Welcome.Days.Many">{0} JOURS</sys:String>
+    <sys:String x:Key="s.Welcome.Hours.One">{0} HEURE</sys:String>
+    <sys:String x:Key="s.Welcome.Hours.Many">{0} HEURES</sys:String>
+    <sys:String x:Key="s.Welcome.Minutes">{0} MIN</sys:String>
+    <sys:String x:Key="s.Welcome.Moment">UN INSTANT</sys:String>
+    <sys:String x:Key="s.Welcome.Continue">CONTINUER</sys:String>
+    <sys:String x:Key="s.Welcome.FromTouch">À {0}, LÀ OÙ JE L'AI LAISSÉ</sys:String>
+    <sys:String x:Key="s.Welcome.FromTimer">À {0}, LÀ OÙ LA MINUTERIE L'A ARRÊTÉ</sys:String>
+
+    <!-- Odometer and listening diary (MainWindow.Shelf.cs) -->
+    <sys:String x:Key="s.Shelf.Heard">ÉCOUTÉ {0} h {1:00} min</sys:String>
+    <sys:String x:Key="s.Shelf.Diary">JOURNAL D'ÉCOUTE</sys:String>
+    <sys:String x:Key="s.Shelf.OdometerLabel">ODOMÈTRE  ·  HEURES D'ÉCOUTE</sys:String>
+    <sys:String x:Key="s.Shelf.NoStreak">PAS ENCORE DE SÉRIE</sys:String>
+    <sys:String x:Key="s.Shelf.Streak.One">{0} JOUR D'AFFILÉE</sys:String>
+    <sys:String x:Key="s.Shelf.Streak.Many">{0} JOURS D'AFFILÉE</sys:String>
+    <sys:String x:Key="s.Shelf.LastTwoWeeks">DEUX DERNIÈRES SEMAINES</sys:String>
+    <sys:String x:Key="s.Shelf.DayTip">{0:ddd d MMM} : {1}</sys:String>
+    <sys:String x:Key="s.Shelf.TodayWeek">Aujourd'hui {0}  ·  cette semaine {1}</sys:String>
+    <sys:String x:Key="s.Shelf.NothingYet">Rien encore cette semaine. Le journal se remplit au fil de l'écoute.</sys:String>
+    <sys:String x:Key="s.Shelf.ThisWeek">CETTE SEMAINE</sys:String>
+    <sys:String x:Key="s.Shelf.RemovedBook">(livre retiré)</sys:String>
+    <!-- END OF TAPE card -->
+    <sys:String x:Key="s.Shelf.EndOfTape">FIN DE LA BANDE</sys:String>
+    <sys:String x:Key="s.Shelf.HeardIn">ÉCOUTÉ EN</sys:String>
+    <sys:String x:Key="s.Shelf.BookLength">DURÉE DU LIVRE</sys:String>
+    <sys:String x:Key="s.Shelf.OverDays.One">EN UN JOUR</sys:String>
+    <sys:String x:Key="s.Shelf.OverDays.Many">SUR {0} JOURS</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.One">{0} repère</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} repères</sys:String>
+    <sys:String x:Key="s.Shelf.Next">ensuite : {0}</sys:String>
+    <sys:String x:Key="s.Shelf.CarryOnWith">PASSER AU TOME {0}</sys:String>
+    <sys:String x:Key="s.Shelf.PlayInSeries">LIRE LE TOME {0} DE LA SÉRIE</sys:String>
+    <!-- Find chapters -->
+    <sys:String x:Key="s.Shelf.Chapters.One">{0} chapitre</sys:String>
+    <sys:String x:Key="s.Shelf.Chapters.Many">{0} chapitres</sys:String>
+    <sys:String x:Key="s.Shelf.AlreadyHas">« {0} » a déjà {1}.</sys:String>
+    <sys:String x:Key="s.Shelf.FilesMissing">Les fichiers audio de ce livre sont introuvables.</sys:String>
+    <sys:String x:Key="s.Shelf.Listening">À l'écoute des pauses entre les chapitres…</sys:String>
+    <sys:String x:Key="s.Shelf.ListeningPercent">À l'écoute des pauses entre les chapitres… {0:0%}</sys:String>
+    <sys:String x:Key="s.Shelf.ChaptersFailed">Impossible de chercher les chapitres : {0}</sys:String>
+    <sys:String x:Key="s.Shelf.NoBreaks">Aucune coupure de chapitre nette n'a été trouvée dans ce livre.</sys:String>
+    <sys:String x:Key="s.Shelf.FoundFromSheet">Résultat : {0} dans « {1} », d'après sa transcription.</sys:String>
+    <sys:String x:Key="s.Shelf.FoundFromPauses">Résultat : {0} dans « {1} », d'après les pauses de la lecture.</sys:String>
+
+    <!-- Deck, reels, remote, updates, dialogs, services -->
+    <!-- Deck: graphics card chips, rack view key, taskbar preview buttons (MainWindow.Deck.cs) -->
+    <sys:String x:Key="s.Deck.GpuAuto">AUTOMATIQUE</sys:String>
+    <sys:String x:Key="s.Deck.GpuNow">Actuellement : {0}</sys:String>
+    <sys:String x:Key="s.Deck.GpuNowProcessor">Actuellement : le processeur (aucune carte graphique trouvée)</sys:String>
+    <sys:String x:Key="s.Deck.GpuSeparate">{0}, carte dédiée, {1:0.#} Go</sys:String>
+    <sys:String x:Key="s.Deck.GpuBuiltIn">{0}, intégrée au processeur, {1:0.#} Go</sys:String>
+    <sys:String x:Key="s.Deck.GpuProcessor">PROCESSEUR</sys:String>
+    <sys:String x:Key="s.Deck.GpuProcessorTip">Le plus lent, mais marche sur tous les PC</sys:String>
+    <sys:String x:Key="s.Deck.ShowAsSpines">Afficher l'étagère en tranches</sys:String>
+    <sys:String x:Key="s.Deck.ShowAsCassettes">Afficher l'étagère en cassettes</sys:String>
+    <sys:String x:Key="s.Deck.SkipBack">Reculer</sys:String>
+    <sys:String x:Key="s.Deck.Play">Lire</sys:String>
+    <sys:String x:Key="s.Deck.Pause">Pause</sys:String>
+    <sys:String x:Key="s.Deck.SkipForward">Avancer</sys:String>
+
+    <!-- Phone remote and sync (MainWindow.Remote.cs) -->
+    <sys:String x:Key="s.Remote.CantStart">La télécommande téléphone n'a pas pu démarrer : {0}</sys:String>
+    <sys:String x:Key="s.Remote.NoNetwork">Aucune connexion Wi-Fi ou réseau trouvée.</sys:String>
+    <sys:String x:Key="s.Remote.Pin">PIN {0}</sys:String>
+    <sys:String x:Key="s.Remote.CantUseSyncFolder">Impossible d'utiliser le dossier de synchro : {0}</sys:String>
+    <sys:String x:Key="s.Remote.ChooseSyncFolder">Choisis un dossier accessible depuis tous tes PC (OneDrive, Dropbox, un lecteur réseau)</sys:String>
+    <sys:String x:Key="s.Remote.PickedUp">« {0} » : repris là où tu en étais sur {1}, à {2}.</sys:String>
+
+    <!-- Update check (MainWindow.Updates.cs) -->
+    <sys:String x:Key="s.Updates.Looking">Recherche d'une nouvelle version…</sys:String>
+    <sys:String x:Key="s.Updates.CantReach">Impossible de joindre GitHub : {0}</sys:String>
+    <sys:String x:Key="s.Updates.IsOut">Taletape {0} est sorti : ouvre les Réglages pour mettre à jour.</sys:String>
+    <sys:String x:Key="s.Updates.SettingsReady">Réglages et raccourcis, une nouvelle version est prête</sys:String>
+    <sys:String x:Key="s.Updates.Newest">Tu as la dernière version ({0}).</sys:String>
+    <sys:String x:Key="s.Updates.UpdateTo">PASSER À {0}</sys:String>
+    <sys:String x:Key="s.Updates.InstalledInfo">Télécharge le programme d'installation depuis GitHub, le vérifie, le lance et ferme Taletape. Ta bibliothèque reste en place.</sys:String>
+    <sys:String x:Key="s.Updates.PortableInfo">Ouvre la page Releases : télécharge le nouveau zip et copie ton dossier Data dedans.</sys:String>
+    <sys:String x:Key="s.Updates.Downloading">Téléchargement du programme d'installation… {0:0%}</sys:String>
+    <sys:String x:Key="s.Updates.Failed">La mise à jour a échoué : {0}</sys:String>
+
+    <!-- Crash message (App.xaml.cs); xml:space keeps the line breaks -->
+    <sys:String x:Key="s.App.Name">Taletape</sys:String>
+    <sys:String x:Key="s.App.WentWrong" xml:space="preserve">Un problème est survenu :&#10;&#10;{0}&#10;&#10;Ta bibliothèque ne risque rien. Les détails ont été écrits dans Data\error.log.</sys:String>
+
+    <!-- Edit details dialog (EditBookWindow) -->
+    <sys:String x:Key="s.Edit.Title">Modifier les infos</sys:String>
+    <sys:String x:Key="s.Edit.ChooseCover">Choisir une couverture…</sys:String>
+    <sys:String x:Key="s.Edit.TitleLabel">TITRE</sys:String>
+    <sys:String x:Key="s.Edit.AuthorLabel">AUTEUR</sys:String>
+    <sys:String x:Key="s.Edit.NarratorLabel">NARRATEUR</sys:String>
+    <sys:String x:Key="s.Edit.SeriesLabel">SÉRIE</sys:String>
+    <sys:String x:Key="s.Edit.Series">Série</sys:String>
+    <sys:String x:Key="s.Edit.BookNumberLabel">TOME</sys:String>
+    <sys:String x:Key="s.Edit.NumberInSeries">Numéro dans la série</sys:String>
+    <sys:String x:Key="s.Edit.Info">Les modifications sont enregistrées dans Taletape uniquement. Tes fichiers audio ne sont pas modifiés.</sys:String>
+    <sys:String x:Key="s.Edit.Cancel">Annuler</sys:String>
+    <sys:String x:Key="s.Edit.Save">Enregistrer</sys:String>
+    <sys:String x:Key="s.Edit.ChooseCoverTitle">Choisir une image de couverture</sys:String>
+    <sys:String x:Key="s.Edit.Images">Images</sys:String>
+    <sys:String x:Key="s.Edit.CantOpenImage">Cette image n'a pas pu être ouverte.</sys:String>
+
+    <!-- Mini deck (MiniDeck) -->
+    <sys:String x:Key="s.Mini.Title">Mini platine Taletape</sys:String>
+    <sys:String x:Key="s.Mini.OpenDeckTip">Ouvrir la platine complète (Ctrl+M)</sys:String>
+    <sys:String x:Key="s.Mini.OpenDeck">Ouvrir la platine complète</sys:String>
+    <sys:String x:Key="s.Mini.SkipBack">Reculer</sys:String>
+    <sys:String x:Key="s.Mini.PlayPauseTip">Lecture / pause</sys:String>
+    <sys:String x:Key="s.Mini.PlayPause">Lire ou mettre en pause</sys:String>
+    <sys:String x:Key="s.Mini.SkipForward">Avancer</sys:String>
+    <sys:String x:Key="s.Mini.LeftInChapter">-{0} avant la fin du chapitre</sys:String>
+
+    <!-- Player errors (Services\PlayerEngine.cs) -->
+    <sys:String x:Key="s.Svc.FlacTooLong">« {0} » est un fichier FLAC de plus de 2 heures : il se lit donc à la vitesse 1× au maximum.</sys:String>
+    <sys:String x:Key="s.Svc.CantSpeedUp">Impossible d'accélérer « {0} » : {1}. Il se lit à 1×.</sys:String>
+    <sys:String x:Key="s.Svc.FileNotFound">le fichier est introuvable</sys:String>
+    <sys:String x:Key="s.Svc.CantOpen">Impossible d'ouvrir « {0} » : {1}</sys:String>
+    <sys:String x:Key="s.Svc.CantPlay">Impossible de lire « {0} » : {1}</sys:String>
+
+    <!-- FLAC decoding (Services\FlacDecoder.cs) -->
+    <sys:String x:Key="s.Svc.FlacChecksum">l'audio décodé ne correspond pas à la somme de contrôle du fichier</sys:String>
+    <sys:String x:Key="s.Svc.FlacBits">le FLAC {0} bits n'est pas pris en charge</sys:String>
+    <sys:String x:Key="s.Svc.NotFlac">ce n'est pas un fichier FLAC</sys:String>
+
+    <!-- Import, lyric sheets, downloads (Services\Importer.cs, Transcriber.cs, ModelDownload.cs, Updates.cs) -->
+    <sys:String x:Key="s.Svc.Reading">Lecture de {0} sur {1} : {2}</sys:String>
+    <sys:String x:Key="s.Svc.ModelMissing">Le modèle Whisper est absent : place un fichier ggml-*.bin dans le dossier Models à côté de Taletape.exe.</sys:String>
+    <sys:String x:Key="s.Svc.CantReadForTranscription">Windows ne peut pas lire « {0} » pour la transcription ({1}).</sys:String>
+    <sys:String x:Key="s.Svc.ChecksumDiffers">le fichier téléchargé n'est pas celui attendu (sa somme de contrôle diffère), il a donc été supprimé</sys:String>
+    <sys:String x:Key="s.Svc.NoCheckedInstaller">cette version n'a pas de programme d'installation vérifiable</sys:String>
+
+    <!-- Quote clips (Services\Clips.cs); xml:space keeps the double spaces in the card's header -->
+    <sys:String x:Key="s.Svc.ClipTooShort">l'extrait est trop court</sys:String>
+    <sys:String x:Key="s.Svc.CantConvert">Windows ne peut pas convertir ce fichier ({0})</sys:String>
+    <sys:String x:Key="s.Svc.ClipHeader" xml:space="preserve">TALETAPE  ·  TRANSCRIPTION</sys:String>
+
+    <!-- Phone remote's plain-text replies (Services\PhoneRemote.cs) -->
+    <sys:String x:Key="s.Svc.RemoteNotFound">Introuvable</sys:String>
+    <sys:String x:Key="s.Svc.RemoteLocked">Verrouillé après trop de PIN erronés : désactive puis réactive la télécommande téléphone dans Taletape.</sys:String>
+    <sys:String x:Key="s.Svc.RemoteWrongPin">PIN erroné</sys:String>
+</ResourceDictionary>

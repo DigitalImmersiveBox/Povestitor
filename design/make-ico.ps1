@@ -1,8 +1,8 @@
-# Packs the icon-<size>.png files in this folder into src\Povestitor\Assets\povestitor.ico.
-# Re-run after re-exporting the PNGs from povestitor-icon.vectorcraft.
+# Packs the icon-<size>.png files in this folder into src\Taletape\Assets\taletape.ico.
+# Re-run after re-exporting the PNGs from taletape-icon.vectorcraft.
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$target = Join-Path $here '..\src\Povestitor\Assets\povestitor.ico'
+$target = Join-Path $here '..\src\Taletape\Assets\taletape.ico'
 $sizes = 16, 24, 32, 48, 64, 256
 
 $images = foreach ($size in $sizes) {

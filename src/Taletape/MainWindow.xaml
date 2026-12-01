@@ -1,0 +1,1127 @@
+<Window x:Class="Taletape.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Taletape"
+        Title="Taletape" Width="1180" Height="760" MinWidth="1090" MinHeight="640"
+        Background="{StaticResource Bg0}" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        Icon="/Assets/taletape.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
+        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver"
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseDown="Window_PreviewMouseDown" PreviewMouseMove="Window_PreviewMouseMove" Closing="Window_Closing">
+    <Window.Resources>
+        <!-- The menu every book has on the rack, in the spine and the cassette view -->
+        <ContextMenu x:Key="BookMenu" x:Shared="False">
+            <MenuItem Header="{DynamicResource s.Ui.Play}" Click="BookMenu_Play"/>
+            <MenuItem Header="{Binding FinishToggleText}" Click="BookMenu_ToggleFinished"/>
+            <MenuItem Header="{DynamicResource s.Ui.StartOver}" Click="BookMenu_Reset"/>
+            <MenuItem Header="{Binding TextMenuText}" Click="BookMenu_Text"/>
+            <MenuItem Header="{DynamicResource s.Ui.FindChapters}" Click="BookMenu_FindChapters"/>
+            <Separator/>
+            <MenuItem Header="{DynamicResource s.Ui.EditDetails}" Click="BookMenu_Edit"/>
+            <MenuItem Header="{DynamicResource s.Ui.ShowInFileExplorer}" Click="BookMenu_Reveal"/>
+            <Separator/>
+            <MenuItem Header="{DynamicResource s.Ui.RemoveFromLibrary}" Click="BookMenu_Remove"/>
+        </ContextMenu>
+
+        <!-- One cassette spine: colour stripe, masking-tape label, LCD with the progress -->
+        <DataTemplate x:Key="SpineTemplate">
+            <Border x:Name="Spine" Height="60" ContextMenu="{StaticResource BookMenu}" CornerRadius="5" Background="{StaticResource Bg2}"
+                    BorderBrush="Transparent" BorderThickness="2" ToolTip="{Binding StatusText}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="58"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{Binding PlaceholderBrush}" CornerRadius="3,0,0,3"/>
+                    <Border Grid.Column="1" Style="{StaticResource TapeLabel}" Margin="8,7">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="TitleLine" Text="{Binding Title}" Style="{StaticResource Mono}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding AuthorLine}" Style="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource InkDim}"
+                                       TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Background="{StaticResource Well}" CornerRadius="0,3,3,0">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <!-- Shrinks to fit a longer word than END / LOST in another language -->
+                            <Viewbox StretchDirection="DownOnly" MaxWidth="52" Height="19">
+                                <TextBlock x:Name="Lcd" Text="{Binding Progress, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Lcd}" HorizontalAlignment="Center"/>
+                            </Viewbox>
+                            <TextBlock x:Name="TextLed" Text="{Binding TextBadgeLabel}" Style="{StaticResource Mono}" FontSize="9"
+                                       Foreground="{StaticResource AccentHover}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                            <Ellipse x:Name="NowLed" Width="6" Height="6" Fill="{StaticResource Accent}" Margin="0,4,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding TextBadge}" Value="">
+                    <Setter TargetName="TextLed" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TextBadge}" Value="TEXT">
+                    <Setter TargetName="TextLed" Property="Foreground" Value="{StaticResource Lcd}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TextBadge}" Value="QUEUE">
+                    <Setter TargetName="TextLed" Property="Foreground" Value="{StaticResource Faint}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Finished}" Value="True">
+                    <Setter TargetName="Lcd" Property="Text" Value="{DynamicResource s.Ui.End}"/>
+                    <Setter TargetName="Lcd" Property="Foreground" Value="{StaticResource Dim}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                    <Setter TargetName="Lcd" Property="Text" Value="{DynamicResource s.Ui.Lost}"/>
+                    <Setter TargetName="Lcd" Property="Foreground" Value="{StaticResource Danger}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Spine" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                    <Setter TargetName="NowLed" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <!-- The LED breathes while the book plays (not when Windows animations are off) -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsPlaying}" Value="True"/>
+                        <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <MultiDataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="Breathe">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="NowLed" Storyboard.TargetProperty="Opacity" To="0.3"
+                                                 Duration="0:0:1.4" AutoReverse="True" RepeatBehavior="Forever"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.EnterActions>
+                    <MultiDataTrigger.ExitActions>
+                        <StopStoryboard BeginStoryboardName="Breathe"/>
+                    </MultiDataTrigger.ExitActions>
+                </MultiDataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- One cassette seen from the front: the label with the book, the tape window, how far you are -->
+        <DataTemplate x:Key="CassetteTemplate">
+            <!-- Pointing at a cassette lifts it off the rack a little, over its shadow -->
+            <Grid>
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="Lift"/>
+                </Grid.RenderTransform>
+                <Border x:Name="LiftShade" CornerRadius="7" Background="{StaticResource LiftShadow}" Margin="2,5,2,-3" Opacity="0">
+                    <Border.Effect>
+                        <BlurEffect Radius="10"/>
+                    </Border.Effect>
+                </Border>
+            <Border x:Name="Tile" Width="146" Height="108" CornerRadius="7" Background="{StaticResource Cream}"
+                    BorderBrush="Transparent" BorderThickness="2" ContextMenu="{StaticResource BookMenu}">
+                <!-- The label is trimmed to fit, so the tooltip gives the whole title -->
+                <Border.ToolTip>
+                    <TextBlock><Run Text="{Binding Title, Mode=OneWay}"/><LineBreak/><Run Text="{Binding StatusText, Mode=OneWay}"/></TextBlock>
+                </Border.ToolTip>
+                <Grid Margin="7,6,7,6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="White" CornerRadius="3" Padding="4,0,6,4">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="{Binding PlaceholderBrush}" Height="5" Margin="-4,0,-6,4" CornerRadius="3,3,0,0"/>
+                            <!-- The cover printed on the label: the book's colour and initial until (or unless) it has one -->
+                            <Grid DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,5,0">
+                                <Border Background="{Binding PlaceholderBrush}" CornerRadius="2">
+                                    <TextBlock Text="{Binding Initial}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Text}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border CornerRadius="2">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding CoverThumb, IsAsync=True}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding AuthorLine}" Style="{StaticResource Mono}" FontSize="9" Foreground="{StaticResource InkDim}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="1" Background="{StaticResource Ink}" CornerRadius="14" Margin="10,6,10,4">
+                        <Grid>
+                            <!-- The tape on the reels shows how far the book has played -->
+                            <Grid Width="26" Height="26" HorizontalAlignment="Left" Margin="5,0,0,0">
+                                <Ellipse Width="{Binding SupplyReel}" Height="{Binding SupplyReel}" Fill="{StaticResource Tape}"/>
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource Cream}"/>
+                            </Grid>
+                            <Grid Width="26" Height="26" HorizontalAlignment="Right" Margin="0,0,5,0">
+                                <Ellipse Width="{Binding TakeUpReel}" Height="{Binding TakeUpReel}" Fill="{StaticResource Tape}"/>
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource Cream}"/>
+                            </Grid>
+                            <TextBlock x:Name="Lcd" Text="{Binding Progress, StringFormat={}{0:0%}}" Style="{StaticResource Mono}" FontSize="11"
+                                       Foreground="{StaticResource Lcd}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <DockPanel Grid.Row="2">
+                        <TextBlock x:Name="TextLed" DockPanel.Dock="Right" Text="{Binding TextBadgeLabel}" Style="{StaticResource Mono}" FontSize="8" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentEdge}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        <ProgressBar Height="3" Maximum="1" Value="{Binding Progress, Mode=OneWay}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Border x:Name="InDeck" Grid.RowSpan="3" Background="{StaticResource Accent}" CornerRadius="3" Padding="5,1"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0" Visibility="Collapsed">
+                        <TextBlock Text="{DynamicResource s.Ui.InTheDeck}" Style="{StaticResource Mono}" FontSize="8" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}"/>
+                    </Border>
+                </Grid>
+            </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+                        <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <MultiDataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.16"/>
+                                <DoubleAnimation Storyboard.TargetName="LiftShade" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.16"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.EnterActions>
+                    <MultiDataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.16"/>
+                                <DoubleAnimation Storyboard.TargetName="LiftShade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.ExitActions>
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding TextBadge}" Value="TEXT">
+                    <Setter TargetName="TextLed" Property="Foreground" Value="#2E8B47"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TextBadge}" Value="QUEUE">
+                    <Setter TargetName="TextLed" Property="Foreground" Value="{StaticResource InkDim}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Finished}" Value="True">
+                    <Setter TargetName="Lcd" Property="Text" Value="{DynamicResource s.Ui.End}"/>
+                    <Setter TargetName="Lcd" Property="Foreground" Value="{StaticResource Dim}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                    <Setter TargetName="Lcd" Property="Text" Value="{DynamicResource s.Ui.Lost}"/>
+                    <Setter TargetName="Lcd" Property="Foreground" Value="{StaticResource Danger}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                    <Setter TargetName="InDeck" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="GridPanel">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="ListPanel">
+            <VirtualizingStackPanel/>
+        </ItemsPanelTemplate>
+    </Window.Resources>
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ============================== Tape rack (library) ============================== -->
+        <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="16,16,10,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                        <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="AddFiles_Click" ToolTip="{DynamicResource s.Ui.AddAudiobookFilesCtrlO}" Margin="0,0,5,0" AutomationProperties.Name="{DynamicResource s.Ui.AddAudiobookFiles}">
+                            <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14"/>
+                        </Button>
+                        <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="AddFolder_Click" ToolTip="{DynamicResource s.Ui.AddAFolderOfAudiobooksCtrl}" Margin="0,0,5,0" AutomationProperties.Name="{DynamicResource s.Ui.AddAFolderOfAudiobooks}">
+                            <TextBlock Text="&#xE8F4;" Style="{StaticResource Icon}" FontSize="14"/>
+                        </Button>
+                        <Button x:Name="RackViewButton" Style="{StaticResource KeyButton}" Padding="9,6" Click="RackView_Click" Margin="0,0,5,0"
+                                ToolTip="{DynamicResource s.Ui.ShowTheRackAsSpinesOr}" AutomationProperties.Name="{DynamicResource s.Ui.SwitchTheRackView}">
+                            <TextBlock x:Name="RackViewIcon" Text="&#xF0E2;" Style="{StaticResource Icon}" FontSize="14"/>
+                        </Button>
+                        <Button x:Name="SettingsButton" Style="{StaticResource KeyButton}" Padding="9,6" Click="Settings_Click" ToolTip="{DynamicResource s.Ui.SettingsAndShortcuts}" AutomationProperties.Name="{DynamicResource s.Ui.SettingsAndShortcuts}">
+                            <Grid>
+                                <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14"/>
+                                <!-- A new version is ready (Settings, UPDATES) -->
+                                <Ellipse x:Name="UpdateDot" Width="7" Height="7" Fill="{StaticResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                         Margin="0,-4,-6,0" Visibility="Collapsed"/>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                    <!-- Trimmed rather than run under the keys when a language's word is long -->
+                    <TextBlock Text="{DynamicResource s.Ui.TapeRack}" Style="{StaticResource Heading}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+
+                <Grid DockPanel.Dock="Top" Margin="16,0,14,10">
+                    <TextBox x:Name="SearchBox" AutomationProperties.Name="{DynamicResource s.Ui.FindABookByTitleOr}" Style="{StaticResource Input}" Padding="30,8,10,8" TextChanged="Search_TextChanged"/>
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Faint}"
+                               HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="SearchHint" Text="{DynamicResource s.Ui.FindTitleAuthor}" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Faint}"
+                               Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+
+                <DockPanel DockPanel.Dock="Top" Margin="16,0,10,12">
+                    <Button x:Name="SortButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="Sort_Click" ToolTip="{DynamicResource s.Ui.SortTheLibrary}" AutomationProperties.Name="{DynamicResource s.Ui.SortTheLibrary}">
+                        <TextBlock Text="&#xE8CB;" Style="{StaticResource Icon}" FontSize="14"/>
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="SortMenu">
+                                <MenuItem Header="{DynamicResource s.Ui.RecentlyPlayed}" Tag="Recent" Click="SortItem_Click"/>
+                                <MenuItem Header="{DynamicResource s.Ui.RecentlyAdded}" Tag="Added" Click="SortItem_Click"/>
+                                <MenuItem Header="{DynamicResource s.Ui.Title}" Tag="Title" Click="SortItem_Click"/>
+                                <MenuItem Header="{DynamicResource s.Ui.Author}" Tag="Author" Click="SortItem_Click"/>
+                                <MenuItem Header="{DynamicResource s.Ui.Progress}" Tag="Progress" Click="SortItem_Click"/>
+                                <MenuItem Header="{DynamicResource s.Ui.Length}" Tag="Length" Click="SortItem_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <StackPanel x:Name="FilterChips" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton Style="{StaticResource Chip}" GroupName="Filter" Content="{DynamicResource s.Ui.All}" Tag="All" Checked="Filter_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="Filter" Content="{DynamicResource s.Ui.Playing}" Tag="Started" Checked="Filter_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="Filter" Content="{DynamicResource s.Ui.New}" Tag="New" Checked="Filter_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="Filter" Content="{DynamicResource s.Ui.Done}" Tag="Finished" Checked="Filter_Checked"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <DockPanel DockPanel.Dock="Bottom" Margin="16,6,10,10">
+                    <Button x:Name="DiaryButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="Diary_Click" Padding="6,3"
+                            ToolTip="{DynamicResource s.Ui.ListeningDiary}" AutomationProperties.Name="{DynamicResource s.Ui.ListeningDiary}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
+                            <!-- One cell per character; a digit that changes rolls up (MainWindow.Shelf.cs) -->
+                            <StackPanel x:Name="OdometerDigits" Orientation="Horizontal"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="LibraryStatus" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}"
+                               FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <Grid>
+                    <ListBox x:Name="BooksList" AutomationProperties.Name="{DynamicResource s.Ui.TapeRack2}" Margin="14,0,2,0" ItemTemplate="{StaticResource SpineTemplate}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource SpineRow}">
+                                <EventSetter Event="MouseLeftButtonUp" Handler="Book_Click"/>
+                                <EventSetter Event="MouseDoubleClick" Handler="Book_DoubleClick"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                    <TextBlock x:Name="LibraryEmpty" Foreground="{StaticResource Faint}" TextAlignment="Center" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="30" Visibility="Collapsed"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================== Welcome ============================== -->
+        <StackPanel x:Name="EmptyPanel" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460">
+            <Image Source="/Assets/logo.png" Width="120" Height="120" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock x:Name="EmptyTitle" Text="{DynamicResource s.Ui.WelcomeToApp}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,18,0,8"/>
+            <TextBlock x:Name="EmptyText" Foreground="{StaticResource Dim}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21"
+                       Text="{DynamicResource s.Ui.AddYourAudiobooksToStartListening}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                <Button Style="{StaticResource AccentButton}" Content="{DynamicResource s.Ui.LoadAFolder}" Click="AddFolder_Click" Margin="0,0,10,0"/>
+                <Button Style="{StaticResource KeyButton}" Content="{DynamicResource s.Ui.LoadFiles}" Padding="16,9" Click="AddFiles_Click"/>
+            </StackPanel>
+            <TextBlock Text="{DynamicResource s.Ui.OrDragFilesAndFoldersInto}" Foreground="{StaticResource Faint}" FontSize="12"
+                       HorizontalAlignment="Center" Margin="0,14,0,0"/>
+        </StackPanel>
+
+        <!-- ============================== Deck (player) ============================== -->
+        <Grid x:Name="PlayerPanel" Grid.Column="1" Margin="24,18,24,16" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- The deck: the cassette, the book, the LCD counter -->
+            <Border Style="{StaticResource DeckPanel}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- The tape well; switching books lifts the tape out and drops the new one in (MainWindow.Reels.cs) -->
+                    <Border Background="{StaticResource Well}" CornerRadius="8" Padding="10" VerticalAlignment="Top" ClipToBounds="True">
+                        <Viewbox Width="210" Height="131">
+                            <!-- CassetteSlide lifts the tape out on a swap; CassetteSeat sinks it a little while PLAY is down -->
+                            <Viewbox.RenderTransform>
+                                <TransformGroup>
+                                    <TranslateTransform x:Name="CassetteSlide"/>
+                                    <TranslateTransform x:Name="CassetteSeat"/>
+                                </TransformGroup>
+                            </Viewbox.RenderTransform>
+                            <Canvas Width="320" Height="200">
+                                <Rectangle Canvas.Left="2" Canvas.Top="2" Width="316" Height="196" RadiusX="12" RadiusY="12" Fill="{StaticResource Cream}"/>
+                                <!-- Matte plastic: a fine grain (filled in MainWindow.Reels.cs), a moulded edge, grip ribs beside the window -->
+                                <Rectangle x:Name="ShellGrain" Canvas.Left="2" Canvas.Top="2" Width="316" Height="196" RadiusX="12" RadiusY="12"/>
+                                <Rectangle Canvas.Left="2.5" Canvas.Top="2.5" Width="315" Height="195" RadiusX="11.5" RadiusY="11.5" Stroke="{StaticResource ShellEdge}" StrokeThickness="1"/>
+                                <Rectangle Canvas.Left="4" Canvas.Top="4" Width="312" Height="192" RadiusX="10" RadiusY="10" Stroke="{StaticResource ShellShine}" StrokeThickness="1.2" Opacity="0.8"/>
+                                <Rectangle Canvas.Left="10" Canvas.Top="96" Width="44" Height="56" RadiusX="3" RadiusY="3" Fill="{StaticResource ShellRibs}"/>
+                                <Rectangle Canvas.Left="266" Canvas.Top="96" Width="44" Height="56" RadiusX="3" RadiusY="3" Fill="{StaticResource ShellRibs}"/>
+                                <Ellipse Canvas.Left="12" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
+                                <Ellipse Canvas.Left="300" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
+                                <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4" Fill="White"/>
+                                <!-- The label is paper, ruled for the title and the author -->
+                                <Rectangle x:Name="LabelGrain" Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4"/>
+                                <Line X1="34" Y1="55" X2="258" Y2="55" Stroke="{StaticResource LabelRule}" StrokeThickness="0.8"/>
+                                <Line X1="34" Y1="75" X2="258" Y2="75" Stroke="{StaticResource LabelRule}" StrokeThickness="0.8"/>
+                                <Rectangle x:Name="CassetteStripe" Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{StaticResource Accent}"/>
+                                <!-- Written by hand on the label, a little crooked -->
+                                <TextBlock x:Name="CassetteTitle" Canvas.Left="36" Canvas.Top="33" Width="226" FontFamily="{StaticResource HandFont}"
+                                           FontSize="21" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="-1.2"/>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                                <TextBlock x:Name="CassetteAuthor" Canvas.Left="38" Canvas.Top="58" Width="222" FontFamily="{StaticResource HandFont}"
+                                           FontSize="14" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="-0.6"/>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                                <!-- Side A turns over to side B half way through the book -->
+                                <TextBlock x:Name="CassetteSide" Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"
+                                           RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform>
+                                        <ScaleTransform x:Name="SideFlip"/>
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                                <Rectangle Canvas.Left="62" Canvas.Top="92" Width="196" Height="64" RadiusX="32" RadiusY="32" Fill="{StaticResource Ink}"/>
+                                <!-- The reels: the tape (TapeLeft / TapeRight) winds from left to right as the book plays; sized in MainWindow.Reels.cs -->
+                                <Grid Canvas.Left="75" Canvas.Top="95" Width="58" Height="58" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <RotateTransform x:Name="ReelLeft"/>
+                                    </Grid.RenderTransform>
+                                    <Ellipse x:Name="TapeLeft" Width="58" Height="58" Fill="{StaticResource Tape}"/>
+                                    <!-- Specks on the tape's edge show the pack turning -->
+                                    <Ellipse Width="{Binding Width, ElementName=TapeLeft}" Height="{Binding Width, ElementName=TapeLeft}" Stroke="{StaticResource TapeSpeck}"
+                                             StrokeThickness="0.7" StrokeDashArray="1.4 7" Opacity="0.7"/>
+                                    <Ellipse Width="24" Height="24" Fill="{StaticResource Cream}"/>
+                                    <Path Data="M29,18 L29,23 M38.5,34.5 L34,32 M19.5,34.5 L24,32" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                                <Grid Canvas.Left="187" Canvas.Top="95" Width="58" Height="58" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <RotateTransform x:Name="ReelRight"/>
+                                    </Grid.RenderTransform>
+                                    <Ellipse x:Name="TapeRight" Width="28" Height="28" Fill="{StaticResource Tape}"/>
+                                    <Ellipse Width="{Binding Width, ElementName=TapeRight}" Height="{Binding Width, ElementName=TapeRight}" Stroke="{StaticResource TapeSpeck}"
+                                             StrokeThickness="0.7" StrokeDashArray="1.4 7" Opacity="0.7"/>
+                                    <Ellipse Width="24" Height="24" Fill="{StaticResource Cream}"/>
+                                    <Path Data="M29,18 L29,23 M38.5,34.5 L34,32 M19.5,34.5 L24,32" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                                <Path Data="M76,198 L90,172 L230,172 L244,198 Z" Fill="#CFC9BA"/>
+                                <!-- The tape across the head opening; TapeRunning's dashes move with the reels -->
+                                <Line X1="82" Y1="195" X2="238" Y2="195" Stroke="{StaticResource Tape}" StrokeThickness="3"/>
+                                <Line x:Name="TapeRunning" X1="82" Y1="195" X2="238" Y2="195" Stroke="{StaticResource TapeRun}" StrokeThickness="3" StrokeDashArray="0.67 3"/>
+                                <Ellipse Canvas.Left="115" Canvas.Top="181" Width="10" Height="10" Fill="{StaticResource Ink}"/>
+                                <Ellipse Canvas.Left="195" Canvas.Top="181" Width="10" Height="10" Fill="{StaticResource Ink}"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+
+                    <!-- The cover, like the card inside the case: as tall as the cassette beside it -->
+                    <Grid Grid.Column="1" Width="151" Height="151" Margin="16,0,0,0" VerticalAlignment="Top">
+                        <Border x:Name="CoverPlaceholder" CornerRadius="8">
+                            <TextBlock x:Name="CoverInitial" FontSize="64" FontWeight="Bold" Foreground="#E6FFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border CornerRadius="8">
+                            <Border.Background>
+                                <ImageBrush x:Name="CoverBrush" Stretch="UniformToFill"/>
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+
+                    <DockPanel Grid.Column="2" Margin="16,0,0,0">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock x:Name="TitleText" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="AuthorText" FontSize="14" Foreground="{StaticResource Dim}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="NarratorText" FontSize="12" Foreground="{StaticResource Faint}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <Border Style="{StaticResource LcdPanel}" Margin="0,12,0,0" VerticalAlignment="Bottom">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="MiniDeck_Click" Padding="4,0" Margin="8,-3,-6,-3"
+                                            ToolTip="{DynamicResource s.Ui.MiniDeckASmallPlayerOn}" AutomationProperties.Name="{DynamicResource s.Ui.MiniDeck}">
+                                        <TextBlock Text="&#xE944;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Dim}"/>
+                                    </Button>
+                                    <TextBlock x:Name="PlayLed" DockPanel.Dock="Right" Text="{DynamicResource s.Ui.Stop}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}"/>
+                                    <!-- The counter's label; short messages take its place for a few seconds, scrolling through once when too long -->
+                                    <Grid x:Name="LcdLine" ClipToBounds="True" MinHeight="15" Margin="0,0,12,0">
+                                        <TextBlock x:Name="CounterLabel" Text="{DynamicResource s.Ui.Counter}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                                        <Canvas x:Name="LcdTicker" Visibility="Collapsed">
+                                            <TextBlock x:Name="LcdMessage" Style="{StaticResource Mono}" FontSize="11" AutomationProperties.LiveSetting="Polite"/>
+                                        </Canvas>
+                                    </Grid>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ElapsedText" Text="0:00" Style="{StaticResource Mono}" FontSize="34" Foreground="{StaticResource Lcd}"/>
+                                    <!-- Level meter, from the book's measured waveform (MainWindow.Reels.cs); gives way when the times need the room -->
+                                    <local:LevelMeter x:Name="Meter" Grid.Column="1" Height="8" MaxWidth="130" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                      Margin="14,0,14,10" Visibility="Collapsed"
+                                                      Lit="{StaticResource Lcd}" Hot="{StaticResource Accent}" Off="{StaticResource Bg2}"/>
+                                    <TextBlock x:Name="RemainText" Grid.Column="2" Text="-0:00" Style="{StaticResource Mono}" FontSize="13"
+                                               Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                </Grid>
+                                <DockPanel>
+                                    <TextBlock x:Name="BookLeftText" DockPanel.Dock="Right" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
+                                    <TextBlock x:Name="BookPercentText" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
+                                </DockPanel>
+                                <ProgressBar x:Name="BookProgress" Height="3" Margin="0,6,0,0" Foreground="{StaticResource Lcd}"/>
+                            </StackPanel>
+                        </Border>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- Tabs -->
+            <DockPanel Grid.Row="1" Margin="0,16,0,8" LastChildFill="False">
+                <RadioButton x:Name="ChaptersTab" Style="{StaticResource Chip}" GroupName="Tabs" Content="{DynamicResource s.Ui.TrackIndex}" IsChecked="True"
+                             Checked="Tab_Checked" VerticalAlignment="Center"/>
+                <RadioButton x:Name="BookmarksTab" Style="{StaticResource Chip}" GroupName="Tabs" Content="{DynamicResource s.Ui.CueMarks}"
+                             Checked="Tab_Checked" VerticalAlignment="Center"/>
+                <RadioButton x:Name="LyricsTab" Style="{StaticResource Chip}" GroupName="Tabs" Content="{DynamicResource s.Ui.LyricSheet}"
+                             Checked="Tab_Checked" VerticalAlignment="Center"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Click="AddBookmark_Click" ToolTip="{DynamicResource s.Ui.SaveThisSpotB}" AutomationProperties.Name="{DynamicResource s.Ui.SaveThisSpot}">
+                    <TextBlock Text="{DynamicResource s.Ui.CueB}"/>
+                </Button>
+            </DockPanel>
+
+            <!-- Chapters / bookmarks -->
+            <Border Grid.Row="2" Background="{StaticResource Bg1}" CornerRadius="10" Padding="6,6,0,6">
+                <Grid>
+                    <ListBox x:Name="ChaptersList" AutomationProperties.Name="{DynamicResource s.Ui.Chapters}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}">
+                                <EventSetter Event="MouseLeftButtonUp" Handler="Chapter_Click"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="76"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="Num" Text="{Binding Number}" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="Playing" Text="▶" Style="{StaticResource Mono}" FontSize="12"
+                                               Foreground="{StaticResource Lcd}" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="Name" Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding StartText}" Style="{StaticResource Mono}" Foreground="{StaticResource Faint}" FontSize="12"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding LengthText}" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="12"
+                                               VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,6,0"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter TargetName="Num" Property="Visibility" Value="Hidden"/>
+                                        <Setter TargetName="Playing" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Name" Property="FontWeight" Value="Bold"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <ListBox x:Name="BookmarksList" AutomationProperties.Name="{DynamicResource s.Ui.CueMarks2}" Visibility="Collapsed">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}">
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Style="{StaticResource PillButton}" Click="Bookmark_Jump" ToolTip="{DynamicResource s.Ui.JumpToThisCueMark}"
+                                            MinWidth="80" VerticalAlignment="Center" Foreground="{StaticResource Lcd}" AutomationProperties.Name="{DynamicResource s.Ui.JumpToThisCueMark}">
+                                        <TextBlock Text="{Binding PositionText}"/>
+                                    </Button>
+                                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                        <Grid>
+                                            <TextBox x:Name="NoteBox" Style="{StaticResource Input}" Background="Transparent" BorderBrush="Transparent"
+                                                     Foreground="{StaticResource Text}" FontFamily="{StaticResource UiFont}" Padding="4,3"
+                                                     Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" LostFocus="Note_LostFocus" MaxLength="300"/>
+                                            <TextBlock x:Name="NoteHint" Text="{DynamicResource s.Ui.AddANote}" Foreground="{StaticResource Faint}" Margin="7,0,0,0"
+                                                       VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                        </Grid>
+                                        <TextBlock x:Name="QuoteLine" Text="{Binding Quote}" FontFamily="Georgia, Cambria" FontStyle="Italic" FontSize="13"
+                                                   Foreground="{StaticResource Dim}" Margin="6,1,0,2" TextWrapping="Wrap" MaxHeight="40" TextTrimming="WordEllipsis"/>
+                                        <TextBlock Style="{StaticResource Mono}" Foreground="{StaticResource Faint}" FontSize="11" Margin="6,1,0,0" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding ChapterTitle, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding CreatedText, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Style="{StaticResource FlatButton}" Click="Bookmark_Delete" ToolTip="{DynamicResource s.Ui.DeleteCueMark}"
+                                            VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource s.Ui.DeleteCueMark}">
+                                        <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Dim}"/>
+                                    </Button>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Note}" Value="">
+                                        <Setter TargetName="NoteHint" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding HasQuote}" Value="False">
+                                        <Setter TargetName="QuoteLine" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock x:Name="BookmarksEmpty" Visibility="Collapsed" Foreground="{StaticResource Faint}" TextAlignment="Center"
+                               TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="30"
+                               Text="{DynamicResource s.Ui.NoCueMarksYetPressB}"/>
+
+                    <!-- Lyric sheet: the book's words, written by Whisper on this PC when the listener asks for it -->
+                    <DockPanel x:Name="LyricsArea" Visibility="Collapsed" Margin="0,0,6,0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="NowButton" Style="{StaticResource PillButton}" Click="LyricsNow_Click" Visibility="Collapsed" Margin="6,0,0,0"
+                                        ToolTip="{DynamicResource s.Ui.ScrollBackToTheSentenceBeing}" AutomationProperties.Name="{DynamicResource s.Ui.ScrollBackToTheSentenceBeing}">
+                                    <TextBlock Text="{DynamicResource s.Ui.BackToNow}" Foreground="{StaticResource Lcd}"/>
+                                </Button>
+                                <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="PrevSentence_Click" Margin="6,0,0,0"
+                                        ToolTip="{DynamicResource s.Ui.PreviousSentenceShiftLeft}" AutomationProperties.Name="{DynamicResource s.Ui.PreviousSentence}">
+                                    <TextBlock Text="{DynamicResource s.Ui.Sent}" Style="{StaticResource Mono}" FontSize="11"/>
+                                </Button>
+                                <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="NextSentence_Click" Margin="4,0,0,0"
+                                        ToolTip="{DynamicResource s.Ui.NextSentenceShiftRight}" AutomationProperties.Name="{DynamicResource s.Ui.NextSentence}">
+                                    <TextBlock Text="{DynamicResource s.Ui.Sent2}" Style="{StaticResource Mono}" FontSize="11"/>
+                                </Button>
+                                <Button Style="{StaticResource KeyButton}" Padding="9,6" Click="TextSize_Click" Margin="4,0,0,0"
+                                        ToolTip="{DynamicResource s.Ui.TextSize}" AutomationProperties.Name="{DynamicResource s.Ui.TextSize}">
+                                    <TextBlock x:Name="TextSizeText" Text="Aa" FontFamily="Georgia, Cambria" FontSize="13"/>
+                                </Button>
+                            </StackPanel>
+                            <ToggleButton x:Name="SearchAllToggle" DockPanel.Dock="Right" Style="{StaticResource Chip}" Content="{DynamicResource s.Ui.AllBooks}"
+                                          Click="SearchAll_Click" Margin="6,0,0,0" ToolTip="{DynamicResource s.Ui.SearchTheLyricSheetsOfEvery}"/>
+                            <Grid>
+                                <TextBox x:Name="LyricsSearchBox" Style="{StaticResource Input}" Padding="30,7,10,7" TextChanged="LyricsSearch_TextChanged"
+                                         AutomationProperties.Name="{DynamicResource s.Ui.SearchWhatWasSaid}"/>
+                                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Faint}"
+                                           HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
+                                <TextBlock x:Name="LyricsSearchHint" Text="{DynamicResource s.Ui.SearchWhatWasSaid2}" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Faint}"
+                                           Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                        </DockPanel>
+                        <Border x:Name="LyricsBusy" DockPanel.Dock="Top" Style="{StaticResource LcdPanel}" Margin="0,0,0,6" Visibility="Collapsed">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.Stop2}" Click="TranscribeStop_Click"
+                                        VerticalAlignment="Center" ToolTip="{DynamicResource s.Ui.StopItCarriesOnFromThe}"/>
+                                <TextBlock x:Name="LyricsPercent" DockPanel.Dock="Left" Text="0%" Style="{StaticResource Mono}" FontSize="24"
+                                           Foreground="{StaticResource Lcd}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource s.Ui.WritingTheLyricSheetOnThis}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                                    <TextBlock x:Name="LyricsTrack" Style="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Dim}" Margin="0,2,0,4"/>
+                                    <ProgressBar x:Name="LyricsProgress" Height="3"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Background="{StaticResource Paper}" CornerRadius="4">
+                            <Grid>
+                                <!-- One item per paragraph; its sentences are runs built in code, so the current one can be marked and any can be clicked -->
+                                <ListBox x:Name="LyricsList" Padding="18,14,8,14" Visibility="Collapsed"
+                                         PreviewMouseWheel="LyricsList_PreviewMouseWheel" PreviewMouseDown="LyricsList_PreviewMouseDown">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Focusable" Value="False"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <ContentPresenter/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextWrapping="Wrap" FontFamily="Georgia, Cambria" FontSize="17" LineHeight="28"
+                                                       Foreground="{StaticResource Ink}" Margin="0,0,10,16"
+                                                       DataContextChanged="LyricParagraph_DataContextChanged" Loaded="LyricParagraph_Loaded"/>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <!-- Search results: where something was said; places you haven't heard yet stay locked -->
+                                <DockPanel x:Name="FoundArea" Visibility="Collapsed">
+                                    <Border x:Name="AheadBar" DockPanel.Dock="Bottom" Background="{StaticResource Cream}" CornerRadius="0,0,4,4" Padding="14,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.ShowThem}" Click="ShowAhead_Click"
+                                                    ToolTip="{DynamicResource s.Ui.ShowThePlacesInPartsYou}"/>
+                                            <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource InkDim}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="AheadText" Foreground="{StaticResource Ink}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <TextBlock x:Name="FoundCount" DockPanel.Dock="Top" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkDim}" Margin="18,12,18,4" TextWrapping="Wrap"/>
+                                    <ListBox x:Name="FoundList" AutomationProperties.Name="{DynamicResource s.Ui.PlacesFound}" Padding="8,0,4,8">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <EventSetter Event="MouseLeftButtonUp" Handler="Found_Click"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,7">
+                                                                <ContentPresenter/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Cream}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="74"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Where}" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource AccentEdge}" Margin="0,3,0,0"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock x:Name="BookLine" Text="{Binding BookTitle}" Style="{StaticResource Mono}" FontSize="10" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock TextWrapping="Wrap" FontFamily="Georgia, Cambria" FontSize="15" LineHeight="22" Foreground="{StaticResource Ink}">
+                                                            <Run Text="{Binding Before, Mode=OneWay}"/><Run Text="{Binding Match, Mode=OneWay}" Background="{StaticResource Accent}" Foreground="{StaticResource OnAccent}"/><Run Text="{Binding After, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding BookTitle}" Value="">
+                                                        <Setter TargetName="BookLine" Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                                <ScrollViewer x:Name="LyricsEmpty" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="24,14">
+                                    <TextBlock Text="{DynamicResource s.Ui.NoLyricSheetYet}" Style="{StaticResource Mono}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkDim}" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="LyricsEmptyText" Foreground="{StaticResource Ink}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"
+                                               Margin="0,8,0,16" LineHeight="20"
+                                               Text="{DynamicResource s.Ui.AppCanListenToThisBook}"/>
+                                    <Button x:Name="TranscribeButton" Style="{StaticResource AccentButton}" Content="{DynamicResource s.Ui.WriteTheLyricSheet}"
+                                            Click="Transcribe_Click" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="LyricsNote" Foreground="{StaticResource InkDim}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"
+                                               Text="{DynamicResource s.Ui.AFewMinutesPerBookWith}"/>
+                                </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- Welcome back: shown on start-up after a break, and after the sleep timer when you may have drifted off earlier -->
+            <Border x:Name="WelcomeCard" Grid.Row="1" Grid.RowSpan="2" VerticalAlignment="Top" Margin="0,16,0,0" Panel.ZIndex="5"
+                    Background="{StaticResource Bg2}" BorderBrush="{StaticResource Accent}" BorderThickness="0,3,0,0" CornerRadius="10"
+                    Padding="18,14" Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.5" Color="Black"/>
+                </Border.Effect>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Top" Style="{StaticResource FlatButton}" Click="WelcomeClose_Click"
+                            ToolTip="{DynamicResource s.Ui.Close}" AutomationProperties.Name="{DynamicResource s.Ui.Close}">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}"/>
+                    </Button>
+                    <Border DockPanel.Dock="Left" Style="{StaticResource LcdPanel}" Margin="0,0,16,0" VerticalAlignment="Top" MinWidth="128">
+                        <StackPanel>
+                            <TextBlock x:Name="WelcomeLcdLabel" Text="{DynamicResource s.Ui.SmartRewind}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                            <TextBlock x:Name="WelcomeLcd" Text="-0:20" Style="{StaticResource Mono}" FontSize="30" Foreground="{StaticResource Lcd}"/>
+                            <TextBlock x:Name="WelcomeAway" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel>
+                        <TextBlock x:Name="WelcomeTitle" Text="{DynamicResource s.Ui.WelcomeBack}" Style="{StaticResource Label}"/>
+                        <TextBlock x:Name="WelcomeLine" FontFamily="Georgia, Cambria" FontStyle="Italic" FontSize="16" LineHeight="23"
+                                   TextWrapping="Wrap" MaxHeight="70" TextTrimming="WordEllipsis"/>
+                        <TextBlock x:Name="WelcomeWhere" Style="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Faint}" Margin="0,4,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="WelcomeContinue" Style="{StaticResource AccentButton}" Content="{DynamicResource s.Ui.Continue}" Click="WelcomeContinue_Click" Margin="0,0,8,6"/>
+                            <Button x:Name="WelcomeReplay" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.ReplayTheLastMinute}" Click="WelcomeReplay_Click" Margin="0,0,8,6"/>
+                            <Button x:Name="DriftTouch" Style="{StaticResource AccentButton}" Content="{DynamicResource s.Ui.FromWhereILastTouchedIt}" Click="DriftTouch_Click" Margin="0,0,8,6" Visibility="Collapsed"/>
+                            <Button x:Name="DriftTimer" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.FromWhereTheTimerStopped}" Click="DriftTimer_Click" Margin="0,0,8,6" Visibility="Collapsed"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Current chapter -->
+            <Grid Grid.Row="3" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ScopeButton" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Click="Scope_Click"
+                        Padding="8,4" ToolTip="{DynamicResource s.Ui.SwitchTheTapeBetweenThisChapter}" AutomationProperties.Name="{DynamicResource s.Ui.SwitchTheTapeBetweenThisChapter}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8AB;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="ScopeText" Style="{StaticResource Mono}" Foreground="{StaticResource Dim}" FontSize="11"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock x:Name="ChapterText" Grid.Column="1" FontSize="14" FontWeight="SemiBold" MaxWidth="380"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <Button x:Name="UndoButton" Grid.Column="2" Style="{StaticResource FlatButton}" HorizontalAlignment="Right" Click="Undo_Click"
+                        Padding="8,4" Visibility="Collapsed" ToolTip="{DynamicResource s.Ui.GoBackToWhereYouWere}" AutomationProperties.Name="{DynamicResource s.Ui.GoBackToWhereYouWere2}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="UndoText" Style="{StaticResource Mono}" Foreground="{StaticResource Text}" FontSize="11"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- The tape: once the waveform is measured, the slider lies on it and only its head shows.
+                 The waveform's 7 px side margins match the slider head's half width, so the head sits on the bar it plays. -->
+            <Grid Grid.Row="4" Margin="0,4,0,0">
+                <local:TapeWave x:Name="TapeWaveView" Height="32" Margin="7,0" Visibility="Collapsed"
+                                Played="{StaticResource Accent}" Ahead="{StaticResource Bg3}"/>
+                <Slider x:Name="SeekSlider" ValueChanged="Seek_ValueChanged" Foreground="{StaticResource Accent}"
+                        Thumb.DragStarted="Seek_DragStarted" Thumb.DragCompleted="Seek_DragCompleted"
+                        AutomationProperties.Name="{DynamicResource s.Ui.PositionInTheBook}" ToolTip="{DynamicResource s.Ui.ClickOrDragAlongTheTape}">
+                    <Slider.Style>
+                        <Style TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Visibility, ElementName=TapeWaveView}" Value="Visible">
+                                    <Setter Property="Template" Value="{StaticResource TapeSliderTemplate}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Slider.Style>
+                </Slider>
+            </Grid>
+
+            <!-- Transport keys -->
+            <Grid x:Name="Transport" Grid.Row="5" Margin="0,10,0,0" LayoutUpdated="Transport_LayoutUpdated">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="TransportLeft" Width="*"/>
+                    <ColumnDefinition x:Name="TransportMiddle" Width="Auto"/>
+                    <ColumnDefinition x:Name="TransportRight" Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="TransportLeftKeys" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SpeedButton" Style="{StaticResource PillButton}" Click="Speed_Click" MinWidth="64"
+                            ToolTip="{DynamicResource s.Ui.PlaybackSpeedSlowerFaster}" AutomationProperties.Name="{DynamicResource s.Ui.PlaybackSpeed}">
+                        <TextBlock x:Name="SpeedText" Text="1.0×" FontWeight="SemiBold"/>
+                    </Button>
+                    <Button x:Name="SleepButton" Style="{StaticResource PillButton}" Click="Sleep_Click" Margin="6,0,0,0" ToolTip="{DynamicResource s.Ui.SleepTimer}" AutomationProperties.Name="{DynamicResource s.Ui.SleepTimer}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="SleepIcon" Text="&#xE708;" Style="{StaticResource Icon}" FontSize="13"/>
+                            <TextBlock x:Name="SleepText" Margin="7,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource Lcd}" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="RoomButton" Style="{StaticResource PillButton}" Click="Room_Click" Margin="6,0,0,0"
+                            ToolTip="{DynamicResource s.Ui.TheRoomFireRainAndNight}" AutomationProperties.Name="{DynamicResource s.Ui.TheRoomFireRainAndNight}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="RoomLed" Width="8" Height="8" Fill="{StaticResource Faint}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource s.Ui.Room}" Margin="7,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <Border x:Name="TransportKeys" Grid.Column="1" Background="{StaticResource Well}" CornerRadius="10" Padding="6" Margin="12,0" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource KeyButton}" Click="PrevChapter_Click" ToolTip="{DynamicResource s.Ui.PreviousChapterCtrlLeft}" Width="54" Height="58" Padding="0" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource s.Ui.PreviousChapter}">
+                            <StackPanel>
+                                <TextBlock Text="&#xE892;" Style="{StaticResource Icon}" FontSize="15"/>
+                                <TextBlock Text="{DynamicResource s.Ui.Ch}" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource KeyButton}" Click="Back_Click" ToolTip="{DynamicResource s.Ui.SkipBackLeftArrow}" Width="58" Height="58" Padding="0" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource s.Ui.SkipBack}">
+                            <StackPanel>
+                                <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="16"/>
+                                <TextBlock x:Name="BackLabel" Text="15s" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PlayButton}" Click="Play_Click" ToolTip="{DynamicResource s.Ui.PlayPauseSpace}" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource s.Ui.PlayPause}">
+                            <TextBlock x:Name="PlayIcon" Text="&#xE768;" Style="{StaticResource Icon}" FontSize="22" Foreground="{StaticResource OnAccent}"/>
+                        </Button>
+                        <Button Style="{StaticResource KeyButton}" Click="Forward_Click" ToolTip="{DynamicResource s.Ui.SkipForwardRightArrow}" Width="58" Height="58" Padding="0" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource s.Ui.SkipForward}">
+                            <StackPanel>
+                                <TextBlock Text="&#xE7A6;" Style="{StaticResource Icon}" FontSize="16"/>
+                                <TextBlock x:Name="ForwardLabel" Text="30s" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource KeyButton}" Click="NextChapter_Click" ToolTip="{DynamicResource s.Ui.NextChapterCtrlRight}" Width="54" Height="58" Padding="0" AutomationProperties.Name="{DynamicResource s.Ui.NextChapter}">
+                            <StackPanel>
+                                <TextBlock Text="&#xE893;" Style="{StaticResource Icon}" FontSize="15"/>
+                                <TextBlock Text="{DynamicResource s.Ui.Ch}" FontSize="10" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel x:Name="TransportRightKeys" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource FlatButton}" Click="Mute_Click" Margin="0,0,2,0" ToolTip="{DynamicResource s.Ui.MuteM}" AutomationProperties.Name="{DynamicResource s.Ui.Mute}">
+                        <TextBlock x:Name="VolumeIcon" Text="&#xE767;" Style="{StaticResource Icon}"/>
+                    </Button>
+                    <Slider x:Name="VolumeSlider" AutomationProperties.Name="{DynamicResource s.Ui.Volume}" Width="90" Minimum="0" Maximum="1" VerticalAlignment="Center" ValueChanged="Volume_ValueChanged"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- Short messages -->
+        <Border x:Name="Toast" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,180"
+                Background="{StaticResource Well}" BorderBrush="{StaticResource Bg3}" BorderThickness="1" CornerRadius="8" Padding="16,9"
+                Opacity="0" IsHitTestVisible="False" MaxWidth="560">
+            <TextBlock x:Name="ToastText" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+        </Border>
+
+        <!-- Lights down: follows the sleep timer's fade and stays dim after it until the deck is touched (MainWindow.Welcome.cs) -->
+        <Border x:Name="Shade" Grid.ColumnSpan="2" Background="{StaticResource Well}" Opacity="0" IsHitTestVisible="False"/>
+
+        <!-- Drop hint -->
+        <Border x:Name="DropHint" Grid.ColumnSpan="2" Background="#CC1F2123" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border BorderBrush="{StaticResource Accent}" BorderThickness="2" CornerRadius="14" Margin="24">
+                <TextBlock Text="{DynamicResource s.Ui.DropToLoadTheTapes}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Accent}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+        </Border>
+
+        <!-- ============================== Pop-ups ============================== -->
+        <Popup x:Name="SpeedPopup" PlacementTarget="{Binding ElementName=SpeedButton}" Placement="Top" StaysOpen="False" VerticalOffset="-20"
+               AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
+            <Border Style="{StaticResource PopupCard}" Width="308">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource s.Ui.PlaybackSpeed2}" Style="{StaticResource Label}"/>
+                    <Grid Margin="0,0,0,6">
+                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Left" Width="40" Click="SpeedDown_Click" ToolTip="{DynamicResource s.Ui.Slower}" AutomationProperties.Name="{DynamicResource s.Ui.Slower}">
+                            <TextBlock Text="&#xE738;" Style="{StaticResource Icon}" FontSize="12"/>
+                        </Button>
+                        <Border Style="{StaticResource LcdPanel}" Padding="12,2" HorizontalAlignment="Center">
+                            <TextBlock x:Name="SpeedBig" Text="1.0×" Style="{StaticResource Mono}" FontSize="24" Foreground="{StaticResource Lcd}"/>
+                        </Border>
+                        <Button Style="{StaticResource PillButton}" HorizontalAlignment="Right" Width="40" Click="SpeedUp_Click" ToolTip="{DynamicResource s.Ui.Faster}" AutomationProperties.Name="{DynamicResource s.Ui.Faster}">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                    <Slider x:Name="SpeedSlider" AutomationProperties.Name="{DynamicResource s.Ui.PlaybackSpeed}" Minimum="0.5" Maximum="3" SmallChange="0.05" LargeChange="0.05" TickFrequency="0.05"
+                            IsSnapToTickEnabled="True" Value="1" ValueChanged="SpeedSlider_ValueChanged"/>
+                    <WrapPanel x:Name="SpeedPresets" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="SpeedHint" Foreground="{StaticResource Dim}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="SleepPopup" PlacementTarget="{Binding ElementName=SleepButton}" Placement="Top" StaysOpen="False" VerticalOffset="-20"
+               AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
+            <Border Style="{StaticResource PopupCard}" Width="308">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource s.Ui.SleepTimer2}" Style="{StaticResource Label}"/>
+                    <TextBlock x:Name="SleepStatus" FontSize="14" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                    <WrapPanel x:Name="SleepOptions"/>
+                    <Button Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.AtTheEndOfThisChapter}" Click="SleepChapter_Click"
+                            HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+                    <Button x:Name="SleepParagraphButton" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.AtTheEndOfThisParagraph}" Click="SleepParagraph_Click"
+                            HorizontalAlignment="Stretch" Margin="0,6,0,0" ToolTip="{DynamicResource s.Ui.UsesTheLyricSheetStopsWhere}"/>
+                    <Grid x:Name="SleepActiveRow" Margin="0,8,0,0" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="SleepMoreButton" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.5Min}" Click="SleepMore_Click"/>
+                        <Button Grid.Column="2" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.TurnOff}" Click="SleepOff_Click"
+                                Foreground="{StaticResource Danger}"/>
+                    </Grid>
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" Margin="0,12,0,0" TextWrapping="Wrap"
+                               Text="{DynamicResource s.Ui.TheVolumeFadesOutGentlyBefore}"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="RoomPopup" PlacementTarget="{Binding ElementName=RoomButton}" Placement="Top" StaysOpen="False" VerticalOffset="-20"
+               AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
+            <Border Style="{StaticResource PopupCard}" Width="356">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <CheckBox x:Name="RoomOnCheck" DockPanel.Dock="Right" Click="RoomOn_Click" ToolTip="{DynamicResource s.Ui.RoomSoundsOnOrOff}" AutomationProperties.Name="{DynamicResource s.Ui.RoomSoundsOnOrOff}"/>
+                        <TextBlock Text="{DynamicResource s.Ui.TheRoom}" Style="{StaticResource Label}" Margin="0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.WinterEvening}" Tag="0.6,0.35,0" Click="RoomPreset_Click" Margin="0,0,6,6"/>
+                        <Button Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.SummerNight}" Tag="0,0,0.6" Click="RoomPreset_Click" Margin="0,0,6,6"/>
+                        <Button Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.RainyDay}" Tag="0,0.6,0.1" Click="RoomPreset_Click" Margin="0,0,6,6"/>
+                    </WrapPanel>
+
+                    <!-- One channel strip per sound: colour, name, fader, level -->
+                    <Border Background="{StaticResource Well}" CornerRadius="8" Padding="12,8">
+                        <StackPanel>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="40"/>
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource Fire}" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource s.Ui.Fire}" Style="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center"/>
+                                <Slider x:Name="RoomFireSlider" AutomationProperties.Name="{DynamicResource s.Ui.FireSoundLevel}" Grid.Column="2" Minimum="0" Maximum="1" Tag="Fire" ValueChanged="RoomLevel_Changed"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Value, ElementName=RoomFireSlider, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
+                                           FontSize="11" Foreground="{StaticResource Lcd}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="40"/>
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource Rain}" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource s.Ui.Rain}" Style="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center"/>
+                                <Slider x:Name="RoomRainSlider" AutomationProperties.Name="{DynamicResource s.Ui.RainSoundLevel}" Grid.Column="2" Minimum="0" Maximum="1" Tag="Rain" ValueChanged="RoomLevel_Changed"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Value, ElementName=RoomRainSlider, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
+                                           FontSize="11" Foreground="{StaticResource Lcd}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="40"/>
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource Lcd}" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource s.Ui.Night}" Style="{StaticResource Mono}" FontSize="11" VerticalAlignment="Center"/>
+                                <Slider x:Name="RoomNightSlider" AutomationProperties.Name="{DynamicResource s.Ui.NightSoundLevel}" Grid.Column="2" Minimum="0" Maximum="1" Tag="Night" ValueChanged="RoomLevel_Changed"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Value, ElementName=RoomNightSlider, StringFormat={}{0:0%}}" Style="{StaticResource Mono}"
+                                           FontSize="11" Foreground="{StaticResource Lcd}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{DynamicResource s.Ui.WhereTheNarratorSits}" Style="{StaticResource Label}" Margin="0,16,0,4"/>
+                    <Slider x:Name="NarratorSlider" Style="{StaticResource BalanceSlider}" AutomationProperties.Name="{DynamicResource s.Ui.WhereTheNarratorSitsLeftTo}" Minimum="-1" Maximum="1" SmallChange="0.1" LargeChange="0.25" ValueChanged="Narrator_Changed"/>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{DynamicResource s.Ui.Right}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}"/>
+                        <TextBlock DockPanel.Dock="Left" Text="{DynamicResource s.Ui.Left}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}"/>
+                        <TextBlock Text="{DynamicResource s.Ui.Centre}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" HorizontalAlignment="Center"/>
+                    </DockPanel>
+
+                    <CheckBox x:Name="RoomStoryCheck" Click="RoomStory_Click" Margin="0,16,0,0">
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Text="{DynamicResource s.Ui.FollowTheStoryBringTheFire}"/>
+                    </CheckBox>
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" Margin="0,14,0,0" TextWrapping="Wrap"
+                               Text="{DynamicResource s.Ui.BestOnHeadphonesTheSoundsPlay}"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="DiaryPopup" PlacementTarget="{Binding ElementName=DiaryButton}" Placement="Top" StaysOpen="False"
+               AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed" Opened="DiaryPopup_Opened">
+            <Border Style="{StaticResource PopupCard}" Width="340">
+                <StackPanel x:Name="DiaryBody"/>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom" StaysOpen="False"
+               AllowsTransparency="True" PopupAnimation="Fade" HorizontalOffset="-12" Closed="Popup_Closed">
+            <Border Style="{StaticResource PopupCard}" Width="392">
+                <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="{DynamicResource s.Ui.Language}" Style="{StaticResource Label}"/>
+                    <!-- One chip per language, named in itself (MainWindow.Language.cs) -->
+                    <WrapPanel x:Name="LanguageChips" Margin="0,0,0,8"/>
+                    <TextBlock Text="{DynamicResource s.Ui.SkipBack2}" Style="{StaticResource Label}"/>
+                    <StackPanel x:Name="SkipBackChips" Orientation="Horizontal" Margin="0,0,0,14">
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipBack" Content="5 s" Tag="5" Checked="SkipBack_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipBack" Content="10 s" Tag="10" Checked="SkipBack_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipBack" Content="15 s" Tag="15" Checked="SkipBack_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipBack" Content="30 s" Tag="30" Checked="SkipBack_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipBack" Content="60 s" Tag="60" Checked="SkipBack_Checked"/>
+                    </StackPanel>
+                    <TextBlock Text="{DynamicResource s.Ui.SkipForward2}" Style="{StaticResource Label}"/>
+                    <StackPanel x:Name="SkipForwardChips" Orientation="Horizontal" Margin="0,0,0,16">
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipForward" Content="10 s" Tag="10" Checked="SkipForward_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipForward" Content="15 s" Tag="15" Checked="SkipForward_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipForward" Content="30 s" Tag="30" Checked="SkipForward_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipForward" Content="60 s" Tag="60" Checked="SkipForward_Checked"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="SkipForward" Content="90 s" Tag="90" Checked="SkipForward_Checked"/>
+                    </StackPanel>
+                    <CheckBox x:Name="SmartRewindCheck" Content="{DynamicResource s.Ui.RewindAFewSecondsWhenResuming}" Click="Setting_Click" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="PerBookSpeedCheck" Content="{DynamicResource s.Ui.RememberThePlaybackSpeedForEach}" Click="Setting_Click" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="LevelLoudnessCheck" Content="{DynamicResource s.Ui.EvenOutLoudnessTurnLoudBooks}" Click="LevelLoudness_Click"/>
+
+                    <!-- Sections: 24 px above each heading, 8 px below it, so the groups read apart -->
+                    <TextBlock Text="{DynamicResource s.Ui.LyricSheetsAreWrittenOn}" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <WrapPanel x:Name="GpuChips"/>
+
+                    <TextBlock Text="{DynamicResource s.Ui.PhoneRemote}" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <CheckBox x:Name="RemoteCheck" Content="{DynamicResource s.Ui.ControlAppFromAPhone}" Click="Remote_Click"/>
+                    <Border x:Name="RemoteInfo" Style="{StaticResource LcdPanel}" Margin="0,10,0,0" Visibility="Collapsed">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.NewPin}" Click="RemoteNewPin_Click"
+                                    VerticalAlignment="Center" ToolTip="{DynamicResource s.Ui.MakeANewPinPhonesMust}"/>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource s.Ui.OpenOnThePhone}" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Dim}"/>
+                                <TextBlock x:Name="RemoteAddress" Style="{StaticResource Mono}" FontSize="13" Foreground="{StaticResource Lcd}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="RemotePin" Style="{StaticResource Mono}" FontSize="18" Foreground="{StaticResource Lcd}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="{DynamicResource s.Ui.SyncBetweenPcs}" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <CheckBox x:Name="SyncCheck" Content="{DynamicResource s.Ui.KeepMyPlaceInEachBook}" Click="Sync_Click" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="SyncInfo" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" TextWrapping="Wrap"
+                               Margin="44,0,0,0" Visibility="Collapsed"/>
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="{DynamicResource s.Ui.ThroughOnedriveOrAFolderYou}"/>
+
+                    <TextBlock Text="{DynamicResource s.Ui.Updates}" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <CheckBox x:Name="UpdatesCheck" Content="{DynamicResource s.Ui.LookForANewVersionWhenAppStarts}" Click="Updates_Click"/>
+                    <TextBlock Foreground="{StaticResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="{DynamicResource s.Ui.AsksGithubSReleasesPageFor}"/>
+                    <Button x:Name="UpdateNowButton" Style="{StaticResource AccentButton}" Content="{DynamicResource s.Ui.Update}" Click="UpdateNow_Click" HorizontalAlignment="Left"
+                            Margin="0,10,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="UpdateInfo" Style="{StaticResource Mono}" FontSize="10" Foreground="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+                    <TextBlock Text="{DynamicResource s.Ui.Keyboard}" Style="{StaticResource Label}" Margin="0,24,0,8"/>
+                    <Grid x:Name="ShortcutGrid" Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="126"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.OpenTheDataFolder}" Click="OpenData_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource PillButton}" Content="{DynamicResource s.Ui.Licences}" Click="Licences_Click" ToolTip="{DynamicResource s.Ui.TheSoftwareAndModelAppUses}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="AboutText" Foreground="{StaticResource Faint}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

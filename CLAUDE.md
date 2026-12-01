@@ -1,12 +1,12 @@
-# Povestitor: guide for Claude
+# Taletape: guide for Claude
 
-Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook player for Windows, built to look like a tape deck
+Taletape (called Povestitor, "storyteller" in Romanian, until 1.2) is Digital Immersive Box's audiobook player for Windows, built to look like a tape deck
 (the **Bobină** look). It is a WPF app on .NET 10 (C#), with no MVVM framework: code-behind split into partial classes, one per feature.
 `README.md` is the user-facing description of every feature; keep it current when you add or change one.
 
 ## Golden rules
 
-- **Never kill Povestitor by name** (`Stop-Process -Name`, `taskkill /im`): the user may be listening to a book. Test with
+- **Never kill Taletape by name** (`Stop-Process -Name`, `taskkill /im`): the user may be listening to a book. Test with
   `tools\dev.ps1`, which builds into `scratch\build` and only kills the processes it started, by PID.
 - **Never touch `app\Data\`** (the user's real library, positions and lyric sheets) or `app\Models\`. Test runs use
   `--data <folder>` with a throwaway library under `scratch\`.
@@ -24,13 +24,19 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
   Anything committed is public: no audiobooks, libraries, models, keys or personal paths.
 - No new NuGet package without asking. Today: Whisper.net (+ Runtime, Runtime.Vulkan) 1.9.1 and z440.atl.core.
   A new dependency also needs a line in `THIRD-PARTY-NOTICES.txt`.
+- **Every word in the UI comes from `Strings\*.xaml`** (`Loc.cs`): XAML uses `{DynamicResource s.Area.Key}`, code uses
+  `Loc.T` / `Loc.F` / `Loc.P` (counted phrases: `.One` / `.Many`, Romanian also `.Few`). A new string goes in `en.xaml` **and**
+  `ro.xaml`, `de.xaml`, `fr.xaml`; text code sets on screen is set again in that partial's `Relabel<Feature>()` (wired in
+  `MainWindow.Language.cs`). Internal codes (settings values, `TextBadge`, chapter names saved in `library.json`) stay English.
+- The name **Taletape** is for people; the GitHub repo and the OneDrive sync folder keep the old name `Povestitor`, and the
+  installer keeps its AppId, so older copies still update and sync. Never "fix" those.
 - Copy in the UI is short, plain English, in the deck's voice (keys in CAPITALS like `WRITE THE LYRIC SHEET`). No em dashes.
 
 ## Map
 
 | Where | What |
 |---|---|
-| `src\Povestitor\MainWindow.xaml` | The whole main window: rack (left), deck (right), popups (Settings, Room, Sleep, Speed, Diary), welcome card. `Window.Resources` has the shared book context menu and the rack templates (`SpineTemplate`, `CassetteTemplate`) |
+| `src\Taletape\MainWindow.xaml` | The whole main window: rack (left), deck (right), popups (Settings, Room, Sleep, Speed, Diary), welcome card. `Window.Resources` has the shared book context menu and the rack templates (`SpineTemplate`, `CassetteTemplate`) |
 | `MainWindow.xaml.cs` | Core: library binding, playback wiring, timeline, keys, sleep timer, bookmarks, command-line switches (`HandleArgumentsAsync`), short messages (`ShowToast`: the LCD's top line, floating only when the deck is hidden) |
 | `MainWindow.Text.cs` | Lyric sheet: search with spoiler lock, sentence keys, follow mode, Aa size, quote clips, model download offer, transcription queue, room follows the story |
 | `MainWindow.Welcome.cs` | Welcome-back and drift-off card, lights down after the sleep timer (`DimDeck`), room tail after the sleep timer |
@@ -41,8 +47,9 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 | `MainWindow.Remote.cs` | Phone remote and position sync glue |
 | `MainWindow.Updates.cs`, `Services\Updates.cs` | Update check (opt-in): latest release from the GitHub API, dot on Settings, UPDATE TO key; `Download.ToFileAsync` (in `ModelDownload.cs`) fetches with a SHA-256 check |
 | `MiniDeck.xaml(.cs)`, `EditBookWindow.xaml(.cs)`, `TapeWave.cs`, `LevelMeter.cs` | Mini player window, Edit details dialog, waveform control, the LCD's level meter |
+| `Loc.cs`, `MainWindow.Language.cs`, `Strings\*.xaml` | UI language: string tables, Settings → Language chips, relabelling on a change; `--lang <code>` for test runs |
 | `Models.cs` | `Book`, `Chapter`, `Bookmark`, `AppSettings` (every persisted setting), `LibraryData` |
-| `Services\LibraryStore.cs` | `library.json` load/save with backup; `DataDir` (next to the exe, or `%LocalAppData%\Povestitor\Data` when installed, or `--data`) |
+| `Services\LibraryStore.cs` | `library.json` load/save with backup; `DataDir` (next to the exe, or `%LocalAppData%\Taletape\Data` when installed, or `--data`) |
 | `Services\PlayerEngine.cs` | `Windows.Media.Playback.MediaPlayer` wrapper: speed, fades, gain, smart rewind |
 | `Services\Importer.cs`, `Shelf.cs` | Import (tags, chapters, series), `ChapterNames.Tidy`, `Series`, `Diary`, `ChapterFinder` |
 | `Services\Transcriber.cs` | Whisper.net transcription to `Data\Transcripts`; `Services\GpuList.cs` picks the Vulkan device; `ModelDownload.cs` |
@@ -50,7 +57,7 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 | `Services\FlacDecoder.cs`, `Waveform.cs`, `Clips.cs`, `PhoneRemote.cs` (embedded HTML page), `PositionSync.cs` | One feature each |
 | `Themes\Bobina.xaml` | Every colour, font and control style |
 | `DevTools.cs` | Screenshots and test helpers behind the command-line switches |
-| `build.ps1` / `release.ps1` / `installer\` | Rebuild `app\` (refuses while Povestitor runs) / portable zip + Inno Setup installer + optional signing |
+| `build.ps1` / `release.ps1` / `installer\` | Rebuild `app\` (refuses while Taletape runs) / portable zip + Inno Setup installer + optional signing |
 
 ## Adding a feature
 
@@ -76,7 +83,7 @@ Povestitor ("storyteller" in Romanian) is Digital Immersive Box's audiobook play
 ## Building and checking
 
 ```powershell
-# Build into scratch\build (doesn't touch app\ or a running Povestitor); prints only errors and warnings
+# Build into scratch\build (doesn't touch app\ or a running Taletape); prints only errors and warnings
 .\tools\dev.ps1
 
 # Build, then run test invocations (each is killed after -Timeout seconds, by PID)
@@ -94,9 +101,9 @@ with `--over-window`, `--mini`, `--search <words>` (with `--search-all`), `--see
 sample's lyric sheet first; needs a `ggml-*.bin` in `scratch\build\Models` or `<data>\Models`: copy the user's
 `app\Models\ggml-large-v3-turbo-q5_0.bin` there, never move it).
 
-Report switches (each writes the file and closes): `--selftest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`,
+Report switches (each writes the file and closes): `--selftest`, `--langtest`, `--nametest`, `--a11ytest`, `--cliptest`, `--chaptertest`,
 `--wavetest`, `--gputest`, `--roomtest`, `--updatetest`, `--flactest <report> <files…>`, `--whispertest <report> <file>`.
 Test-only switches: `--remote-loopback` (phone remote on 127.0.0.1), `--device <name>` (pretend to be another PC for sync).
 
 Before calling a change done: `dev.ps1` builds with no new warnings, `--selftest` passes, `--a11ytest` is clean, and a
-screenshot of the changed screen looks right. `.\build.ps1` (only when the user has closed Povestitor) updates their `app\`.
+screenshot of the changed screen looks right. `.\build.ps1` (only when the user has closed Taletape) updates their `app\`.

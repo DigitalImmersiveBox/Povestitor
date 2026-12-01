@@ -1,1 +1,1 @@
-This copy of Povestitor was installed with its installer: it keeps your library in %LocalAppData%\Povestitor\Data.
+This copy of Taletape was installed with its installer: it keeps your library in %LocalAppData%\Taletape\Data.

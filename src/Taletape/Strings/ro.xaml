@@ -1,0 +1,505 @@
+<!-- The UI's words in English: always loaded, under the other languages (Loc.cs). {0}, {1}… are filled in by code.
+     A counted phrase has .One and .Many (Romanian adds .Few). Keys in CAPITALS are keys on the deck: keep them short. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Books and cue marks (Models.cs) -->
+    <sys:String x:Key="s.Book.CueAt">Semn la {0}</sys:String>
+    <sys:String x:Key="s.Book.MarkNotFinished">Marchează ca neterminată</sys:String>
+    <sys:String x:Key="s.Book.MarkFinished">Marchează ca terminată</sys:String>
+    <sys:String x:Key="s.Book.MenuTextDone">Textul cărții e scris</sys:String>
+    <sys:String x:Key="s.Book.MenuTextUnqueue">Scoate din coada pentru text</sys:String>
+    <sys:String x:Key="s.Book.MenuTextWrite">Scrie textul cărții</sys:String>
+    <sys:String x:Key="s.Book.MenuTextWriting">Se scrie textul cărții…</sys:String>
+    <sys:String x:Key="s.Book.BadgeText">TEXT</sys:String>
+    <sys:String x:Key="s.Book.BadgeQueue">COADĂ</sys:String>
+    <sys:String x:Key="s.Book.UnknownAuthor">Autor necunoscut</sys:String>
+    <sys:String x:Key="s.Book.FilesNotFound">Fișierele lipsesc</sys:String>
+    <sys:String x:Key="s.Book.FinishedSpan">Terminată · {0}</sys:String>
+    <sys:String x:Key="s.Book.PercentLeft">{0:0}% · încă {1}</sys:String>
+    <sys:String x:Key="s.Book.HasLyricSheet">. Are textul cărții</sys:String>
+
+    <!-- Lengths of time (Util.cs, Fmt.Span) -->
+    <sys:String x:Key="s.Fmt.HoursMinutes">{0} h {1:00} min</sys:String>
+    <sys:String x:Key="s.Fmt.Minutes">{0} min</sys:String>
+    <sys:String x:Key="s.Fmt.MinutesSeconds">{0} min {1:00} s</sys:String>
+    <sys:String x:Key="s.Fmt.Seconds">{0} s</sys:String>
+
+    <!-- Main window (MainWindow.xaml) -->
+    <sys:String x:Key="s.Ui.Play">Redă</sys:String>
+    <sys:String x:Key="s.Ui.StartOver">Ia de la capăt</sys:String>
+    <sys:String x:Key="s.Ui.FindChapters">Găsește capitolele</sys:String>
+    <sys:String x:Key="s.Ui.EditDetails">Editează detaliile…</sys:String>
+    <sys:String x:Key="s.Ui.ShowInFileExplorer">Arată în Explorer</sys:String>
+    <sys:String x:Key="s.Ui.RemoveFromLibrary">Scoate din bibliotecă</sys:String>
+    <sys:String x:Key="s.Ui.End">GATA</sys:String>
+    <sys:String x:Key="s.Ui.Lost">LIPSĂ</sys:String>
+    <sys:String x:Key="s.Ui.InTheDeck">ÎN CASETOFON</sys:String>
+    <sys:String x:Key="s.Ui.TapeRack">RAFT DE CASETE</sys:String>
+    <sys:String x:Key="s.Ui.AddAudiobookFilesCtrlO">Adaugă fișiere cu cărți audio (Ctrl+O)</sys:String>
+    <sys:String x:Key="s.Ui.AddAudiobookFiles">Adaugă fișiere cu cărți audio</sys:String>
+    <sys:String x:Key="s.Ui.AddAFolderOfAudiobooksCtrl">Adaugă un folder cu cărți audio (Ctrl+Shift+O)</sys:String>
+    <sys:String x:Key="s.Ui.AddAFolderOfAudiobooks">Adaugă un folder cu cărți audio</sys:String>
+    <sys:String x:Key="s.Ui.ShowTheRackAsSpinesOr">Arată raftul cu cotoare sau cu casete</sys:String>
+    <sys:String x:Key="s.Ui.SwitchTheRackView">Schimbă aspectul raftului</sys:String>
+    <sys:String x:Key="s.Ui.SettingsAndShortcuts">Setări și comenzi rapide</sys:String>
+    <sys:String x:Key="s.Ui.FindABookByTitleOr">Caută o carte după titlu sau autor</sys:String>
+    <sys:String x:Key="s.Ui.FindTitleAuthor">CAUTĂ TITLU / AUTOR</sys:String>
+    <sys:String x:Key="s.Ui.SortTheLibrary">Sortează biblioteca</sys:String>
+    <sys:String x:Key="s.Ui.RecentlyPlayed">Ascultate recent</sys:String>
+    <sys:String x:Key="s.Ui.RecentlyAdded">Adăugate recent</sys:String>
+    <sys:String x:Key="s.Ui.Title">Titlu</sys:String>
+    <sys:String x:Key="s.Ui.Author">Autor</sys:String>
+    <sys:String x:Key="s.Ui.Progress">Progres</sys:String>
+    <sys:String x:Key="s.Ui.Length">Durată</sys:String>
+    <sys:String x:Key="s.Ui.All">TOATE</sys:String>
+    <sys:String x:Key="s.Ui.Playing">ÎN CURS</sys:String>
+    <sys:String x:Key="s.Ui.New">NOI</sys:String>
+    <sys:String x:Key="s.Ui.Done">TERMINATE</sys:String>
+    <sys:String x:Key="s.Ui.ListeningDiary">Jurnal de ascultare</sys:String>
+    <sys:String x:Key="s.Ui.TapeRack2">Raft de casete</sys:String>
+    <sys:String x:Key="s.Ui.WelcomeToApp">Bun venit în Taletape</sys:String>
+    <sys:String x:Key="s.Ui.AddYourAudiobooksToStartListening">Adaugă-ți cărțile audio ca să începi să asculți. Taletape ține minte unde ai rămas în fiecare carte și păstrează totul în propriul folder.</sys:String>
+    <sys:String x:Key="s.Ui.LoadAFolder">ÎNCARCĂ UN FOLDER</sys:String>
+    <sys:String x:Key="s.Ui.LoadFiles">ÎNCARCĂ FIȘIERE</sys:String>
+    <sys:String x:Key="s.Ui.OrDragFilesAndFoldersInto">sau trage fișiere și foldere în această fereastră</sys:String>
+    <sys:String x:Key="s.Ui.MiniDeckASmallPlayerOn">Mini casetofon: un player mic deasupra celorlalte ferestre (Ctrl+M)</sys:String>
+    <sys:String x:Key="s.Ui.MiniDeck">Mini casetofon</sys:String>
+    <sys:String x:Key="s.Ui.Stop">■ STOP</sys:String>
+    <sys:String x:Key="s.Ui.Counter">CONTOR</sys:String>
+    <sys:String x:Key="s.Ui.TrackIndex">CUPRINS</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks">SEMNE</sys:String>
+    <sys:String x:Key="s.Ui.LyricSheet">TEXTUL</sys:String>
+    <sys:String x:Key="s.Ui.SaveThisSpotB">Salvează locul acesta (B)</sys:String>
+    <sys:String x:Key="s.Ui.SaveThisSpot">Salvează locul acesta</sys:String>
+    <sys:String x:Key="s.Ui.CueB">+ SEMN (B)</sys:String>
+    <sys:String x:Key="s.Ui.Chapters">Capitole</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks2">Semne</sys:String>
+    <sys:String x:Key="s.Ui.JumpToThisCueMark">Sari la acest semn</sys:String>
+    <sys:String x:Key="s.Ui.AddANote">Adaugă o notă…</sys:String>
+    <sys:String x:Key="s.Ui.DeleteCueMark">Șterge semnul</sys:String>
+    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Niciun semn încă.&#x0a;Apasă B sau tasta + SEMN ca să marchezi locul acesta și să adaugi o notă.</sys:String>
+    <sys:String x:Key="s.Ui.ScrollBackToTheSentenceBeing">Derulează înapoi la fraza citită acum și urmărește-o din nou</sys:String>
+    <sys:String x:Key="s.Ui.BackToNow">LA FRAZA CURENTĂ</sys:String>
+    <sys:String x:Key="s.Ui.PreviousSentenceShiftLeft">Fraza anterioară (Shift+Stânga)</sys:String>
+    <sys:String x:Key="s.Ui.PreviousSentence">Fraza anterioară</sys:String>
+    <sys:String x:Key="s.Ui.Sent">&#x2039;&#xB6; FRAZĂ</sys:String>
+    <sys:String x:Key="s.Ui.NextSentenceShiftRight">Fraza următoare (Shift+Dreapta)</sys:String>
+    <sys:String x:Key="s.Ui.NextSentence">Fraza următoare</sys:String>
+    <sys:String x:Key="s.Ui.Sent2">FRAZĂ &#xB6;&#x203A;</sys:String>
+    <sys:String x:Key="s.Ui.TextSize">Mărimea textului</sys:String>
+    <sys:String x:Key="s.Ui.AllBooks">TOATE CĂRȚILE</sys:String>
+    <sys:String x:Key="s.Ui.SearchTheLyricSheetsOfEvery">Caută în textul fiecărei cărți de pe raft</sys:String>
+    <sys:String x:Key="s.Ui.SearchWhatWasSaid">Caută ce s-a spus</sys:String>
+    <sys:String x:Key="s.Ui.SearchWhatWasSaid2">CAUTĂ CE S-A SPUS</sys:String>
+    <sys:String x:Key="s.Ui.Stop2">STOP</sys:String>
+    <sys:String x:Key="s.Ui.StopItCarriesOnFromThe">Oprește; data viitoare continuă de la aceeași pistă</sys:String>
+    <sys:String x:Key="s.Ui.WritingTheLyricSheetOnThis">SE SCRIE TEXTUL · PE ACEST PC</sys:String>
+    <sys:String x:Key="s.Ui.ShowThem">ARATĂ-LE</sys:String>
+    <sys:String x:Key="s.Ui.ShowThePlacesInPartsYou">Arată locurile din părțile pe care nu le-ai auzit încă (spoilere)</sys:String>
+    <sys:String x:Key="s.Ui.PlacesFound">Locuri găsite</sys:String>
+    <sys:String x:Key="s.Ui.NoLyricSheetYet">ÎNCĂ NU ARE TEXT</sys:String>
+    <sys:String x:Key="s.Ui.AppCanListenToThisBook">Taletape poate asculta cartea o dată și poate scrie fiecare cuvânt, ca să citești în paralel și să sari la orice frază. Totul rulează pe acest PC; nu se încarcă nimic.</sys:String>
+    <sys:String x:Key="s.Ui.WriteTheLyricSheet">SCRIE TEXTUL CĂRȚII</sys:String>
+    <sys:String x:Key="s.Ui.AFewMinutesPerBookWith">Câteva minute pe carte cu o placă video. Între timp poți asculta mai departe.</sys:String>
+    <sys:String x:Key="s.Ui.Close">Închide</sys:String>
+    <sys:String x:Key="s.Ui.SmartRewind">DERULARE INTELIGENTĂ</sys:String>
+    <sys:String x:Key="s.Ui.WelcomeBack">BINE AI REVENIT</sys:String>
+    <sys:String x:Key="s.Ui.Continue">CONTINUĂ</sys:String>
+    <sys:String x:Key="s.Ui.ReplayTheLastMinute">REASCULTĂ ULTIMUL MINUT</sys:String>
+    <sys:String x:Key="s.Ui.FromWhereILastTouchedIt">DE UNDE AM LĂSAT-O</sys:String>
+    <sys:String x:Key="s.Ui.FromWhereTheTimerStopped">DE UNDE S-A OPRIT TEMPORIZATORUL</sys:String>
+    <sys:String x:Key="s.Ui.SwitchTheTapeBetweenThisChapter">Comută banda între acest capitol și toată cartea</sys:String>
+    <sys:String x:Key="s.Ui.GoBackToWhereYouWere">Întoarce-te unde erai (Ctrl+Z)</sys:String>
+    <sys:String x:Key="s.Ui.GoBackToWhereYouWere2">Întoarce-te unde erai</sys:String>
+    <sys:String x:Key="s.Ui.PositionInTheBook">Poziția în carte</sys:String>
+    <sys:String x:Key="s.Ui.ClickOrDragAlongTheTape">Dă clic sau trage de-a lungul benzii ca să te muți</sys:String>
+    <sys:String x:Key="s.Ui.PlaybackSpeedSlowerFaster">Viteza de redare ( [ mai încet, ] mai repede )</sys:String>
+    <sys:String x:Key="s.Ui.PlaybackSpeed">Viteza de redare</sys:String>
+    <sys:String x:Key="s.Ui.SleepTimer">Temporizator de somn</sys:String>
+    <sys:String x:Key="s.Ui.TheRoomFireRainAndNight">Camera: sunete de foc, ploaie și noapte sub narațiune</sys:String>
+    <sys:String x:Key="s.Ui.Room">CAMERA</sys:String>
+    <sys:String x:Key="s.Ui.PreviousChapterCtrlLeft">Capitolul anterior (Ctrl+Stânga)</sys:String>
+    <sys:String x:Key="s.Ui.PreviousChapter">Capitolul anterior</sys:String>
+    <sys:String x:Key="s.Ui.Ch">CAP</sys:String>
+    <sys:String x:Key="s.Ui.SkipBackLeftArrow">Sari înapoi (Săgeată stânga)</sys:String>
+    <sys:String x:Key="s.Ui.SkipBack">Sari înapoi</sys:String>
+    <sys:String x:Key="s.Ui.PlayPauseSpace">Redă / pauză (Spațiu)</sys:String>
+    <sys:String x:Key="s.Ui.PlayPause">Redă / pauză</sys:String>
+    <sys:String x:Key="s.Ui.SkipForwardRightArrow">Sari înainte (Săgeată dreapta)</sys:String>
+    <sys:String x:Key="s.Ui.SkipForward">Sari înainte</sys:String>
+    <sys:String x:Key="s.Ui.NextChapterCtrlRight">Capitolul următor (Ctrl+Dreapta)</sys:String>
+    <sys:String x:Key="s.Ui.NextChapter">Capitolul următor</sys:String>
+    <sys:String x:Key="s.Ui.MuteM">Fără sunet (M)</sys:String>
+    <sys:String x:Key="s.Ui.Mute">Fără sunet</sys:String>
+    <sys:String x:Key="s.Ui.Volume">Volum</sys:String>
+    <sys:String x:Key="s.Ui.DropToLoadTheTapes">LASĂ-LE AICI CA SĂ ÎNCARCI CASETELE</sys:String>
+    <sys:String x:Key="s.Ui.PlaybackSpeed2">VITEZA DE REDARE</sys:String>
+    <sys:String x:Key="s.Ui.Slower">Mai încet</sys:String>
+    <sys:String x:Key="s.Ui.Faster">Mai repede</sys:String>
+    <sys:String x:Key="s.Ui.SleepTimer2">TEMPORIZATOR DE SOMN</sys:String>
+    <sys:String x:Key="s.Ui.AtTheEndOfThisChapter">LA SFÂRȘITUL CAPITOLULUI</sys:String>
+    <sys:String x:Key="s.Ui.AtTheEndOfThisParagraph">LA SFÂRȘITUL PARAGRAFULUI</sys:String>
+    <sys:String x:Key="s.Ui.UsesTheLyricSheetStopsWhere">Folosește textul cărții: se oprește unde naratorul termină paragraful</sys:String>
+    <sys:String x:Key="s.Ui.5Min">+ 5 MIN</sys:String>
+    <sys:String x:Key="s.Ui.TurnOff">OPREȘTE</sys:String>
+    <sys:String x:Key="s.Ui.TheVolumeFadesOutGentlyBefore">Volumul scade încet înainte ca redarea să se oprească. Temporizatorul merge doar cât timp se redă o carte. Cu textul cărții, cartea reîncepe de la începutul frazei în care s-a stins.</sys:String>
+    <sys:String x:Key="s.Ui.RoomSoundsOnOrOff">Pornește sau oprește sunetele camerei</sys:String>
+    <sys:String x:Key="s.Ui.TheRoom">CAMERA</sys:String>
+    <sys:String x:Key="s.Ui.WinterEvening">SEARĂ DE IARNĂ</sys:String>
+    <sys:String x:Key="s.Ui.SummerNight">NOAPTE DE VARĂ</sys:String>
+    <sys:String x:Key="s.Ui.RainyDay">ZI PLOIOASĂ</sys:String>
+    <sys:String x:Key="s.Ui.Fire">FOC</sys:String>
+    <sys:String x:Key="s.Ui.FireSoundLevel">Volumul focului</sys:String>
+    <sys:String x:Key="s.Ui.Rain">PLOAIE</sys:String>
+    <sys:String x:Key="s.Ui.RainSoundLevel">Volumul ploii</sys:String>
+    <sys:String x:Key="s.Ui.Night">NOAPTE</sys:String>
+    <sys:String x:Key="s.Ui.NightSoundLevel">Volumul nopții</sys:String>
+    <sys:String x:Key="s.Ui.WhereTheNarratorSits">UNDE STĂ NARATORUL</sys:String>
+    <sys:String x:Key="s.Ui.WhereTheNarratorSitsLeftTo">Unde stă naratorul, de la stânga la dreapta</sys:String>
+    <sys:String x:Key="s.Ui.Right">DREAPTA</sys:String>
+    <sys:String x:Key="s.Ui.Left">STÂNGA</sys:String>
+    <sys:String x:Key="s.Ui.Centre">CENTRU</sys:String>
+    <sys:String x:Key="s.Ui.FollowTheStoryBringTheFire">Urmează povestea: aduce focul, ploaia sau noaptea când textul cărții le pomenește</sys:String>
+    <sys:String x:Key="s.Ui.BestOnHeadphonesTheSoundsPlay">Cel mai bine în căști. Sunetele merg cât timp merge o carte și îi urmează volumul. Când temporizatorul de somn oprește cartea, camera rămâne pornită zece minute, apoi se stinge.</sys:String>
+    <sys:String x:Key="s.Ui.SkipBack2">SARI ÎNAPOI</sys:String>
+    <sys:String x:Key="s.Ui.SkipForward2">SARI ÎNAINTE</sys:String>
+    <sys:String x:Key="s.Ui.RewindAFewSecondsWhenResuming">Dă înapoi câteva secunde când reiei după o pauză</sys:String>
+    <sys:String x:Key="s.Ui.RememberThePlaybackSpeedForEach">Ține minte viteza de redare pentru fiecare carte</sys:String>
+    <sys:String x:Key="s.Ui.EvenOutLoudnessTurnLoudBooks">Egalizează volumul: cărțile prea tari sunt aduse la nivelul celorlalte</sys:String>
+    <sys:String x:Key="s.Ui.LyricSheetsAreWrittenOn">TEXTELE SE SCRIU PE</sys:String>
+    <sys:String x:Key="s.Ui.PhoneRemote">TELECOMANDĂ PE TELEFON</sys:String>
+    <sys:String x:Key="s.Ui.ControlAppFromAPhone">Controlează Taletape de pe un telefon din acest Wi-Fi</sys:String>
+    <sys:String x:Key="s.Ui.NewPin">PIN NOU</sys:String>
+    <sys:String x:Key="s.Ui.MakeANewPinPhonesMust">Fă un PIN nou; telefoanele trebuie să-l introducă din nou</sys:String>
+    <sys:String x:Key="s.Ui.OpenOnThePhone">DESCHIDE PE TELEFON</sys:String>
+    <sys:String x:Key="s.Ui.SyncBetweenPcs">SINCRONIZARE ÎNTRE PC-URI</sys:String>
+    <sys:String x:Key="s.Ui.KeepMyPlaceInEachBook">Ține locul din fiecare carte la fel pe celelalte PC-uri ale mele</sys:String>
+    <sys:String x:Key="s.Ui.ThroughOnedriveOrAFolderYou">Prin OneDrive (sau un folder ales de tine). Se partajează doar pozițiile: fără audio, note sau bibliotecă.</sys:String>
+    <sys:String x:Key="s.Ui.Updates">ACTUALIZĂRI</sys:String>
+    <sys:String x:Key="s.Ui.LookForANewVersionWhenAppStarts">Caută o versiune nouă când pornește Taletape</sys:String>
+    <sys:String x:Key="s.Ui.AsksGithubSReleasesPageFor">Întreabă pagina Releases de pe GitHub care e cea mai nouă versiune. Nu se trimite nimic despre tine sau cărțile tale.</sys:String>
+    <sys:String x:Key="s.Ui.Update">ACTUALIZEAZĂ</sys:String>
+    <sys:String x:Key="s.Ui.Keyboard">TASTATURĂ</sys:String>
+    <sys:String x:Key="s.Ui.OpenTheDataFolder">DESCHIDE FOLDERUL DE DATE</sys:String>
+    <sys:String x:Key="s.Ui.Licences">LICENȚE</sys:String>
+    <sys:String x:Key="s.Ui.TheSoftwareAndModelAppUses">Programele și modelul folosite de Taletape, și licențele lor</sys:String>
+    <sys:String x:Key="s.Ui.Language">LIMBĂ</sys:String>
+
+    <!-- Main window (MainWindow.xaml.cs) -->
+    <!-- Main window (MainWindow.xaml.cs): library -->
+    <sys:String x:Key="s.Main.Books.One">{0} carte</sys:String>
+    <sys:String x:Key="s.Main.Books.Few">{0} cărți</sys:String>
+    <sys:String x:Key="s.Main.Books.Many">{0} de cărți</sys:String>
+    <sys:String x:Key="s.Main.BooksShownOf">{0} din {1}</sys:String>
+    <sys:String x:Key="s.Main.LibraryEmpty">Biblioteca ta e goală.</sys:String>
+    <sys:String x:Key="s.Main.LibraryEmptyHint">Adaugă un folder sau trage cărți audio aici.</sys:String>
+    <sys:String x:Key="s.Main.NothingMatches">Nimic nu se potrivește cu „{0}”.</sys:String>
+    <sys:String x:Key="s.Main.NoBooksInView">Nicio carte în această listă.</sys:String>
+    <sys:String x:Key="s.Main.FilesNotFound">Fișierele acestei cărți nu pot fi găsite.</sys:String>
+    <sys:String x:Key="s.Main.RemoveAsk">Scoți „{0}” din bibliotecă?</sys:String>
+    <sys:String x:Key="s.Main.RemoveNote">Fișierele audio rămân unde sunt. Poziția salvată, semnele și textul acestei cărți vor fi șterse.</sys:String>
+    <sys:String x:Key="s.Main.RemoveCaption">Scoate cartea</sys:String>
+    <!-- Main window: adding books -->
+    <sys:String x:Key="s.Main.AddFilesTitle">Adaugă fișiere cu cărți audio</sys:String>
+    <sys:String x:Key="s.Main.AudiobooksFilter">Cărți audio</sys:String>
+    <sys:String x:Key="s.Main.AllFilesFilter">Toate fișierele</sys:String>
+    <sys:String x:Key="s.Main.AddFolderTitle">Adaugă un folder cu cărți audio (inclusiv subfolderele)</sys:String>
+    <sys:String x:Key="s.Main.LookingForBooks">Caut cărți audio…</sys:String>
+    <sys:String x:Key="s.Main.ProtectedSkippedOne">Am sărit peste „{0}”: e în formatul Audible protejat la copiere (.aa / .aax), pe care Windows nu-l poate reda.</sys:String>
+    <sys:String x:Key="s.Main.ProtectedSkippedMany">Am sărit peste {0}: sunt în formatul Audible protejat la copiere (.aa / .aax), pe care Windows nu-l poate reda.</sys:String>
+    <sys:String x:Key="s.Main.AddedOne">Am adăugat „{0}” în bibliotecă</sys:String>
+    <sys:String x:Key="s.Main.AddedMany">Am adăugat {0} în bibliotecă</sys:String>
+    <sys:String x:Key="s.Main.UnreadableSkipped.One">({0} fișier ilizibil omis)</sys:String>
+    <sys:String x:Key="s.Main.UnreadableSkipped.Few">({0} fișiere ilizibile omise)</sys:String>
+    <sys:String x:Key="s.Main.UnreadableSkipped.Many">({0} de fișiere ilizibile omise)</sys:String>
+    <sys:String x:Key="s.Main.NotAudio">Fișierele acelea nu au putut fi citite ca audio.</sys:String>
+    <sys:String x:Key="s.Main.NothingNew">Nimic nou de adăugat: cărțile acelea sunt deja în bibliotecă.</sys:String>
+    <sys:String x:Key="s.Main.ImportFailed">Importul a eșuat: {0}</sys:String>
+    <!-- Main window: the book in the deck -->
+    <sys:String x:Key="s.Main.AudioMissing">Fișierele audio ale acestei cărți nu pot fi găsite. S-a deconectat o unitate sau s-a mutat un folder?</sys:String>
+    <sys:String x:Key="s.Main.NarratedBy">Narator: {0}</sys:String>
+    <sys:String x:Key="s.Main.WindowTitleBook">{0} · Taletape</sys:String>
+    <sys:String x:Key="s.Main.WindowTitle">Taletape</sys:String>
+    <sys:String x:Key="s.Main.WelcomeTitle">Bun venit în Taletape</sys:String>
+    <sys:String x:Key="s.Main.PickABookTitle">Alege o carte</sys:String>
+    <sys:String x:Key="s.Main.WelcomeText">Adaugă-ți cărțile audio ca să începi să asculți. Taletape ține minte unde ai rămas în fiecare carte și păstrează totul în propriul folder.</sys:String>
+    <sys:String x:Key="s.Main.PickABookText">Alege o carte din biblioteca din stânga. Dublu clic ca să pornească imediat.</sys:String>
+    <sys:String x:Key="s.Main.TrackIndex">CUPRINS</sys:String>
+    <sys:String x:Key="s.Main.TrackIndexCount">CUPRINS · {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarks">SEMNE</sys:String>
+    <sys:String x:Key="s.Main.CueMarksCount">SEMNE · {0}</sys:String>
+    <sys:String x:Key="s.Main.ChapterSpoken">{0}, începe la {1}, {2}</sys:String>
+    <sys:String x:Key="s.Main.ChapterSpokenPlaying">{0}, începe la {1}, {2}, în redare</sys:String>
+    <!-- Main window: lyric sheet -->
+    <sys:String x:Key="s.Main.LyricSheet">TEXTUL</sys:String>
+    <sys:String x:Key="s.Main.InTheQueue">ÎN COADĂ</sys:String>
+    <sys:String x:Key="s.Main.AddToTheQueue">ADAUGĂ ÎN COADĂ</sys:String>
+    <sys:String x:Key="s.Main.CarryOnWriting">CONTINUĂ SCRISUL</sys:String>
+    <sys:String x:Key="s.Main.WriteTheLyricSheet">SCRIE TEXTUL CĂRȚII</sys:String>
+    <sys:String x:Key="s.Main.WhisperModelMissing">Lipsește modelul Whisper: pune un fișier ggml-*.bin în folderul Models de lângă {0}.</sys:String>
+    <sys:String x:Key="s.Main.WaitingFor">Se așteaptă să se termine „{0}”; câte o carte pe rând.</sys:String>
+    <sys:String x:Key="s.Main.BusyWriting">Se scrie textul pentru „{0}”. Cartea asta poate aștepta în coadă.</sys:String>
+    <sys:String x:Key="s.Main.StoppedPartWay">S-a oprit la jumătatea drumului; continuă de la aceeași pistă.</sys:String>
+    <sys:String x:Key="s.Main.FewMinutesPerBook">Câteva minute pe carte cu o placă video. Între timp poți asculta mai departe.</sys:String>
+    <sys:String x:Key="s.Main.GettingReady">SE PREGĂTEȘTE…</sys:String>
+    <sys:String x:Key="s.Main.TrackOf">PISTA {0} DIN {1}</sys:String>
+    <sys:String x:Key="s.Main.LyricSheetWritten">Textul pentru „{0}” e gata.</sys:String>
+    <sys:String x:Key="s.Main.TranscribeStopped">Oprit. Data viitoare continuă de la aceeași pistă.</sys:String>
+    <sys:String x:Key="s.Main.TranscribeFailed">Nu am putut scrie textul cărții: {0}</sys:String>
+    <!-- Main window: timeline and transport -->
+    <sys:String x:Key="s.Main.WholeBook">Toată cartea</sys:String>
+    <sys:String x:Key="s.Main.ChapterOf">Capitolul {0} din {1}</sys:String>
+    <sys:String x:Key="s.Main.WholeBookLcd">TOATĂ CARTEA</sys:String>
+    <sys:String x:Key="s.Main.ChapterOfLcd">CAPITOLUL {0} DIN {1}</sys:String>
+    <sys:String x:Key="s.Main.BookFinished">CARTE TERMINATĂ</sys:String>
+    <sys:String x:Key="s.Main.BookPercent">CARTE {0:0}%</sys:String>
+    <sys:String x:Key="s.Main.TotalLength">{0} în total</sys:String>
+    <sys:String x:Key="s.Main.TimeLeft">încă {0}</sys:String>
+    <sys:String x:Key="s.Main.TimeLeftAtSpeed">încă {0} la {1}</sys:String>
+    <sys:String x:Key="s.Main.BackTo">Înapoi la {0}</sys:String>
+    <sys:String x:Key="s.Main.LedPlay">REDARE</sys:String>
+    <sys:String x:Key="s.Main.LedStop">STOP</sys:String>
+    <sys:String x:Key="s.Main.SpeedHint">Încă {0} de ascultat la viteza asta. Vocea își păstrează tonul natural.</sys:String>
+    <sys:String x:Key="s.Main.SpeedToast">Viteză {0}</sys:String>
+    <sys:String x:Key="s.Main.VolumeToast">Volum {0:0}%</sys:String>
+    <!-- Main window: sleep timer and cue marks -->
+    <sys:String x:Key="s.Main.SleepMinutes">{0} min</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerSet.One">Temporizator de somn: {0} minut</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerSet.Few">Temporizator de somn: {0} minute</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerSet.Many">Temporizator de somn: {0} de minute</sys:String>
+    <sys:String x:Key="s.Main.WillPauseChapter">Redarea se oprește la sfârșitul acestui capitol</sys:String>
+    <sys:String x:Key="s.Main.WillPauseParagraph">Redarea se oprește când naratorul termină acest paragraf</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerOff">Temporizator de somn oprit</sys:String>
+    <sys:String x:Key="s.Main.SleepTimerEnded">Temporizatorul de somn s-a terminat: redarea e pe pauză. Noapte bună!</sys:String>
+    <sys:String x:Key="s.Main.PausingIn">Pauză în {0}</sys:String>
+    <sys:String x:Key="s.Main.SleepChapterShort">Capitol</sys:String>
+    <sys:String x:Key="s.Main.PausingAtChapterEnd">Pauză la sfârșitul acestui capitol</sys:String>
+    <sys:String x:Key="s.Main.PausingAtParagraphEnd">Pauză la sfârșitul acestui paragraf</sys:String>
+    <sys:String x:Key="s.Main.PauseAutomaticallyAfter">Pune pauză automat după:</sys:String>
+    <sys:String x:Key="s.Main.CueMarkExists">Există deja un semn aici</sys:String>
+    <sys:String x:Key="s.Main.CueMarkAdded">Semn adăugat la {0}</sys:String>
+    <!-- Main window: Settings (About line, keyboard shortcuts) -->
+    <sys:String x:Key="s.Main.About">Taletape {0} · Biblioteca, pozițiile și semnele tale sunt păstrate în {1}.</sys:String>
+    <sys:String x:Key="s.Main.ShortcutPlayPauseKeys">Spațiu</sys:String>
+    <sys:String x:Key="s.Main.ShortcutPlayPause">Redă / pauză</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSkipKeys">Stânga / Dreapta</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSkip">Sari înapoi / înainte</sys:String>
+    <sys:String x:Key="s.Main.ShortcutChapterKeys">Ctrl + Stânga / Dreapta</sys:String>
+    <sys:String x:Key="s.Main.ShortcutChapter">Capitolul anterior / următor</sys:String>
+    <sys:String x:Key="s.Main.ShortcutVolumeKeys">Sus / Jos</sys:String>
+    <sys:String x:Key="s.Main.ShortcutVolume">Volum</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSpeedKeys">[  /  ]</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSpeed">Mai încet / mai repede</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCueKeys">B</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCue">Adaugă un semn</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSentenceKeys">Shift + Stânga / Dreapta</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSentence">Fraza anterioară / următoare</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMuteKeys">M</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMute">Fără sunet</sys:String>
+    <sys:String x:Key="s.Main.ShortcutUndoKeys">Ctrl + Z</sys:String>
+    <sys:String x:Key="s.Main.ShortcutUndo">Anulează ultimul salt</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMiniKeys">Ctrl + M</sys:String>
+    <sys:String x:Key="s.Main.ShortcutMini">Mini casetofon, deasupra celorlalte ferestre</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSearchKeys">Ctrl + F</sys:String>
+    <sys:String x:Key="s.Main.ShortcutSearch">Caută în bibliotecă</sys:String>
+    <sys:String x:Key="s.Main.ShortcutAddKeys">Ctrl + O</sys:String>
+    <sys:String x:Key="s.Main.ShortcutAdd">Adaugă fișiere</sys:String>
+
+    <!-- Lyric sheet, welcome card, diary (MainWindow.Text / Welcome / Shelf) -->
+    <!-- Lyric sheet: search (MainWindow.Text.cs) -->
+    <sys:String x:Key="s.Text.NoSheetOnRack">ÎNCĂ NICIO CARTE DE PE RAFT NU ARE TEXT.</sys:String>
+    <sys:String x:Key="s.Text.NoSheetHere">CARTEA ASTA NU ARE ÎNCĂ TEXT. SCRIE-L ÎNTÂI SAU CAUTĂ ÎN TOATE CĂRȚILE.</sys:String>
+    <sys:String x:Key="s.Text.NotHeardYet">NU APARE ÎN CE AI AUZIT PÂNĂ ACUM.</sys:String>
+    <sys:String x:Key="s.Text.NobodySays">NIMENI NU SPUNE „{0}”.</sys:String>
+    <sys:String x:Key="s.Text.Places.One">{0} LOC</sys:String>
+    <sys:String x:Key="s.Text.Places.Few">{0} LOCURI</sys:String>
+    <sys:String x:Key="s.Text.Places.Many">{0} DE LOCURI</sys:String>
+    <sys:String x:Key="s.Text.PlacesMore">{0}+ LOCURI</sys:String>
+    <sys:String x:Key="s.Text.PlacesInBooks">{0} ÎN {1}</sys:String>
+    <sys:String x:Key="s.Text.Books.One">{0} CARTE</sys:String>
+    <sys:String x:Key="s.Text.Books.Few">{0} CĂRȚI</sys:String>
+    <sys:String x:Key="s.Text.Books.Many">{0} DE CĂRȚI</sys:String>
+    <sys:String x:Key="s.Text.Ahead.One">Încă {0} loc mai încolo, într-o parte pe care n-ai auzit-o încă.</sys:String>
+    <sys:String x:Key="s.Text.Ahead.Few">Încă {0} locuri mai încolo, în părți pe care nu le-ai auzit încă.</sys:String>
+    <sys:String x:Key="s.Text.Ahead.Many">Încă {0} de locuri mai încolo, în părți pe care nu le-ai auzit încă.</sys:String>
+    <!-- Lyric sheet: keys, size, sentence menu, quote clips -->
+    <sys:String x:Key="s.Text.NeedSheet">Tastele pentru fraze au nevoie de textul cărții (fila TEXTUL).</sys:String>
+    <sys:String x:Key="s.Text.TextSize">Mărimea textului {0:0}</sys:String>
+    <sys:String x:Key="s.Text.MenuPlayFrom">Redă de la fraza asta</sys:String>
+    <sys:String x:Key="s.Text.MenuClipSentence">Salvează fraza asta ca clip cu citat</sys:String>
+    <sys:String x:Key="s.Text.MenuClipParagraph">Salvează tot paragraful ca clip cu citat</sys:String>
+    <sys:String x:Key="s.Text.MenuCopy">Copiază textul</sys:String>
+    <sys:String x:Key="s.Text.MenuCueMark">Adaugă un semn aici</sys:String>
+    <sys:String x:Key="s.Text.Quote">„{0}”</sys:String>
+    <sys:String x:Key="s.Text.ClipSource">{0}, la {1}</sys:String>
+    <sys:String x:Key="s.Text.ClipSourceBy">{0} de {1}, la {2}</sys:String>
+    <sys:String x:Key="s.Text.ClipMaking">Se face clipul cu citat…</sys:String>
+    <sys:String x:Key="s.Text.ClipSaved">Clip cu citat salvat: sunet, text și o imagine de trimis.</sys:String>
+    <sys:String x:Key="s.Text.ClipFailed">Nu am putut face clipul: {0}</sys:String>
+    <!-- Lyric sheet: the Whisper model and the queue -->
+    <sys:String x:Key="s.Text.StopDownload">OPREȘTE DESCĂRCAREA</sys:String>
+    <sys:String x:Key="s.Text.DownloadModel">DESCARCĂ MODELUL WHISPER ({0:0} MB)</sys:String>
+    <sys:String x:Key="s.Text.ModelOffer">Textele cărților au nevoie de modelul de vorbire Whisper (licență MIT) de pe huggingface.co/ggerganov/whisper.cpp, salvat în folderul Models al Taletape. Nu se descarcă nimic până nu apeși butonul.</sys:String>
+    <sys:String x:Key="s.Text.ModelDownloading">Se descarcă modelul Whisper… {0:0%} din {1:0} MB. Poți asculta mai departe.</sys:String>
+    <sys:String x:Key="s.Text.ModelReady">Modelul Whisper e gata. Acum poți scrie textele cărților.</sys:String>
+    <sys:String x:Key="s.Text.DownloadStopped">Descărcare oprită.</sys:String>
+    <sys:String x:Key="s.Text.DownloadFailed">Descărcarea a eșuat: {0}</sys:String>
+    <sys:String x:Key="s.Text.ModelMissing">Lipsește modelul Whisper: pune un fișier ggml-*.bin în folderul Models de lângă Taletape.exe.</sys:String>
+    <sys:String x:Key="s.Text.Queued">„{0}” e în coadă: textul se scrie după „{1}”.</sys:String>
+
+    <!-- Welcome back and drift off (MainWindow.Welcome.cs) -->
+    <sys:String x:Key="s.Welcome.Title">BINE AI REVENIT</sys:String>
+    <sys:String x:Key="s.Welcome.DriftTitle">UNDE AI ADORMIT?</sys:String>
+    <sys:String x:Key="s.Welcome.SmartRewind">DERULARE INTELIGENTĂ</sys:String>
+    <sys:String x:Key="s.Welcome.TimerRanOn">TEMPORIZATORUL A MERS MAI DEPARTE</sys:String>
+    <sys:String x:Key="s.Welcome.Away">AI LIPSIT {0}</sys:String>
+    <sys:String x:Key="s.Welcome.Days.One">{0} ZI</sys:String>
+    <sys:String x:Key="s.Welcome.Days.Few">{0} ZILE</sys:String>
+    <sys:String x:Key="s.Welcome.Days.Many">{0} DE ZILE</sys:String>
+    <sys:String x:Key="s.Welcome.Hours.One">{0} ORĂ</sys:String>
+    <sys:String x:Key="s.Welcome.Hours.Few">{0} ORE</sys:String>
+    <sys:String x:Key="s.Welcome.Hours.Many">{0} DE ORE</sys:String>
+    <sys:String x:Key="s.Welcome.Minutes">{0} MIN</sys:String>
+    <sys:String x:Key="s.Welcome.Moment">O CLIPĂ</sys:String>
+    <sys:String x:Key="s.Welcome.Continue">CONTINUĂ</sys:String>
+    <sys:String x:Key="s.Welcome.FromTouch">DE LA {0}, DE UNDE AM LĂSAT-O</sys:String>
+    <sys:String x:Key="s.Welcome.FromTimer">DE LA {0}, UNDE S-A OPRIT TEMPORIZATORUL</sys:String>
+
+    <!-- Odometer and listening diary (MainWindow.Shelf.cs) -->
+    <sys:String x:Key="s.Shelf.Heard">ASCULTAT {0} h {1:00} min</sys:String>
+    <sys:String x:Key="s.Shelf.Diary">JURNAL DE ASCULTARE</sys:String>
+    <sys:String x:Key="s.Shelf.OdometerLabel">KILOMETRAJ  ·  ORE ASCULTATE</sys:String>
+    <sys:String x:Key="s.Shelf.NoStreak">NICIO SERIE ÎNCĂ</sys:String>
+    <sys:String x:Key="s.Shelf.Streak.One">{0} ZI LA RÂND</sys:String>
+    <sys:String x:Key="s.Shelf.Streak.Few">{0} ZILE LA RÂND</sys:String>
+    <sys:String x:Key="s.Shelf.Streak.Many">{0} DE ZILE LA RÂND</sys:String>
+    <sys:String x:Key="s.Shelf.LastTwoWeeks">ULTIMELE DOUĂ SĂPTĂMÂNI</sys:String>
+    <sys:String x:Key="s.Shelf.DayTip">{0:ddd d MMM}: {1}</sys:String>
+    <sys:String x:Key="s.Shelf.TodayWeek">Azi {0}  ·  săptămâna asta {1}</sys:String>
+    <sys:String x:Key="s.Shelf.NothingYet">Nimic încă săptămâna asta. Jurnalul se umple pe măsură ce asculți.</sys:String>
+    <sys:String x:Key="s.Shelf.ThisWeek">SĂPTĂMÂNA ASTA</sys:String>
+    <sys:String x:Key="s.Shelf.RemovedBook">(carte scoasă)</sys:String>
+    <!-- END OF TAPE card -->
+    <sys:String x:Key="s.Shelf.EndOfTape">SFÂRȘITUL BENZII</sys:String>
+    <sys:String x:Key="s.Shelf.HeardIn">ASCULTATĂ ÎN</sys:String>
+    <sys:String x:Key="s.Shelf.BookLength">DURATA CĂRȚII</sys:String>
+    <sys:String x:Key="s.Shelf.OverDays.One">ÎNTR-O SINGURĂ ZI</sys:String>
+    <sys:String x:Key="s.Shelf.OverDays.Few">ÎN {0} ZILE</sys:String>
+    <sys:String x:Key="s.Shelf.OverDays.Many">ÎN {0} DE ZILE</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.One">{0} semn</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Few">{0} semne</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} de semne</sys:String>
+    <sys:String x:Key="s.Shelf.Next">urmează: {0}</sys:String>
+    <sys:String x:Key="s.Shelf.CarryOnWith">CONTINUĂ CU #{0}</sys:String>
+    <sys:String x:Key="s.Shelf.PlayInSeries">REDĂ #{0} DIN SERIE</sys:String>
+    <!-- Find chapters -->
+    <sys:String x:Key="s.Shelf.Chapters.One">{0} capitol</sys:String>
+    <sys:String x:Key="s.Shelf.Chapters.Few">{0} capitole</sys:String>
+    <sys:String x:Key="s.Shelf.Chapters.Many">{0} de capitole</sys:String>
+    <sys:String x:Key="s.Shelf.AlreadyHas">„{0}” are deja {1}.</sys:String>
+    <sys:String x:Key="s.Shelf.FilesMissing">Fișierele audio ale acestei cărți nu pot fi găsite.</sys:String>
+    <sys:String x:Key="s.Shelf.Listening">Caut pauzele dintre capitole…</sys:String>
+    <sys:String x:Key="s.Shelf.ListeningPercent">Caut pauzele dintre capitole… {0:0%}</sys:String>
+    <sys:String x:Key="s.Shelf.ChaptersFailed">Nu am putut căuta capitolele: {0}</sys:String>
+    <sys:String x:Key="s.Shelf.NoBreaks">Nu am găsit pauze clare între capitole în această carte.</sys:String>
+    <sys:String x:Key="s.Shelf.FoundFromSheet">Am găsit {0} în „{1}” din textul cărții.</sys:String>
+    <sys:String x:Key="s.Shelf.FoundFromPauses">Am găsit {0} în „{1}” din pauzele lecturii.</sys:String>
+
+    <!-- Deck, reels, remote, updates, dialogs, services -->
+    <!-- Deck: graphics card chips, rack view key, taskbar preview buttons (MainWindow.Deck.cs) -->
+    <sys:String x:Key="s.Deck.GpuAuto">AUTOMAT</sys:String>
+    <sys:String x:Key="s.Deck.GpuNow">Acum: {0}</sys:String>
+    <sys:String x:Key="s.Deck.GpuNowProcessor">Acum: procesorul (nu s-a găsit nicio placă video)</sys:String>
+    <sys:String x:Key="s.Deck.GpuSeparate">{0}, placă separată, {1:0.#} GB</sys:String>
+    <sys:String x:Key="s.Deck.GpuBuiltIn">{0}, integrată în procesor, {1:0.#} GB</sys:String>
+    <sys:String x:Key="s.Deck.GpuProcessor">PROCESOR</sys:String>
+    <sys:String x:Key="s.Deck.GpuProcessorTip">Cel mai lent, dar merge pe orice PC</sys:String>
+    <sys:String x:Key="s.Deck.ShowAsSpines">Arată raftul cu cotoare</sys:String>
+    <sys:String x:Key="s.Deck.ShowAsCassettes">Arată raftul cu casete</sys:String>
+    <sys:String x:Key="s.Deck.SkipBack">Sari înapoi</sys:String>
+    <sys:String x:Key="s.Deck.Play">Redă</sys:String>
+    <sys:String x:Key="s.Deck.Pause">Pauză</sys:String>
+    <sys:String x:Key="s.Deck.SkipForward">Sari înainte</sys:String>
+
+    <!-- Phone remote and sync (MainWindow.Remote.cs) -->
+    <sys:String x:Key="s.Remote.CantStart">Telecomanda pe telefon nu a putut porni: {0}</sys:String>
+    <sys:String x:Key="s.Remote.NoNetwork">Nu s-a găsit nicio conexiune Wi-Fi sau de rețea.</sys:String>
+    <sys:String x:Key="s.Remote.Pin">PIN {0}</sys:String>
+    <sys:String x:Key="s.Remote.CantUseSyncFolder">Nu pot folosi folderul de sincronizare: {0}</sys:String>
+    <sys:String x:Key="s.Remote.ChooseSyncFolder">Alege un folder la care ajunge fiecare PC (OneDrive, Dropbox, o unitate de rețea)</sys:String>
+    <sys:String x:Key="s.Remote.PickedUp">„{0}”: continuă de unde ai rămas pe {1}, la {2}.</sys:String>
+
+    <!-- Update check (MainWindow.Updates.cs) -->
+    <sys:String x:Key="s.Updates.Looking">Caut o versiune nouă…</sys:String>
+    <sys:String x:Key="s.Updates.CantReach">Nu am putut ajunge la GitHub: {0}</sys:String>
+    <sys:String x:Key="s.Updates.IsOut">A apărut Taletape {0}: deschide Setările ca să actualizezi.</sys:String>
+    <sys:String x:Key="s.Updates.SettingsReady">Setări și comenzi rapide, o versiune nouă e gata</sys:String>
+    <sys:String x:Key="s.Updates.Newest">Ai cea mai nouă versiune ({0}).</sys:String>
+    <sys:String x:Key="s.Updates.UpdateTo">ACTUALIZEAZĂ LA {0}</sys:String>
+    <sys:String x:Key="s.Updates.InstalledInfo">Descarcă programul de instalare de pe GitHub, îl verifică, îl rulează și închide Taletape. Biblioteca rămâne.</sys:String>
+    <sys:String x:Key="s.Updates.PortableInfo">Deschide pagina Releases: descarcă noul zip și copiază folderul Data în el.</sys:String>
+    <sys:String x:Key="s.Updates.Downloading">Se descarcă programul de instalare… {0:0%}</sys:String>
+    <sys:String x:Key="s.Updates.Failed">Actualizarea a eșuat: {0}</sys:String>
+
+    <!-- Crash message (App.xaml.cs); xml:space keeps the line breaks -->
+    <sys:String x:Key="s.App.Name">Taletape</sys:String>
+    <sys:String x:Key="s.App.WentWrong" xml:space="preserve">Ceva n-a mers bine:&#10;&#10;{0}&#10;&#10;Biblioteca ta e în siguranță. Detaliile au fost scrise în Data\error.log.</sys:String>
+
+    <!-- Edit details dialog (EditBookWindow) -->
+    <sys:String x:Key="s.Edit.Title">Editează detaliile</sys:String>
+    <sys:String x:Key="s.Edit.ChooseCover">Alege coperta…</sys:String>
+    <sys:String x:Key="s.Edit.TitleLabel">TITLU</sys:String>
+    <sys:String x:Key="s.Edit.AuthorLabel">AUTOR</sys:String>
+    <sys:String x:Key="s.Edit.NarratorLabel">NARATOR</sys:String>
+    <sys:String x:Key="s.Edit.SeriesLabel">SERIE</sys:String>
+    <sys:String x:Key="s.Edit.Series">Serie</sys:String>
+    <sys:String x:Key="s.Edit.BookNumberLabel">NR. ÎN SERIE</sys:String>
+    <sys:String x:Key="s.Edit.NumberInSeries">Numărul în serie</sys:String>
+    <sys:String x:Key="s.Edit.Info">Modificările se salvează doar în Taletape. Fișierele audio nu sunt modificate.</sys:String>
+    <sys:String x:Key="s.Edit.Cancel">Anulează</sys:String>
+    <sys:String x:Key="s.Edit.Save">Salvează</sys:String>
+    <sys:String x:Key="s.Edit.ChooseCoverTitle">Alege o imagine de copertă</sys:String>
+    <sys:String x:Key="s.Edit.Images">Imagini</sys:String>
+    <sys:String x:Key="s.Edit.CantOpenImage">Imaginea nu a putut fi deschisă.</sys:String>
+
+    <!-- Mini deck (MiniDeck) -->
+    <sys:String x:Key="s.Mini.Title">Mini casetofon Taletape</sys:String>
+    <sys:String x:Key="s.Mini.OpenDeckTip">Deschide casetofonul mare (Ctrl+M)</sys:String>
+    <sys:String x:Key="s.Mini.OpenDeck">Deschide casetofonul mare</sys:String>
+    <sys:String x:Key="s.Mini.SkipBack">Sari înapoi</sys:String>
+    <sys:String x:Key="s.Mini.PlayPauseTip">Redă / pauză</sys:String>
+    <sys:String x:Key="s.Mini.PlayPause">Redă sau pune pauză</sys:String>
+    <sys:String x:Key="s.Mini.SkipForward">Sari înainte</sys:String>
+    <sys:String x:Key="s.Mini.LeftInChapter">-{0} până la sfârșitul capitolului</sys:String>
+
+    <!-- Player errors (Services\PlayerEngine.cs) -->
+    <sys:String x:Key="s.Svc.FlacTooLong">„{0}” e un fișier FLAC mai lung de 2 ore, așa că merge cel mult la viteza 1×.</sys:String>
+    <sys:String x:Key="s.Svc.CantSpeedUp">Nu pot accelera „{0}”: {1}. Merge la 1×.</sys:String>
+    <sys:String x:Key="s.Svc.FileNotFound">fișierul nu a fost găsit</sys:String>
+    <sys:String x:Key="s.Svc.CantOpen">Nu pot deschide „{0}”: {1}</sys:String>
+    <sys:String x:Key="s.Svc.CantPlay">Nu pot reda „{0}”: {1}</sys:String>
+
+    <!-- FLAC decoding (Services\FlacDecoder.cs) -->
+    <sys:String x:Key="s.Svc.FlacChecksum">sunetul decodat nu se potrivește cu suma de control a fișierului</sys:String>
+    <sys:String x:Key="s.Svc.FlacBits">FLAC pe {0} biți nu e acceptat</sys:String>
+    <sys:String x:Key="s.Svc.NotFlac">nu e un fișier FLAC</sys:String>
+
+    <!-- Import, lyric sheets, downloads (Services\Importer.cs, Transcriber.cs, ModelDownload.cs, Updates.cs) -->
+    <sys:String x:Key="s.Svc.Reading">Citesc {0} din {1}: {2}</sys:String>
+    <sys:String x:Key="s.Svc.ModelMissing">Lipsește modelul Whisper: pune un fișier ggml-*.bin în folderul Models de lângă Taletape.exe.</sys:String>
+    <sys:String x:Key="s.Svc.CantReadForTranscription">Windows nu poate citi „{0}” pentru transcriere ({1}).</sys:String>
+    <sys:String x:Key="s.Svc.ChecksumDiffers">fișierul descărcat nu e cel așteptat (suma de control diferă), așa că a fost șters</sys:String>
+    <sys:String x:Key="s.Svc.NoCheckedInstaller">această versiune nu are un program de instalare care poate fi verificat</sys:String>
+
+    <!-- Quote clips (Services\Clips.cs); xml:space keeps the double spaces in the card's header -->
+    <sys:String x:Key="s.Svc.ClipTooShort">clipul e prea scurt</sys:String>
+    <sys:String x:Key="s.Svc.CantConvert">Windows nu poate converti acest fișier ({0})</sys:String>
+    <sys:String x:Key="s.Svc.ClipHeader" xml:space="preserve">TALETAPE  ·  TEXTUL CĂRȚII</sys:String>
+
+    <!-- Phone remote's plain-text replies (Services\PhoneRemote.cs) -->
+    <sys:String x:Key="s.Svc.RemoteNotFound">Nu a fost găsit</sys:String>
+    <sys:String x:Key="s.Svc.RemoteLocked">Blocat după prea multe PIN-uri greșite: oprește și pornește telecomanda pe telefon din Taletape.</sys:String>
+    <sys:String x:Key="s.Svc.RemoteWrongPin">PIN greșit</sys:String>
+</ResourceDictionary>

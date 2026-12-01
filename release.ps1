@@ -1,6 +1,6 @@
-# Makes a release of Povestitor in dist\:
-#   Povestitor-<version>-portable.zip  the program folder (keeps its library next to itself; no install needed)
-#   Povestitor-<version>-setup.exe     an installer, when Inno Setup 6 is installed (per user, no administrator rights)
+# Makes a release of Taletape in dist\:
+#   Taletape-<version>-portable.zip  the program folder (keeps its library next to itself; no install needed)
+#   Taletape-<version>-setup.exe     an installer, when Inno Setup 6 is installed (per user, no administrator rights)
 # Neither contains a library or the Whisper model: the program downloads the model when the listener asks for it.
 #
 # Code signing (so Windows SmartScreen doesn't warn "unknown publisher") needs a code-signing certificate in the
@@ -12,14 +12,14 @@ param([string]$CertificateThumbprint, [string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Version) {
-    [xml]$project = Get-Content (Join-Path $root 'src\Povestitor\Povestitor.csproj')
+    [xml]$project = Get-Content (Join-Path $root 'src\Taletape\Taletape.csproj')
     $Version = ($project.Project.PropertyGroup | Where-Object Version | Select-Object -First 1).Version
 }
 $dist = Join-Path $root 'dist'
-$out = Join-Path $dist 'Povestitor'
+$out = Join-Path $dist 'Taletape'
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-dotnet publish (Join-Path $root 'src\Povestitor\Povestitor.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=none -p:Version=$Version -o $out --nologo -v q
+dotnet publish (Join-Path $root 'src\Taletape\Taletape.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=none -p:Version=$Version -o $out --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') $out
 Copy-Item (Join-Path $root 'Samples') (Join-Path $out 'Samples') -Recurse
@@ -31,18 +31,18 @@ function Sign($file) {
     & $signtool.FullName sign /sha1 $CertificateThumbprint /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $file
     if ($LASTEXITCODE -ne 0) { throw "Signing $file failed." }
 }
-Sign (Join-Path $out 'Povestitor.exe')
+Sign (Join-Path $out 'Taletape.exe')
 
-$zip = Join-Path $dist "Povestitor-$version-portable.zip"
+$zip = Join-Path $dist "Taletape-$version-portable.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $out -DestinationPath $zip
 "Portable: $zip"
 
 $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($iscc) {
-    & $iscc "/DAppVersion=$version" "/DSourceDir=$out" (Join-Path $root 'installer\Povestitor.iss')
+    & $iscc "/DAppVersion=$version" "/DSourceDir=$out" (Join-Path $root 'installer\Taletape.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
-    $setup = Join-Path $dist "Povestitor-$version-setup.exe"
+    $setup = Join-Path $dist "Taletape-$version-setup.exe"
     Sign $setup
     "Installer: $setup"
 } else {

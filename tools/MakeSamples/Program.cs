@@ -11,7 +11,7 @@ using Windows.Media.Transcoding;
 using Windows.Storage;
 
 const string BookTitle = "The Lighthouse Radio";
-const string Author = "Povestitor Sample";
+const string Author = "Taletape Sample";
 const string Narrator = "Windows Speech";
 
 var work = Path.GetFullPath(args.Length > 0 ? args[0] : "work");
