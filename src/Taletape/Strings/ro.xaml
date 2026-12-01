@@ -4,8 +4,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-    <!-- Books and cue marks (Models.cs) -->
-    <sys:String x:Key="s.Book.CueAt">Semn la {0}</sys:String>
+    <!-- Books and bookmarks (Models.cs) -->
+    <sys:String x:Key="s.Book.CueAt">Semn de carte la {0}</sys:String>
     <sys:String x:Key="s.Book.MarkNotFinished">Marchează ca neterminată</sys:String>
     <sys:String x:Key="s.Book.MarkFinished">Marchează ca terminată</sys:String>
     <sys:String x:Key="s.Book.MenuTextDone">Textul cărții e scris</sys:String>
@@ -69,17 +69,17 @@
     <sys:String x:Key="s.Ui.Stop">■ STOP</sys:String>
     <sys:String x:Key="s.Ui.Counter">CONTOR</sys:String>
     <sys:String x:Key="s.Ui.TrackIndex">CUPRINS</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks">SEMNE</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks">SEMNE DE CARTE</sys:String>
     <sys:String x:Key="s.Ui.LyricSheet">TEXTUL</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpotB">Salvează locul acesta (B)</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpot">Salvează locul acesta</sys:String>
-    <sys:String x:Key="s.Ui.CueB">+ SEMN (B)</sys:String>
+    <sys:String x:Key="s.Ui.CueB">+ SEMN DE CARTE (B)</sys:String>
     <sys:String x:Key="s.Ui.Chapters">Capitole</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks2">Semne</sys:String>
-    <sys:String x:Key="s.Ui.JumpToThisCueMark">Sari la acest semn</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks2">Semne de carte</sys:String>
+    <sys:String x:Key="s.Ui.JumpToThisCueMark">Sari la acest semn de carte</sys:String>
     <sys:String x:Key="s.Ui.AddANote">Adaugă o notă…</sys:String>
-    <sys:String x:Key="s.Ui.DeleteCueMark">Șterge semnul</sys:String>
-    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Niciun semn încă.&#x0a;Apasă B sau tasta + SEMN ca să marchezi locul acesta și să adaugi o notă.</sys:String>
+    <sys:String x:Key="s.Ui.DeleteCueMark">Șterge semnul de carte</sys:String>
+    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Niciun semn de carte încă.&#x0a;Apasă B sau tasta + SEMN DE CARTE ca să marchezi locul acesta și să adaugi o notă.</sys:String>
     <sys:String x:Key="s.Ui.ScrollBackToTheSentenceBeing">Derulează înapoi la fraza citită acum și urmărește-o din nou</sys:String>
     <sys:String x:Key="s.Ui.BackToNow">LA FRAZA CURENTĂ</sys:String>
     <sys:String x:Key="s.Ui.PreviousSentenceShiftLeft">Fraza anterioară (Shift+Stânga)</sys:String>
@@ -199,7 +199,7 @@
     <sys:String x:Key="s.Main.NoBooksInView">Nicio carte în această listă.</sys:String>
     <sys:String x:Key="s.Main.FilesNotFound">Fișierele acestei cărți nu pot fi găsite.</sys:String>
     <sys:String x:Key="s.Main.RemoveAsk">Scoți „{0}” din bibliotecă?</sys:String>
-    <sys:String x:Key="s.Main.RemoveNote">Fișierele audio rămân unde sunt. Poziția salvată, semnele și textul acestei cărți vor fi șterse.</sys:String>
+    <sys:String x:Key="s.Main.RemoveNote">Fișierele audio rămân unde sunt. Poziția salvată, semnele de carte și textul acestei cărți vor fi șterse.</sys:String>
     <sys:String x:Key="s.Main.RemoveCaption">Scoate cartea</sys:String>
     <!-- Main window: adding books -->
     <sys:String x:Key="s.Main.AddFilesTitle">Adaugă fișiere cu cărți audio</sys:String>
@@ -228,8 +228,8 @@
     <sys:String x:Key="s.Main.PickABookText">Alege o carte din biblioteca din stânga. Dublu clic ca să pornească imediat.</sys:String>
     <sys:String x:Key="s.Main.TrackIndex">CUPRINS</sys:String>
     <sys:String x:Key="s.Main.TrackIndexCount">CUPRINS · {0}</sys:String>
-    <sys:String x:Key="s.Main.CueMarks">SEMNE</sys:String>
-    <sys:String x:Key="s.Main.CueMarksCount">SEMNE · {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarks">SEMNE DE CARTE</sys:String>
+    <sys:String x:Key="s.Main.CueMarksCount">SEMNE DE CARTE · {0}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpoken">{0}, începe la {1}, {2}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpokenPlaying">{0}, începe la {1}, {2}, în redare</sys:String>
     <!-- Main window: lyric sheet -->
@@ -264,7 +264,7 @@
     <sys:String x:Key="s.Main.SpeedHint">Încă {0} de ascultat la viteza asta. Vocea își păstrează tonul natural.</sys:String>
     <sys:String x:Key="s.Main.SpeedToast">Viteză {0}</sys:String>
     <sys:String x:Key="s.Main.VolumeToast">Volum {0:0}%</sys:String>
-    <!-- Main window: sleep timer and cue marks -->
+    <!-- Main window: sleep timer and bookmarks -->
     <sys:String x:Key="s.Main.SleepMinutes">{0} min</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.One">Temporizator de somn: {0} minut</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.Few">Temporizator de somn: {0} minute</sys:String>
@@ -278,10 +278,10 @@
     <sys:String x:Key="s.Main.PausingAtChapterEnd">Pauză la sfârșitul acestui capitol</sys:String>
     <sys:String x:Key="s.Main.PausingAtParagraphEnd">Pauză la sfârșitul acestui paragraf</sys:String>
     <sys:String x:Key="s.Main.PauseAutomaticallyAfter">Pune pauză automat după:</sys:String>
-    <sys:String x:Key="s.Main.CueMarkExists">Există deja un semn aici</sys:String>
-    <sys:String x:Key="s.Main.CueMarkAdded">Semn adăugat la {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarkExists">Există deja un semn de carte aici</sys:String>
+    <sys:String x:Key="s.Main.CueMarkAdded">Semn de carte adăugat la {0}</sys:String>
     <!-- Main window: Settings (About line, keyboard shortcuts) -->
-    <sys:String x:Key="s.Main.About">Taletape {0} · Biblioteca, pozițiile și semnele tale sunt păstrate în {1}.</sys:String>
+    <sys:String x:Key="s.Main.About">Taletape {0} · Biblioteca, pozițiile și semnele de carte sunt păstrate în {1}.</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPauseKeys">Spațiu</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPause">Redă / pauză</sys:String>
     <sys:String x:Key="s.Main.ShortcutSkipKeys">Stânga / Dreapta</sys:String>
@@ -293,7 +293,7 @@
     <sys:String x:Key="s.Main.ShortcutSpeedKeys">[  /  ]</sys:String>
     <sys:String x:Key="s.Main.ShortcutSpeed">Mai încet / mai repede</sys:String>
     <sys:String x:Key="s.Main.ShortcutCueKeys">B</sys:String>
-    <sys:String x:Key="s.Main.ShortcutCue">Adaugă un semn</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCue">Adaugă un semn de carte</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentenceKeys">Shift + Stânga / Dreapta</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentence">Fraza anterioară / următoare</sys:String>
     <sys:String x:Key="s.Main.ShortcutMuteKeys">M</sys:String>
@@ -331,7 +331,7 @@
     <sys:String x:Key="s.Text.MenuClipSentence">Salvează fraza asta ca clip cu citat</sys:String>
     <sys:String x:Key="s.Text.MenuClipParagraph">Salvează tot paragraful ca clip cu citat</sys:String>
     <sys:String x:Key="s.Text.MenuCopy">Copiază textul</sys:String>
-    <sys:String x:Key="s.Text.MenuCueMark">Adaugă un semn aici</sys:String>
+    <sys:String x:Key="s.Text.MenuCueMark">Adaugă un semn de carte aici</sys:String>
     <sys:String x:Key="s.Text.Quote">„{0}”</sys:String>
     <sys:String x:Key="s.Text.ClipSource">{0}, la {1}</sys:String>
     <sys:String x:Key="s.Text.ClipSourceBy">{0} de {1}, la {2}</sys:String>
@@ -388,9 +388,9 @@
     <sys:String x:Key="s.Shelf.OverDays.One">ÎNTR-O SINGURĂ ZI</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.Few">ÎN {0} ZILE</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.Many">ÎN {0} DE ZILE</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.One">{0} semn</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.Few">{0} semne</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} de semne</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.One">{0} semn de carte</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Few">{0} semne de carte</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} de semne de carte</sys:String>
     <sys:String x:Key="s.Shelf.Next">urmează: {0}</sys:String>
     <sys:String x:Key="s.Shelf.CarryOnWith">CONTINUĂ CU #{0}</sys:String>
     <sys:String x:Key="s.Shelf.PlayInSeries">REDĂ #{0} DIN SERIE</sys:String>

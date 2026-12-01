@@ -807,7 +807,7 @@
                  The waveform's 7 px side margins match the slider head's half width, so the head sits on the bar it plays. -->
             <Grid Grid.Row="4" Margin="0,4,0,0">
                 <local:TapeWave x:Name="TapeWaveView" Height="32" Margin="7,0" Visibility="Collapsed"
-                                Played="{StaticResource Accent}" Ahead="{StaticResource Bg3}"/>
+                                Played="{StaticResource Accent}" Ahead="{StaticResource Bg3}" Mark="{StaticResource Lcd}" MarkEdge="{StaticResource Bg0}"/>
                 <Slider x:Name="SeekSlider" ValueChanged="Seek_ValueChanged" Foreground="{StaticResource Accent}"
                         Thumb.DragStarted="Seek_DragStarted" Thumb.DragCompleted="Seek_DragCompleted"
                         AutomationProperties.Name="{DynamicResource s.Ui.PositionInTheBook}" ToolTip="{DynamicResource s.Ui.ClickOrDragAlongTheTape}">

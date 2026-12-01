@@ -4,8 +4,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-    <!-- Books and cue marks (Models.cs) -->
-    <sys:String x:Key="s.Book.CueAt">Cue mark at {0}</sys:String>
+    <!-- Books and bookmarks (Models.cs) -->
+    <sys:String x:Key="s.Book.CueAt">Bookmark at {0}</sys:String>
     <sys:String x:Key="s.Book.MarkNotFinished">Mark as not finished</sys:String>
     <sys:String x:Key="s.Book.MarkFinished">Mark as finished</sys:String>
     <sys:String x:Key="s.Book.MenuTextDone">Lyric sheet written</sys:String>
@@ -69,17 +69,17 @@
     <sys:String x:Key="s.Ui.Stop">■ STOP</sys:String>
     <sys:String x:Key="s.Ui.Counter">COUNTER</sys:String>
     <sys:String x:Key="s.Ui.TrackIndex">TRACK INDEX</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks">CUE MARKS</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks">BOOKMARKS</sys:String>
     <sys:String x:Key="s.Ui.LyricSheet">LYRIC SHEET</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpotB">Save this spot (B)</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpot">Save this spot</sys:String>
-    <sys:String x:Key="s.Ui.CueB">+ CUE (B)</sys:String>
+    <sys:String x:Key="s.Ui.CueB">+ BOOKMARK (B)</sys:String>
     <sys:String x:Key="s.Ui.Chapters">Chapters</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks2">Cue marks</sys:String>
-    <sys:String x:Key="s.Ui.JumpToThisCueMark">Jump to this cue mark</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks2">Bookmarks</sys:String>
+    <sys:String x:Key="s.Ui.JumpToThisCueMark">Jump to this bookmark</sys:String>
     <sys:String x:Key="s.Ui.AddANote">Add a note…</sys:String>
-    <sys:String x:Key="s.Ui.DeleteCueMark">Delete cue mark</sys:String>
-    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">No cue marks yet.&#x0a;Press B or the + CUE key to mark this spot and add a note.</sys:String>
+    <sys:String x:Key="s.Ui.DeleteCueMark">Delete bookmark</sys:String>
+    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">No bookmarks yet.&#x0a;Press B or the + BOOKMARK key to mark this spot and add a note.</sys:String>
     <sys:String x:Key="s.Ui.ScrollBackToTheSentenceBeing">Scroll back to the sentence being read and follow it again</sys:String>
     <sys:String x:Key="s.Ui.BackToNow">BACK TO NOW</sys:String>
     <sys:String x:Key="s.Ui.PreviousSentenceShiftLeft">Previous sentence (Shift+Left)</sys:String>
@@ -226,8 +226,8 @@
     <sys:String x:Key="s.Main.PickABookText">Choose a book from your library on the left. Double-click to start playing right away.</sys:String>
     <sys:String x:Key="s.Main.TrackIndex">TRACK INDEX</sys:String>
     <sys:String x:Key="s.Main.TrackIndexCount">TRACK INDEX · {0}</sys:String>
-    <sys:String x:Key="s.Main.CueMarks">CUE MARKS</sys:String>
-    <sys:String x:Key="s.Main.CueMarksCount">CUE MARKS · {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarks">BOOKMARKS</sys:String>
+    <sys:String x:Key="s.Main.CueMarksCount">BOOKMARKS · {0}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpoken">{0}, starts at {1}, {2}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpokenPlaying">{0}, starts at {1}, {2}, playing</sys:String>
     <!-- Main window: lyric sheet -->
@@ -262,7 +262,7 @@
     <sys:String x:Key="s.Main.SpeedHint">{0} of listening left at this speed. The pitch of the voice stays natural.</sys:String>
     <sys:String x:Key="s.Main.SpeedToast">Speed {0}</sys:String>
     <sys:String x:Key="s.Main.VolumeToast">Volume {0:0}%</sys:String>
-    <!-- Main window: sleep timer and cue marks -->
+    <!-- Main window: sleep timer and bookmarks -->
     <sys:String x:Key="s.Main.SleepMinutes">{0} min</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.One">Sleep timer set for {0} minute</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.Many">Sleep timer set for {0} minutes</sys:String>
@@ -275,8 +275,8 @@
     <sys:String x:Key="s.Main.PausingAtChapterEnd">Pausing at the end of this chapter</sys:String>
     <sys:String x:Key="s.Main.PausingAtParagraphEnd">Pausing at the end of this paragraph</sys:String>
     <sys:String x:Key="s.Main.PauseAutomaticallyAfter">Pause playback automatically after:</sys:String>
-    <sys:String x:Key="s.Main.CueMarkExists">There is already a cue mark here</sys:String>
-    <sys:String x:Key="s.Main.CueMarkAdded">Cue mark added at {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarkExists">There is already a bookmark here</sys:String>
+    <sys:String x:Key="s.Main.CueMarkAdded">Bookmark added at {0}</sys:String>
     <!-- Main window: Settings (About line, keyboard shortcuts) -->
     <sys:String x:Key="s.Main.About">Taletape {0} · Your library, positions and bookmarks are kept in {1}.</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPauseKeys">Space</sys:String>
@@ -290,7 +290,7 @@
     <sys:String x:Key="s.Main.ShortcutSpeedKeys">[  /  ]</sys:String>
     <sys:String x:Key="s.Main.ShortcutSpeed">Slower / faster</sys:String>
     <sys:String x:Key="s.Main.ShortcutCueKeys">B</sys:String>
-    <sys:String x:Key="s.Main.ShortcutCue">Add a cue mark</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCue">Add a bookmark</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentenceKeys">Shift + Left / Right</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentence">Previous / next sentence</sys:String>
     <sys:String x:Key="s.Main.ShortcutMuteKeys">M</sys:String>
@@ -325,7 +325,7 @@
     <sys:String x:Key="s.Text.MenuClipSentence">Save this sentence as a quote clip</sys:String>
     <sys:String x:Key="s.Text.MenuClipParagraph">Save the whole paragraph as a quote clip</sys:String>
     <sys:String x:Key="s.Text.MenuCopy">Copy the text</sys:String>
-    <sys:String x:Key="s.Text.MenuCueMark">Add a cue mark here</sys:String>
+    <sys:String x:Key="s.Text.MenuCueMark">Add a bookmark here</sys:String>
     <sys:String x:Key="s.Text.Quote">“{0}”</sys:String>
     <sys:String x:Key="s.Text.ClipSource">{0}, at {1}</sys:String>
     <sys:String x:Key="s.Text.ClipSourceBy">{0} by {1}, at {2}</sys:String>
@@ -378,8 +378,8 @@
     <sys:String x:Key="s.Shelf.BookLength">BOOK LENGTH</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.One">IN ONE DAY</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.Many">OVER {0} DAYS</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.One">{0} cue mark</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} cue marks</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.One">{0} bookmark</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} bookmarks</sys:String>
     <sys:String x:Key="s.Shelf.Next">next: {0}</sys:String>
     <sys:String x:Key="s.Shelf.CarryOnWith">CARRY ON WITH #{0}</sys:String>
     <sys:String x:Key="s.Shelf.PlayInSeries">PLAY #{0} IN THE SERIES</sys:String>

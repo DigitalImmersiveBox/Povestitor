@@ -25,7 +25,7 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | **Remembers your place** | The position of every book is saved every few seconds and when you close the app. The tape on the cassette's reels shows how far you are: it winds from the left reel to the right one as the book plays, in the deck and on the rack. Switching books lifts one tape out of the deck and drops the next one in. The deck's cassette label is written by hand in the book's colour, and turns over from side A to side B half way through. The cassette is matte plastic with grip ribs and a ruled paper label. PLAY seats it a little deeper in the deck, the tape runs past the head along its bottom edge, a skip whirrs the reels (backwards for a skip back), and at the end of a book the reels run down and the tape tugs them back. In the rack, pointing at a cassette lifts it. All of this motion is off when Windows animations are off. |
 | **Welcome back** | After a break, a card shows how far smart rewind goes back, the last line you heard (with a lyric sheet), and **REPLAY THE LAST MINUTE**. |
 | **Where did you drift off?** | If the sleep timer ran long after you last touched the app, the card offers both places: where you last touched it, or where the timer stopped. |
-| **End of tape** | When a book runs out, a card shows how long you spent with it and over how many days (from the listening diary), your cue marks, **REPLAY THE LAST MINUTE**, and the next book of its series when it is on the rack. |
+| **End of tape** | When a book runs out, a card shows how long you spent with it and over how many days (from the listening diary), your bookmarks, **REPLAY THE LAST MINUTE**, and the next book of its series when it is on the rack. |
 | **Chapters** | Reads chapter marks inside `.m4b` / `.mp3` files. A folder of files becomes one book with one chapter per file, and names like "001 - Ender's Game" become "Chapter 1". **Find chapters** (right-click a book) adds chapters to one long file: from "Chapter …" headings in its lyric sheet, or from the long pauses in the reading. |
 | **Series** | Series come from the files' tags or titles like "The Two Towers (The Lord of the Rings #2)", or you set them in **Edit details**. When a book ends, the next one of the series is offered. |
 | **Speed** | 0.5× to 3× without changing the pitch of the voice, remembered per book. Windows can't speed up FLAC, so above 1× a FLAC track plays from a WAV copy the program decodes for it (checked against the file's MD5; the newest six are kept in `Data\Cache\Speed`). Single FLAC files over 2 hours stay at 1×. |
@@ -35,11 +35,11 @@ Add your own books with the keys at the top of the tape rack, or drag files and 
 | **Search what was said** | The search box on the lyric sheet finds words in this book, or in **ALL BOOKS**. Places you haven't reached yet stay hidden ("12 more ahead") until you press **SHOW THEM**. |
 | **Sentence keys** | **‹¶ SENT** and **SENT ¶›** (Shift + Left / Right) step back and forward by sentence. |
 | **Quote clips** | Right-click a sentence: save it (or its paragraph) as a quote clip, a sound file, the text and a picture to share, in `Data\Clips`. |
-| **Cue marks** | Save a spot with **B**, add a note. With a lyric sheet, the cue mark keeps the sentence that was being read. |
-| **Waveform** | The tape shows the chapter's (or the whole book's) waveform with the tape head on it: click or drag along it to move. The counter above says which it shows, CHAPTER 2 OF 9 or WHOLE BOOK, and its bottom line is always the book. While a book plays, a level meter on the counter follows its waveform. Short messages ("Cue mark added at 1:40") show on the counter's top line for a few seconds; a long one scrolls through once. Measured once per book in a few seconds, kept in `Data\Waves`. |
+| **Bookmarks** | Save a spot with **B**, add a note. With a lyric sheet, the bookmark keeps the sentence that was being read. Each bookmark shows as a green ribbon on the tape. |
+| **Waveform** | The tape shows the chapter's (or the whole book's) waveform with the tape head on it: click or drag along it to move. The counter above says which it shows, CHAPTER 2 OF 9 or WHOLE BOOK, and its bottom line is always the book. While a book plays, a level meter on the counter follows its waveform. Short messages ("Bookmark added at 1:40") show on the counter's top line for a few seconds; a long one scrolls through once. Measured once per book in a few seconds, kept in `Data\Waves`. |
 | **Even loudness** | Books recorded much louder than usual are turned down to the others (Settings). |
 | **Listening diary** | The odometer under the rack (its digits roll over like a real one): hours listened, the last two weeks as bars, days in a row, and this week's books. |
-| **Mini deck** | Minimise Taletape (or press Ctrl + M, or the key on the counter) and its cassette stays on screen, on top of other windows, its reels turning while the book plays: drag it anywhere, play, pause and skip from it, and its corner key opens the full deck again. The taskbar preview has back, play/pause and forward keys too. |
+| **Mini deck** | Minimise Taletape (or press Ctrl + M, or the key on the counter) and its cassette stays on screen, drawn just like the deck's, on top of other windows, its reels turning while the book plays: drag it anywhere, play, pause and skip from it, and its corner key opens the full deck again. The taskbar preview has back, play/pause and forward keys too. |
 | **Phone remote** | Settings → Phone remote: open the address shown on a phone on the same Wi-Fi and type the PIN. Off until you turn it on; only answers devices on your home network; the first time, Windows asks whether to allow it. |
 | **Sync between PCs** | Settings → Sync between PCs keeps your place in each book the same on your other PCs, through OneDrive (or a folder you choose). Only positions travel. |
 | **Updates** | Settings → Updates: when you turn it on, Taletape asks GitHub's Releases page for the newest version number each time it starts (nothing about you or your books is sent). A new version puts an orange dot on the Settings key and an **UPDATE TO 1.1.x** key in Settings: the installed copy downloads the installer, checks it against the checksum GitHub publishes, runs it and closes; the portable copy opens the Releases page. Off until you turn it on. |
@@ -61,7 +61,7 @@ Audible's copy-protected `.aa` / `.aax` files can't be played and are skipped wi
 | Shift + Left / Right | Previous / next sentence (with a lyric sheet) |
 | Up / Down | Volume |
 | `[` / `]` | Slower / faster |
-| B | Add a cue mark |
+| B | Add a bookmark |
 | M | Mute |
 | Ctrl + M | Mini deck |
 | Ctrl + Z | Undo the last jump |
@@ -74,7 +74,7 @@ Audible's copy-protected `.aa` / `.aax` files can't be played and are skipped wi
 | Folder | Contents |
 |---|---|
 | `app\` | The program (`Taletape.exe` and the .NET runtime it needs; nothing has to be installed). |
-| `app\Data\` | Your library: `library.json` (books, positions, cue marks, settings) and a backup copy, `Covers\`, `Transcripts\` (lyric sheets), `Waves\`, `Clips\`, `diary.json`, `Cache\Speed`. **Back up this folder to keep your progress.** An installed copy keeps it in `%LocalAppData%\Taletape\Data` instead. |
+| `app\Data\` | Your library: `library.json` (books, positions, bookmarks, settings) and a backup copy, `Covers\`, `Transcripts\` (lyric sheets), `Waves\`, `Clips\`, `diary.json`, `Cache\Speed`. **Back up this folder to keep your progress.** An installed copy keeps it in `%LocalAppData%\Taletape\Data` instead. |
 | `app\Models\` | The Whisper model for lyric sheets: `ggml-large-v3-turbo-q5_0.bin` (574 MB, MIT licence). Without it, the lyric sheet offers to download it from huggingface.co/ggerganov/whisper.cpp, only when you press that button; the download is checked against its known SHA-256. |
 | `Samples\` | A short sample book in two forms: one `.m4b` with chapters, and a folder of MP3 chapters. Safe to delete. |
 | `src\Taletape\` | Source code (C#, WPF, .NET 10). `Strings\` holds the words in each language (`en.xaml` and the translations). `Themes\Bobina.xaml` is the look: tape-deck greys, cream labels, LCD green, tape orange; Windows fonts only. |

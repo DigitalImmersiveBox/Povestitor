@@ -4,8 +4,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-    <!-- Books and cue marks (Models.cs) -->
-    <sys:String x:Key="s.Book.CueAt">Marke bei {0}</sys:String>
+    <!-- Books and bookmarks (Models.cs) -->
+    <sys:String x:Key="s.Book.CueAt">Lesezeichen bei {0}</sys:String>
     <sys:String x:Key="s.Book.MarkNotFinished">Als nicht beendet markieren</sys:String>
     <sys:String x:Key="s.Book.MarkFinished">Als beendet markieren</sys:String>
     <sys:String x:Key="s.Book.MenuTextDone">Textblatt geschrieben</sys:String>
@@ -69,17 +69,17 @@
     <sys:String x:Key="s.Ui.Stop">■ STOP</sys:String>
     <sys:String x:Key="s.Ui.Counter">ZÄHLWERK</sys:String>
     <sys:String x:Key="s.Ui.TrackIndex">TITELLISTE</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks">MARKEN</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks">LESEZEICHEN</sys:String>
     <sys:String x:Key="s.Ui.LyricSheet">TEXTBLATT</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpotB">Diese Stelle merken (B)</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpot">Diese Stelle merken</sys:String>
-    <sys:String x:Key="s.Ui.CueB">+ MARKE (B)</sys:String>
+    <sys:String x:Key="s.Ui.CueB">+ LESEZEICHEN (B)</sys:String>
     <sys:String x:Key="s.Ui.Chapters">Kapitel</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks2">Marken</sys:String>
-    <sys:String x:Key="s.Ui.JumpToThisCueMark">Zu dieser Marke springen</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks2">Lesezeichen</sys:String>
+    <sys:String x:Key="s.Ui.JumpToThisCueMark">Zu diesem Lesezeichen springen</sys:String>
     <sys:String x:Key="s.Ui.AddANote">Notiz hinzufügen…</sys:String>
-    <sys:String x:Key="s.Ui.DeleteCueMark">Marke löschen</sys:String>
-    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Noch keine Marken.&#x0a;Drück B oder die Taste + MARKE, um diese Stelle zu markieren und eine Notiz anzufügen.</sys:String>
+    <sys:String x:Key="s.Ui.DeleteCueMark">Lesezeichen löschen</sys:String>
+    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Noch keine Lesezeichen.&#x0a;Drück B oder die Taste + LESEZEICHEN, um diese Stelle zu markieren und eine Notiz anzufügen.</sys:String>
     <sys:String x:Key="s.Ui.ScrollBackToTheSentenceBeing">Zurück zum Satz, der gerade gelesen wird, und ihm wieder folgen</sys:String>
     <sys:String x:Key="s.Ui.BackToNow">ZURÜCK ZUR STELLE</sys:String>
     <sys:String x:Key="s.Ui.PreviousSentenceShiftLeft">Vorheriger Satz (Umschalt+Nach-links)</sys:String>
@@ -198,7 +198,7 @@
     <sys:String x:Key="s.Main.NoBooksInView">Keine Bücher in dieser Ansicht.</sys:String>
     <sys:String x:Key="s.Main.FilesNotFound">Die Dateien zu diesem Buch wurden nicht gefunden.</sys:String>
     <sys:String x:Key="s.Main.RemoveAsk">„{0}“ aus der Bibliothek entfernen?</sys:String>
-    <sys:String x:Key="s.Main.RemoveNote">Deine Audiodateien bleiben, wo sie sind. Die gespeicherte Position, die Marken und das Textblatt dieses Buchs werden gelöscht.</sys:String>
+    <sys:String x:Key="s.Main.RemoveNote">Deine Audiodateien bleiben, wo sie sind. Die gespeicherte Position, die Lesezeichen und das Textblatt dieses Buchs werden gelöscht.</sys:String>
     <sys:String x:Key="s.Main.RemoveCaption">Buch entfernen</sys:String>
     <!-- Main window: adding books -->
     <sys:String x:Key="s.Main.AddFilesTitle">Hörbuchdateien hinzufügen</sys:String>
@@ -226,8 +226,8 @@
     <sys:String x:Key="s.Main.PickABookText">Wähl links ein Buch aus deiner Bibliothek. Mit Doppelklick startet es sofort.</sys:String>
     <sys:String x:Key="s.Main.TrackIndex">TITELLISTE</sys:String>
     <sys:String x:Key="s.Main.TrackIndexCount">TITELLISTE · {0}</sys:String>
-    <sys:String x:Key="s.Main.CueMarks">MARKEN</sys:String>
-    <sys:String x:Key="s.Main.CueMarksCount">MARKEN · {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarks">LESEZEICHEN</sys:String>
+    <sys:String x:Key="s.Main.CueMarksCount">LESEZEICHEN · {0}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpoken">{0}, beginnt bei {1}, {2}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpokenPlaying">{0}, beginnt bei {1}, {2}, läuft</sys:String>
     <!-- Main window: lyric sheet -->
@@ -262,7 +262,7 @@
     <sys:String x:Key="s.Main.SpeedHint">Bei diesem Tempo noch {0} Hörzeit. Die Stimme klingt weiter natürlich.</sys:String>
     <sys:String x:Key="s.Main.SpeedToast">Tempo {0}</sys:String>
     <sys:String x:Key="s.Main.VolumeToast">Lautstärke {0:0} %</sys:String>
-    <!-- Main window: sleep timer and cue marks -->
+    <!-- Main window: sleep timer and bookmarks -->
     <sys:String x:Key="s.Main.SleepMinutes">{0} min</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.One">Einschlaf-Timer auf {0} Minute gestellt</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.Many">Einschlaf-Timer auf {0} Minuten gestellt</sys:String>
@@ -275,10 +275,10 @@
     <sys:String x:Key="s.Main.PausingAtChapterEnd">Pause am Ende dieses Kapitels</sys:String>
     <sys:String x:Key="s.Main.PausingAtParagraphEnd">Pause am Ende dieses Absatzes</sys:String>
     <sys:String x:Key="s.Main.PauseAutomaticallyAfter">Wiedergabe automatisch pausieren nach:</sys:String>
-    <sys:String x:Key="s.Main.CueMarkExists">Hier gibt es schon eine Marke</sys:String>
-    <sys:String x:Key="s.Main.CueMarkAdded">Marke bei {0} gesetzt</sys:String>
+    <sys:String x:Key="s.Main.CueMarkExists">Hier gibt es schon ein Lesezeichen</sys:String>
+    <sys:String x:Key="s.Main.CueMarkAdded">Lesezeichen bei {0} gesetzt</sys:String>
     <!-- Main window: Settings (About line, keyboard shortcuts) -->
-    <sys:String x:Key="s.Main.About">Taletape {0} · Deine Bibliothek, Positionen und Marken liegen in {1}.</sys:String>
+    <sys:String x:Key="s.Main.About">Taletape {0} · Deine Bibliothek, Positionen und Lesezeichen liegen in {1}.</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPauseKeys">Leertaste</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPause">Wiedergabe / Pause</sys:String>
     <sys:String x:Key="s.Main.ShortcutSkipKeys">Nach-links / Nach-rechts</sys:String>
@@ -290,7 +290,7 @@
     <sys:String x:Key="s.Main.ShortcutSpeedKeys">[  /  ]</sys:String>
     <sys:String x:Key="s.Main.ShortcutSpeed">Langsamer / schneller</sys:String>
     <sys:String x:Key="s.Main.ShortcutCueKeys">B</sys:String>
-    <sys:String x:Key="s.Main.ShortcutCue">Marke setzen</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCue">Lesezeichen setzen</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentenceKeys">Umschalt + Nach-links / Nach-rechts</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentence">Vorheriger / nächster Satz</sys:String>
     <sys:String x:Key="s.Main.ShortcutMuteKeys">M</sys:String>
@@ -325,7 +325,7 @@
     <sys:String x:Key="s.Text.MenuClipSentence">Diesen Satz als Zitat-Clip speichern</sys:String>
     <sys:String x:Key="s.Text.MenuClipParagraph">Den ganzen Absatz als Zitat-Clip speichern</sys:String>
     <sys:String x:Key="s.Text.MenuCopy">Text kopieren</sys:String>
-    <sys:String x:Key="s.Text.MenuCueMark">Hier eine Marke setzen</sys:String>
+    <sys:String x:Key="s.Text.MenuCueMark">Hier ein Lesezeichen setzen</sys:String>
     <sys:String x:Key="s.Text.Quote">„{0}“</sys:String>
     <sys:String x:Key="s.Text.ClipSource">{0}, bei {1}</sys:String>
     <sys:String x:Key="s.Text.ClipSourceBy">{0} von {1}, bei {2}</sys:String>
@@ -378,8 +378,8 @@
     <sys:String x:Key="s.Shelf.BookLength">BUCHLÄNGE</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.One">AN EINEM TAG</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.Many">IN {0} TAGEN</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.One">{0} Marke</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} Marken</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.One">{0} Lesezeichen</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} Lesezeichen</sys:String>
     <sys:String x:Key="s.Shelf.Next">als Nächstes: {0}</sys:String>
     <sys:String x:Key="s.Shelf.CarryOnWith">WEITER MIT #{0}</sys:String>
     <sys:String x:Key="s.Shelf.PlayInSeries">#{0} DER SERIE SPIELEN</sys:String>

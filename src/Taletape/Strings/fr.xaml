@@ -4,8 +4,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-    <!-- Books and cue marks (Models.cs) -->
-    <sys:String x:Key="s.Book.CueAt">Repère à {0}</sys:String>
+    <!-- Books and bookmarks (Models.cs) -->
+    <sys:String x:Key="s.Book.CueAt">Signet à {0}</sys:String>
     <sys:String x:Key="s.Book.MarkNotFinished">Marquer comme non terminé</sys:String>
     <sys:String x:Key="s.Book.MarkFinished">Marquer comme terminé</sys:String>
     <sys:String x:Key="s.Book.MenuTextDone">Transcription écrite</sys:String>
@@ -69,17 +69,17 @@
     <sys:String x:Key="s.Ui.Stop">■ STOP</sys:String>
     <sys:String x:Key="s.Ui.Counter">COMPTEUR</sys:String>
     <sys:String x:Key="s.Ui.TrackIndex">INDEX DES PISTES</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks">REPÈRES</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks">SIGNETS</sys:String>
     <sys:String x:Key="s.Ui.LyricSheet">TRANSCRIPTION</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpotB">Garder cet endroit (B)</sys:String>
     <sys:String x:Key="s.Ui.SaveThisSpot">Garder cet endroit</sys:String>
-    <sys:String x:Key="s.Ui.CueB">+ REPÈRE (B)</sys:String>
+    <sys:String x:Key="s.Ui.CueB">+ SIGNET (B)</sys:String>
     <sys:String x:Key="s.Ui.Chapters">Chapitres</sys:String>
-    <sys:String x:Key="s.Ui.CueMarks2">Repères</sys:String>
-    <sys:String x:Key="s.Ui.JumpToThisCueMark">Aller à ce repère</sys:String>
+    <sys:String x:Key="s.Ui.CueMarks2">Signets</sys:String>
+    <sys:String x:Key="s.Ui.JumpToThisCueMark">Aller à ce signet</sys:String>
     <sys:String x:Key="s.Ui.AddANote">Ajouter une note…</sys:String>
-    <sys:String x:Key="s.Ui.DeleteCueMark">Supprimer le repère</sys:String>
-    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Aucun repère pour l'instant.&#x0a;Appuie sur B ou sur la touche + REPÈRE pour marquer cet endroit et ajouter une note.</sys:String>
+    <sys:String x:Key="s.Ui.DeleteCueMark">Supprimer le signet</sys:String>
+    <sys:String x:Key="s.Ui.NoCueMarksYetPressB" xml:space="preserve">Aucun signet pour l'instant.&#x0a;Appuie sur B ou sur la touche + SIGNET pour marquer cet endroit et ajouter une note.</sys:String>
     <sys:String x:Key="s.Ui.ScrollBackToTheSentenceBeing">Revenir à la phrase en cours de lecture et la suivre à nouveau</sys:String>
     <sys:String x:Key="s.Ui.BackToNow">SUIVRE LA LECTURE</sys:String>
     <sys:String x:Key="s.Ui.PreviousSentenceShiftLeft">Phrase précédente (Maj+Gauche)</sys:String>
@@ -198,7 +198,7 @@
     <sys:String x:Key="s.Main.NoBooksInView">Aucun livre dans cette vue.</sys:String>
     <sys:String x:Key="s.Main.FilesNotFound">Les fichiers de ce livre sont introuvables.</sys:String>
     <sys:String x:Key="s.Main.RemoveAsk">Retirer « {0} » de la bibliothèque ?</sys:String>
-    <sys:String x:Key="s.Main.RemoveNote">Tes fichiers audio restent où ils sont. La position enregistrée, les repères et la transcription de ce livre seront supprimés.</sys:String>
+    <sys:String x:Key="s.Main.RemoveNote">Tes fichiers audio restent où ils sont. La position enregistrée, les signets et la transcription de ce livre seront supprimés.</sys:String>
     <sys:String x:Key="s.Main.RemoveCaption">Retirer le livre</sys:String>
     <!-- Main window: adding books -->
     <sys:String x:Key="s.Main.AddFilesTitle">Ajouter des fichiers de livres audio</sys:String>
@@ -226,8 +226,8 @@
     <sys:String x:Key="s.Main.PickABookText">Choisis un livre dans ta bibliothèque, à gauche. Double-clique pour lancer la lecture tout de suite.</sys:String>
     <sys:String x:Key="s.Main.TrackIndex">INDEX DES PISTES</sys:String>
     <sys:String x:Key="s.Main.TrackIndexCount">INDEX DES PISTES · {0}</sys:String>
-    <sys:String x:Key="s.Main.CueMarks">REPÈRES</sys:String>
-    <sys:String x:Key="s.Main.CueMarksCount">REPÈRES · {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarks">SIGNETS</sys:String>
+    <sys:String x:Key="s.Main.CueMarksCount">SIGNETS · {0}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpoken">{0}, commence à {1}, {2}</sys:String>
     <sys:String x:Key="s.Main.ChapterSpokenPlaying">{0}, commence à {1}, {2}, en lecture</sys:String>
     <!-- Main window: lyric sheet -->
@@ -262,7 +262,7 @@
     <sys:String x:Key="s.Main.SpeedHint">Il reste {0} d'écoute à cette vitesse. La voix garde un ton naturel.</sys:String>
     <sys:String x:Key="s.Main.SpeedToast">Vitesse {0}</sys:String>
     <sys:String x:Key="s.Main.VolumeToast">Volume {0:0} %</sys:String>
-    <!-- Main window: sleep timer and cue marks -->
+    <!-- Main window: sleep timer and bookmarks -->
     <sys:String x:Key="s.Main.SleepMinutes">{0} min</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.One">Minuterie de sommeil réglée sur {0} minute</sys:String>
     <sys:String x:Key="s.Main.SleepTimerSet.Many">Minuterie de sommeil réglée sur {0} minutes</sys:String>
@@ -275,10 +275,10 @@
     <sys:String x:Key="s.Main.PausingAtChapterEnd">Pause à la fin de ce chapitre</sys:String>
     <sys:String x:Key="s.Main.PausingAtParagraphEnd">Pause à la fin de ce paragraphe</sys:String>
     <sys:String x:Key="s.Main.PauseAutomaticallyAfter">Mettre la lecture en pause automatiquement après :</sys:String>
-    <sys:String x:Key="s.Main.CueMarkExists">Il y a déjà un repère ici</sys:String>
-    <sys:String x:Key="s.Main.CueMarkAdded">Repère ajouté à {0}</sys:String>
+    <sys:String x:Key="s.Main.CueMarkExists">Il y a déjà un signet ici</sys:String>
+    <sys:String x:Key="s.Main.CueMarkAdded">Signet ajouté à {0}</sys:String>
     <!-- Main window: Settings (About line, keyboard shortcuts) -->
-    <sys:String x:Key="s.Main.About">Taletape {0} · Ta bibliothèque, tes positions et tes repères sont gardés dans {1}.</sys:String>
+    <sys:String x:Key="s.Main.About">Taletape {0} · Ta bibliothèque, tes positions et tes signets sont gardés dans {1}.</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPauseKeys">Espace</sys:String>
     <sys:String x:Key="s.Main.ShortcutPlayPause">Lecture / pause</sys:String>
     <sys:String x:Key="s.Main.ShortcutSkipKeys">Gauche / Droite</sys:String>
@@ -290,7 +290,7 @@
     <sys:String x:Key="s.Main.ShortcutSpeedKeys">[  /  ]</sys:String>
     <sys:String x:Key="s.Main.ShortcutSpeed">Plus lent / plus rapide</sys:String>
     <sys:String x:Key="s.Main.ShortcutCueKeys">B</sys:String>
-    <sys:String x:Key="s.Main.ShortcutCue">Ajouter un repère</sys:String>
+    <sys:String x:Key="s.Main.ShortcutCue">Ajouter un signet</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentenceKeys">Maj + Gauche / Droite</sys:String>
     <sys:String x:Key="s.Main.ShortcutSentence">Phrase précédente / suivante</sys:String>
     <sys:String x:Key="s.Main.ShortcutMuteKeys">M</sys:String>
@@ -325,7 +325,7 @@
     <sys:String x:Key="s.Text.MenuClipSentence">Enregistrer cette phrase comme extrait</sys:String>
     <sys:String x:Key="s.Text.MenuClipParagraph">Enregistrer tout le paragraphe comme extrait</sys:String>
     <sys:String x:Key="s.Text.MenuCopy">Copier le texte</sys:String>
-    <sys:String x:Key="s.Text.MenuCueMark">Ajouter un repère ici</sys:String>
+    <sys:String x:Key="s.Text.MenuCueMark">Ajouter un signet ici</sys:String>
     <sys:String x:Key="s.Text.Quote">« {0} »</sys:String>
     <sys:String x:Key="s.Text.ClipSource">{0}, à {1}</sys:String>
     <sys:String x:Key="s.Text.ClipSourceBy">{0} de {1}, à {2}</sys:String>
@@ -378,8 +378,8 @@
     <sys:String x:Key="s.Shelf.BookLength">DURÉE DU LIVRE</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.One">EN UN JOUR</sys:String>
     <sys:String x:Key="s.Shelf.OverDays.Many">SUR {0} JOURS</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.One">{0} repère</sys:String>
-    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} repères</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.One">{0} signet</sys:String>
+    <sys:String x:Key="s.Shelf.CueMarks.Many">{0} signets</sys:String>
     <sys:String x:Key="s.Shelf.Next">ensuite : {0}</sys:String>
     <sys:String x:Key="s.Shelf.CarryOnWith">PASSER AU TOME {0}</sys:String>
     <sys:String x:Key="s.Shelf.PlayInSeries">LIRE LE TOME {0} DE LA SÉRIE</sys:String>

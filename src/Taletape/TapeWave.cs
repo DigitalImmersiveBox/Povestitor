@@ -1,9 +1,10 @@
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Media;
 
 namespace Taletape;
 
-/// <summary>The book's waveform drawn along the tape: what has played in tape orange, what is to come in grey.</summary>
+/// <summary>The book's waveform drawn along the tape: what has played in tape orange, what is to come in grey, and a ribbon at each bookmark.</summary>
 public sealed class TapeWave : FrameworkElement
 {
     private byte[]? _peaks;
@@ -11,6 +12,28 @@ public sealed class TapeWave : FrameworkElement
 
     public Brush Played { get; set; } = Brushes.Orange;
     public Brush Ahead { get; set; } = Brushes.Gray;
+    public Brush Mark { get; set; } = Brushes.LightGreen;
+    public Brush MarkEdge { get; set; } = Brushes.Black;
+
+    // A bookmark's ribbon: 10 wide, 15 tall, notched at the bottom; drawn with its top on the tape's top edge.
+    private static readonly Geometry Ribbon = Geometry.Parse("M-5,0 L5,0 L5,15 L0,11 L-5,15 Z");
+
+    private IReadOnlyList<Bookmark>? _marks;
+
+    /// <summary>The book's bookmarks; the tape redraws when one is added or deleted.</summary>
+    public IReadOnlyList<Bookmark>? Marks
+    {
+        get => _marks;
+        set
+        {
+            if (_marks is INotifyCollectionChanged old) old.CollectionChanged -= MarksChanged;
+            _marks = value;
+            if (_marks is INotifyCollectionChanged now) now.CollectionChanged += MarksChanged;
+            InvalidateVisual();
+        }
+    }
+
+    private void MarksChanged(object? sender, NotifyCollectionChangedEventArgs e) => InvalidateVisual();
 
     public void SetPeaks(byte[]? peaks, double perSecond)
     {
@@ -60,6 +83,17 @@ public sealed class TapeWave : FrameworkElement
             var x = i * (bar + gap);
             var played = _start + (i + 0.5) * span <= _position;
             dc.DrawRoundedRectangle(played ? Played : Ahead, null, new Rect(x, middle - height / 2, bar, height), 1, 1);
+        }
+
+        if (_marks == null) return;
+        var edge = new Pen(MarkEdge, 1.5);
+        foreach (var mark in _marks)
+        {
+            if (mark.Position < _start || mark.Position > _end) continue;
+            var at = Math.Round((mark.Position - _start) / (_end - _start) * ActualWidth);
+            dc.PushTransform(new TranslateTransform(at, 0.5));
+            dc.DrawGeometry(Mark, edge, Ribbon);
+            dc.Pop();
         }
     }
 }

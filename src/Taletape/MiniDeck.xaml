@@ -6,67 +6,77 @@
         Topmost="True" ShowInTaskbar="False" Foreground="{StaticResource Ink}"
         FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True"
         MouseLeftButtonDown="Window_MouseLeftButtonDown" Icon="/Assets/taletape.ico">
-    <!-- The deck's cassette, left on screen while the deck is minimised: drag it anywhere. DataContext is the book. -->
-    <Border Background="{StaticResource Cream}" CornerRadius="10" Padding="9,8,9,9">
+    <!-- The deck's cassette in its tape well, left on screen while the deck is minimised: drag it anywhere. DataContext is the book. -->
+    <Border Background="{StaticResource Well}" CornerRadius="10" Padding="8">
         <StackPanel>
-            <!-- The label: the cover printed on it, title and chapter, and the key back to the full deck -->
-            <Border Background="White" CornerRadius="3" Padding="5,0,2,4">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="{Binding PlaceholderBrush}" Height="5" Margin="-5,0,-2,4" CornerRadius="3,3,0,0"/>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Click="Expand_Click" ToolTip="{DynamicResource s.Mini.OpenDeckTip}"
-                            AutomationProperties.Name="{DynamicResource s.Mini.OpenDeck}" VerticalAlignment="Center" Padding="6,4">
-                        <TextBlock Text="&#xE740;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource InkDim}"/>
-                    </Button>
-                    <Grid DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,6,0">
-                        <Border Background="{Binding PlaceholderBrush}" CornerRadius="2">
-                            <TextBlock Text="{Binding Initial}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource Text}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <Border CornerRadius="2">
-                            <Border.Background>
-                                <ImageBrush ImageSource="{Binding CoverThumb, IsAsync=True}" Stretch="UniformToFill"/>
-                            </Border.Background>
-                        </Border>
-                    </Grid>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource Mono}" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="ChapterText" Style="{StaticResource Mono}" FontSize="9" Foreground="{StaticResource InkDim}"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
-            <!-- The tape window: the reels show how far the book has played, the time is the chapter's -->
-            <!-- The reels are the deck's (MainWindow.xaml), scaled from 58 to 26 so the book's reel sizes fit -->
-            <Border Background="{StaticResource Ink}" CornerRadius="21" Height="42" Margin="16,7,16,0">
-                <Grid>
-                    <Viewbox Width="36" Height="36" HorizontalAlignment="Left" Margin="4,0,0,0">
-                        <Grid Width="26" Height="26" RenderTransformOrigin="0.5,0.5">
+            <Grid>
+                <!-- The deck's cassette (MainWindow.xaml), drawn the same: grain, ruled label, stripe, hand-written title, side, reels -->
+                <Viewbox>
+                    <Canvas Width="320" Height="200">
+                        <Rectangle Canvas.Left="2" Canvas.Top="2" Width="316" Height="196" RadiusX="12" RadiusY="12" Fill="{StaticResource Cream}"/>
+                        <Rectangle x:Name="ShellGrain" Canvas.Left="2" Canvas.Top="2" Width="316" Height="196" RadiusX="12" RadiusY="12"/>
+                        <Rectangle Canvas.Left="2.5" Canvas.Top="2.5" Width="315" Height="195" RadiusX="11.5" RadiusY="11.5" Stroke="{StaticResource ShellEdge}" StrokeThickness="1"/>
+                        <Rectangle Canvas.Left="4" Canvas.Top="4" Width="312" Height="192" RadiusX="10" RadiusY="10" Stroke="{StaticResource ShellShine}" StrokeThickness="1.2" Opacity="0.8"/>
+                        <Rectangle Canvas.Left="10" Canvas.Top="96" Width="44" Height="56" RadiusX="3" RadiusY="3" Fill="{StaticResource ShellRibs}"/>
+                        <Rectangle Canvas.Left="266" Canvas.Top="96" Width="44" Height="56" RadiusX="3" RadiusY="3" Fill="{StaticResource ShellRibs}"/>
+                        <Ellipse Canvas.Left="12" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
+                        <Ellipse Canvas.Left="300" Canvas.Top="12" Width="8" Height="8" Fill="#B9B3A4"/>
+                        <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4" Fill="White"/>
+                        <Rectangle x:Name="LabelGrain" Canvas.Left="26" Canvas.Top="14" Width="268" Height="66" RadiusX="4" RadiusY="4"/>
+                        <Line X1="34" Y1="55" X2="258" Y2="55" Stroke="{StaticResource LabelRule}" StrokeThickness="0.8"/>
+                        <Line X1="34" Y1="75" X2="258" Y2="75" Stroke="{StaticResource LabelRule}" StrokeThickness="0.8"/>
+                        <Rectangle Canvas.Left="26" Canvas.Top="14" Width="268" Height="12" Fill="{Binding PlaceholderBrush}"/>
+                        <TextBlock Canvas.Left="36" Canvas.Top="33" Width="226" Text="{Binding Title}" FontFamily="{StaticResource HandFont}"
+                                   FontSize="21" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <RotateTransform Angle="-1.2"/>
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock Canvas.Left="38" Canvas.Top="58" Width="222" Text="{Binding AuthorLine}" FontFamily="{StaticResource HandFont}"
+                                   FontSize="14" Foreground="{StaticResource InkDim}" TextTrimming="CharacterEllipsis" RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <RotateTransform Angle="-0.6"/>
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="SideText" Canvas.Left="268" Canvas.Top="42" Text="A" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Accent}"/>
+                        <Rectangle Canvas.Left="62" Canvas.Top="92" Width="196" Height="64" RadiusX="32" RadiusY="32" Fill="{StaticResource Ink}"/>
+                        <Grid Canvas.Left="75" Canvas.Top="95" Width="58" Height="58" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform>
                                 <RotateTransform x:Name="ReelLeft"/>
                             </Grid.RenderTransform>
-                            <Ellipse Width="{Binding SupplyReel}" Height="{Binding SupplyReel}" Fill="{StaticResource Tape}"/>
-                            <Ellipse Width="10.8" Height="10.8" Fill="{StaticResource Cream}"/>
-                            <Path Data="M13,8.1 L13,10.3 M17.3,15.5 L15.2,14.3 M8.7,15.5 L10.8,14.3" Stroke="{StaticResource Ink}" StrokeThickness="1.35"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Ellipse x:Name="TapeLeft" Width="58" Height="58" Fill="{StaticResource Tape}"/>
+                            <Ellipse Width="{Binding Width, ElementName=TapeLeft}" Height="{Binding Width, ElementName=TapeLeft}" Stroke="{StaticResource TapeSpeck}"
+                                     StrokeThickness="0.7" StrokeDashArray="1.4 7" Opacity="0.7"/>
+                            <Ellipse Width="24" Height="24" Fill="{StaticResource Cream}"/>
+                            <Path Data="M29,18 L29,23 M38.5,34.5 L34,32 M19.5,34.5 L24,32" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Grid>
-                    </Viewbox>
-                    <Viewbox Width="36" Height="36" HorizontalAlignment="Right" Margin="0,0,4,0">
-                        <Grid Width="26" Height="26" RenderTransformOrigin="0.5,0.5">
+                        <Grid Canvas.Left="187" Canvas.Top="95" Width="58" Height="58" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform>
                                 <RotateTransform x:Name="ReelRight"/>
                             </Grid.RenderTransform>
-                            <Ellipse Width="{Binding TakeUpReel}" Height="{Binding TakeUpReel}" Fill="{StaticResource Tape}"/>
-                            <Ellipse Width="10.8" Height="10.8" Fill="{StaticResource Cream}"/>
-                            <Path Data="M13,8.1 L13,10.3 M17.3,15.5 L15.2,14.3 M8.7,15.5 L10.8,14.3" Stroke="{StaticResource Ink}" StrokeThickness="1.35"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Ellipse x:Name="TapeRight" Width="28" Height="28" Fill="{StaticResource Tape}"/>
+                            <Ellipse Width="{Binding Width, ElementName=TapeRight}" Height="{Binding Width, ElementName=TapeRight}" Stroke="{StaticResource TapeSpeck}"
+                                     StrokeThickness="0.7" StrokeDashArray="1.4 7" Opacity="0.7"/>
+                            <Ellipse Width="24" Height="24" Fill="{StaticResource Cream}"/>
+                            <Path Data="M29,18 L29,23 M38.5,34.5 L34,32 M19.5,34.5 L24,32" Stroke="{StaticResource Ink}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Grid>
-                    </Viewbox>
-                    <TextBlock x:Name="TimeText" Style="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Lcd}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-            </Border>
+                        <!-- The chapter's time, between the reels -->
+                        <TextBlock x:Name="TimeText" Canvas.Left="125" Canvas.Top="111" Width="70" TextAlignment="Center" Style="{StaticResource Mono}"
+                                   FontSize="15" Foreground="{StaticResource Lcd}"/>
+                        <Path Data="M76,198 L90,172 L230,172 L244,198 Z" Fill="#CFC9BA"/>
+                        <Line X1="82" Y1="195" X2="238" Y2="195" Stroke="{StaticResource Tape}" StrokeThickness="3"/>
+                        <Line x:Name="TapeRunning" X1="82" Y1="195" X2="238" Y2="195" Stroke="{StaticResource TapeRun}" StrokeThickness="3" StrokeDashArray="0.67 3"/>
+                        <Ellipse Canvas.Left="115" Canvas.Top="181" Width="10" Height="10" Fill="{StaticResource Ink}"/>
+                        <Ellipse Canvas.Left="195" Canvas.Top="181" Width="10" Height="10" Fill="{StaticResource Ink}"/>
+                    </Canvas>
+                </Viewbox>
+                <!-- Back to the full deck, over the top right screw -->
+                <Button Style="{StaticResource FlatButton}" Click="Expand_Click" ToolTip="{DynamicResource s.Mini.OpenDeckTip}"
+                        AutomationProperties.Name="{DynamicResource s.Mini.OpenDeck}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Padding="4" Margin="0,1,1,0">
+                    <TextBlock Text="&#xE740;" Style="{StaticResource Icon}" FontSize="10" Foreground="{StaticResource InkDim}"/>
+                </Button>
+            </Grid>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                 <Button Style="{StaticResource KeyButton}" Width="40" Height="34" Padding="0" Click="Back_Click" ToolTip="{DynamicResource s.Mini.SkipBack}"

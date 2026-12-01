@@ -40,8 +40,8 @@ public partial class MainWindow
     /// While playing (<paramref name="turnOver"/>) the label flips over to the new side instead of just changing.</summary>
     private void ShowReels(double progress, bool turnOver = false)
     {
-        TapeLeft.Width = TapeLeft.Height = Math.Round(2 * Tape.PackRadius(1 - progress, ReelEmpty, ReelFull), 1);
-        TapeRight.Width = TapeRight.Height = Math.Round(2 * Tape.PackRadius(progress, ReelEmpty, ReelFull), 1);
+        TapeLeft.Width = TapeLeft.Height = ReelSize(1 - progress);
+        TapeRight.Width = TapeRight.Height = ReelSize(progress);
         var side = progress < 0.5 ? "A" : "B";
         if (side == _side) return;
         _side = side;
@@ -61,6 +61,9 @@ public partial class MainWindow
         };
         SideFlip.BeginAnimation(ScaleTransform.ScaleXProperty, away);
     }
+
+    /// <summary>The tape pack's diameter on a reel holding this fraction of the tape (also the mini deck's).</summary>
+    internal static double ReelSize(double fraction) => Math.Round(2 * Tape.PackRadius(fraction, ReelEmpty, ReelFull), 1);
 
     /// <summary>Skipping whirrs the reels fast for a moment, backwards for a skip back.</summary>
     private void Whirr(double seconds)
@@ -106,10 +109,14 @@ public partial class MainWindow
     /// <summary>Matte grain on the cassette's plastic and paper grain on its label: speckle tiles, the same every time (fixed seeds).</summary>
     private void GrainTape()
     {
-        ShellGrain.Fill = Speckle((Color)FindResource("GrainInk"), 0.1, 7, new Rect(0, 0, 64, 64));
-        // Stretched along the label, so the specks read as paper fibres.
-        LabelGrain.Fill = Speckle((Color)FindResource("PaperInk"), 0.14, 11, new Rect(0, 0, 96, 20));
+        ShellGrain.Fill = ShellGrainBrush;
+        LabelGrain.Fill = LabelGrainBrush;
     }
+
+    // Shared with the mini deck, so both cassettes are the same plastic and paper.
+    internal static readonly ImageBrush ShellGrainBrush = Speckle((Color)Application.Current.FindResource("GrainInk"), 0.1, 7, new Rect(0, 0, 64, 64));
+    // Stretched along the label, so the specks read as paper fibres.
+    internal static readonly ImageBrush LabelGrainBrush = Speckle((Color)Application.Current.FindResource("PaperInk"), 0.14, 11, new Rect(0, 0, 96, 20));
 
     private static ImageBrush Speckle(Color ink, double strength, int seed, Rect tile)
     {
@@ -206,7 +213,7 @@ public partial class MainWindow
         ReelRight.Angle = (ReelRight.Angle + run / (TapeRight.Width / 2)) % 360;
         // The tape across the head opening moves as fast as the tape on the reels (dashes are in units of its thickness, 3).
         TapeRunning.StrokeDashOffset = (TapeRunning.StrokeDashOffset - run * Math.PI / 180 / 3) % 3.67;   // one dash and gap
-        _mini?.TurnReels(ReelLeft.Angle, ReelRight.Angle);
+        _mini?.TurnReels(ReelLeft.Angle, ReelRight.Angle, TapeRunning.StrokeDashOffset);
         ShowLevel(seconds, playing);
     }
 

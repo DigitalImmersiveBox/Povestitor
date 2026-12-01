@@ -795,6 +795,7 @@ public partial class MainWindow : Window
         }
         _chapterIndex = -1;
         BookmarksList.ItemsSource = book.Bookmarks;
+        TapeWaveView.Marks = book.Bookmarks;
 
         ShowBookHeader(book);
         LoadLyrics();
